@@ -95,7 +95,7 @@ fixtures = [
         ]]]},
         {"dt": "Accounting Dimension", "filters": [["name", "=", "Budget Head"]]},
         {"dt": "Property Setter", "filters": [["doc_type", "in", [
-                "BOQ", "BOQ Item", "BOQ Revision", "RA Bill", "Project Budget",
+                "BOQ", "BOQ Item", "BOQ Revision", "RA Bill", "Project Budget", "Project Budget Revision",
                 "Budget", "Estimate Component", "Quantity Budget"
         ]]]},
         {"dt": "Client Script", "filters": [["name", "in", [
@@ -104,7 +104,7 @@ fixtures = [
                 "BOQ Default Budget Head",
         ]]]},
         {"dt": "Print Format", "filters": [["name", "in", [
-                "Impact Quotation Format", "BOQ Print Format", "BOQ Standard", "Estimate Work Format",
+                "Impact Quotation Format", "BOQ Print Format", "BOQ Standard", "Estimate Work Format", "Job Order",
         ]]]},
 ]
 
