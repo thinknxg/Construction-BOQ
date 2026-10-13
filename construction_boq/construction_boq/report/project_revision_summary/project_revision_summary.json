@@ -1,0 +1,10 @@
+{
+ "doctype": "Report",
+ "name": "Project Revision Summary",
+ "report_name": "Project Revision Summary",
+ "ref_doctype": "Project Budget",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Construction BOQ",
+ "roles": []
+}

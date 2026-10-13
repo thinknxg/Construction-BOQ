@@ -1,0 +1,32 @@
+{
+ "doctype": "Report",
+ "name": "Budget Head Ledger",
+ "report_name": "Budget Head Ledger",
+ "ref_doctype": "GL Entry",
+ "report_type": "Script Report",
+ "module": "Construction BOQ",
+ "is_standard": "Yes",
+ "disabled": 0,
+ "add_total_row": 1,
+ "prepared_report": 0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-10-04 20:17:53.171609",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "roles": [
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Budget Controller"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "columns": [],
+ "filters": []
+}

@@ -1,0 +1,350 @@
+{
+ "doctype": "DocType",
+ "name": "Engineering Document",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "istable": 0,
+ "is_submittable": 0,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Select",
+   "label": "Document Type",
+   "options": "Drawing\nSpecification\nRFI\nSubmittal\nNCR",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "document_number",
+   "fieldtype": "Data",
+   "label": "Document Number",
+   "unique": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "description": "Leave blank to auto-number (DWG-/SPC-/RFI-/SUB-/NCR-)"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "discipline",
+   "fieldtype": "Select",
+   "label": "Discipline",
+   "options": "General\nArchitectural\nStructural\nCivil\nMechanical\nElectrical\nPlumbing\nHVAC\nFire Fighting\nLandscape",
+   "default": "General",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb_ed1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "boq",
+   "fieldtype": "Link",
+   "label": "BOQ",
+   "options": "BOQ"
+  },
+  {
+   "fieldname": "boq_section",
+   "fieldtype": "Link",
+   "label": "BOQ Section",
+   "options": "BOQ Section"
+  },
+  {
+   "fieldname": "cb_ed2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nUnder Review\nApproved\nIssued",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "current_revision",
+   "fieldtype": "Data",
+   "label": "Current Revision",
+   "read_only": 1,
+   "default": "A",
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "originator",
+   "fieldtype": "Link",
+   "label": "Originator",
+   "options": "User",
+   "default": "__user"
+  },
+  {
+   "fieldname": "reviewer",
+   "fieldtype": "Link",
+   "label": "Reviewer",
+   "options": "User"
+  },
+  {
+   "fieldname": "sb_file",
+   "fieldtype": "Section Break",
+   "label": "Current Revision File"
+  },
+  {
+   "fieldname": "current_file",
+   "fieldtype": "Attach",
+   "label": "File"
+  },
+  {
+   "fieldname": "revision_description",
+   "fieldtype": "Small Text",
+   "label": "Revision Description"
+  },
+  {
+   "fieldname": "cb_ed3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "issued_on",
+   "fieldtype": "Datetime",
+   "label": "Issued On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_drawing",
+   "fieldtype": "Section Break",
+   "label": "Drawing Details",
+   "depends_on": "eval:doc.document_type=='Drawing'"
+  },
+  {
+   "fieldname": "drawing_scale",
+   "fieldtype": "Data",
+   "label": "Scale"
+  },
+  {
+   "fieldname": "sheet_size",
+   "fieldtype": "Select",
+   "label": "Sheet Size",
+   "options": "\nA0\nA1\nA2\nA3\nA4"
+  },
+  {
+   "fieldname": "sb_rfi",
+   "fieldtype": "Section Break",
+   "label": "Request for Information",
+   "depends_on": "eval:doc.document_type=='RFI'"
+  },
+  {
+   "fieldname": "rfi_question",
+   "fieldtype": "Text Editor",
+   "label": "Question"
+  },
+  {
+   "fieldname": "response_due_date",
+   "fieldtype": "Date",
+   "label": "Response Due"
+  },
+  {
+   "fieldname": "cb_rfi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rfi_response",
+   "fieldtype": "Text Editor",
+   "label": "Response"
+  },
+  {
+   "fieldname": "responded_by",
+   "fieldtype": "Link",
+   "label": "Responded By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_submittal",
+   "fieldtype": "Section Break",
+   "label": "Submittal",
+   "depends_on": "eval:doc.document_type=='Submittal'"
+  },
+  {
+   "fieldname": "submittal_category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "options": "\nShop Drawing\nMaterial\nMethod Statement\nSample\nOther"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier / Subcontractor",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "cb_sub",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "review_code",
+   "fieldtype": "Select",
+   "label": "Review Code",
+   "options": "\nA - Approved\nB - Approved as Noted\nC - Revise and Resubmit\nD - Rejected"
+  },
+  {
+   "fieldname": "sb_ncr",
+   "fieldtype": "Section Break",
+   "label": "Non-Conformance",
+   "depends_on": "eval:doc.document_type=='NCR'"
+  },
+  {
+   "fieldname": "ncr_severity",
+   "fieldtype": "Select",
+   "label": "Severity",
+   "options": "\nMinor\nMajor\nCritical"
+  },
+  {
+   "fieldname": "root_cause",
+   "fieldtype": "Small Text",
+   "label": "Root Cause"
+  },
+  {
+   "fieldname": "cb_ncr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "corrective_action",
+   "fieldtype": "Small Text",
+   "label": "Corrective Action"
+  },
+  {
+   "fieldname": "ncr_closed_on",
+   "fieldtype": "Date",
+   "label": "Closed On"
+  },
+  {
+   "fieldname": "sb_history",
+   "fieldtype": "Section Break",
+   "label": "Revision History"
+  },
+  {
+   "fieldname": "revisions",
+   "fieldtype": "Table",
+   "label": "Revisions",
+   "options": "Engineering Document Revision",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1
+  },
+  {
+   "role": "Document Controller",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1
+  },
+  {
+   "role": "Engineering Reviewer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1
+  },
+  {
+   "role": "Site Engineer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Projects Manager",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "links": [],
+ "actions": [],
+ "states": [],
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,document_type,project,current_revision"
+}

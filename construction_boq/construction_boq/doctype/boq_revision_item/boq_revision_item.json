@@ -1,0 +1,163 @@
+{
+ "actions": [],
+ "creation": "2026-09-28 21:02:37.966047",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "boq_item_row",
+  "description",
+  "uom",
+  "work_section",
+  "budget_head",
+  "change_type",
+  "old_qty",
+  "new_qty",
+  "old_length",
+  "new_length",
+  "old_rate",
+  "new_rate",
+  "old_amount",
+  "new_amount",
+  "qty_variance",
+  "rate_variance",
+  "amount_variance",
+  "weightkgm"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "read_only_depends_on": "eval:doc.boq_item_row"
+  },
+  {
+   "fieldname": "boq_item_row",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "BOQ Item Row",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "work_section",
+   "fieldtype": "Link",
+   "label": "Work Section",
+   "options": "BOQ Section"
+  },
+  {
+   "fieldname": "budget_head",
+   "fieldtype": "Link",
+   "label": "Budget Head",
+   "options": "Budget Head"
+  },
+  {
+   "fieldname": "change_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Change Type",
+   "options": "Added\nDeleted\nModified\nUnchanged",
+   "read_only": 1
+  },
+  {
+   "fieldname": "old_qty",
+   "fieldtype": "Float",
+   "label": "Old Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "New Qty"
+  },
+  {
+   "fieldname": "old_length",
+   "fieldtype": "Float",
+   "label": "Old Length",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_length",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "New Length"
+  },
+  {
+   "fieldname": "old_rate",
+   "fieldtype": "Currency",
+   "label": "Old Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "New Rate"
+  },
+  {
+   "fieldname": "old_amount",
+   "fieldtype": "Currency",
+   "label": "Old Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_amount",
+   "fieldtype": "Currency",
+   "label": "New Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "qty_variance",
+   "fieldtype": "Float",
+   "label": "Qty Variance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rate_variance",
+   "fieldtype": "Currency",
+   "label": "Rate Variance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_variance",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount Variance",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "item_code.weight_per_unit",
+   "fieldname": "weightkgm",
+   "fieldtype": "Float",
+   "label": "Weight(kg/m)"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-05 13:58:47.034320",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "BOQ Revision Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

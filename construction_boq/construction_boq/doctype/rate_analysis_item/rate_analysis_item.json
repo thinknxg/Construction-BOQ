@@ -1,0 +1,89 @@
+{
+ "creation": "2026-09-26 00:00:00.000000",
+ "modified": "2026-09-26 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "idx": 0,
+ "links": [],
+ "actions": [],
+ "states": [],
+ "doctype": "DocType",
+ "name": "Rate Analysis Item",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "istable": 1,
+ "is_submittable": 0,
+ "is_tree": 0,
+ "is_single": 0,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "fields": [
+  {
+   "fieldname": "component_type",
+   "fieldtype": "Select",
+   "label": "Component Type",
+   "options": "Material\nLabour\nEquipment",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item Code",
+   "options": "Item",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.component_type=='Material'"
+  },
+  {
+   "fieldname": "labour_rate",
+   "fieldtype": "Link",
+   "label": "Labour Rate",
+   "options": "Labour Rate",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.component_type=='Labour'"
+  },
+  {
+   "fieldname": "equipment_rate",
+   "fieldtype": "Link",
+   "label": "Equipment Rate",
+   "options": "Equipment Rate",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.component_type=='Equipment'"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "label": "Description"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Data",
+   "label": "UOM",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Rate",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount",
+   "in_list_view": 1,
+   "read_only": 1
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

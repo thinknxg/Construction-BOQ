@@ -1,0 +1,131 @@
+{
+ "doctype": "DocType",
+ "name": "Project Budget Line",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "istable": 1,
+ "is_submittable": 0,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "track_changes": 0,
+ "fields": [
+  {
+   "fieldname": "budget_head",
+   "fieldtype": "Link",
+   "label": "Budget Head",
+   "options": "Budget Head",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cost_type",
+   "fieldtype": "Data",
+   "label": "Cost Type",
+   "fetch_from": "budget_head.cost_type",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "target_amount",
+   "fieldtype": "Currency",
+   "label": "Current Target",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "allow_on_submit": 1,
+   "description": "Changes after submission only through a Project Budget Revision"
+  },
+  {
+   "fieldname": "original_target",
+   "fieldtype": "Currency",
+   "label": "Original Target",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "revised_change",
+   "fieldtype": "Currency",
+   "label": "Revised By",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "requested_amount",
+   "fieldtype": "Currency",
+   "label": "Requested (open MRs)",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "committed_amount",
+   "fieldtype": "Currency",
+   "label": "Committed (unbilled POs)",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "cb_pbl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "actual_amount",
+   "fieldtype": "Currency",
+   "label": "Actual (GL)",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "remaining_amount",
+   "fieldtype": "Currency",
+   "label": "Remaining",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "utilised_percent",
+   "fieldtype": "Percent",
+   "label": "Utilised %",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "budget_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nWithin Budget\nWarning\nOverrun",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "links": [],
+ "actions": [],
+ "states": []
+}

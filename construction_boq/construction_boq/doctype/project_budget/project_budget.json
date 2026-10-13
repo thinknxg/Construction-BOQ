@@ -1,0 +1,342 @@
+{
+ "doctype": "DocType",
+ "name": "Project Budget",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "istable": 0,
+ "is_submittable": 1,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "PB-.YYYY.-.#####",
+   "default": "PB-.YYYY.-.#####",
+   "hidden": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "boq",
+   "fieldtype": "Link",
+   "label": "BOQ",
+   "options": "BOQ",
+   "description": "Source BOQ used for 'Allocate from BOQ'"
+  },
+  {
+   "fieldname": "cb_pb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "budget_date",
+   "fieldtype": "Date",
+   "label": "Budget Date",
+   "default": "Today"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "fetch_from": "company.default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Project Budget",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "sb_control",
+   "fieldtype": "Section Break",
+   "label": "Overrun Protection"
+  },
+  {
+   "fieldname": "warn_threshold_percent",
+   "fieldtype": "Percent",
+   "label": "Warn at Utilisation %",
+   "default": "90",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "stop_threshold_percent",
+   "fieldtype": "Percent",
+   "label": "Stop at Utilisation %",
+   "default": "100",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "cb_pb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "action_on_overrun",
+   "fieldtype": "Select",
+   "label": "Action on Overrun",
+   "options": "Warn\nStop",
+   "default": "Warn",
+   "allow_on_submit": 1,
+   "description": "Stop blocks submission of Material Requests / Purchase Orders that cross the stop threshold"
+  },
+  {
+   "fieldname": "override_role",
+   "fieldtype": "Link",
+   "label": "Override Role",
+   "options": "Role",
+   "default": "Budget Controller",
+   "allow_on_submit": 1,
+   "description": "Users with this role can submit past the stop threshold (a warning is still shown)"
+  },
+  {
+   "fieldname": "sb_lines",
+   "fieldtype": "Section Break",
+   "label": "Budget Lines"
+  },
+  {
+   "fieldname": "budget_lines",
+   "fieldtype": "Table",
+   "label": "Budget Lines",
+   "options": "Project Budget Line",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "unallocated_amount",
+   "fieldtype": "Currency",
+   "label": "Unallocated BOQ Cost",
+   "options": "currency",
+   "read_only": 1,
+   "description": "BOQ cost that could not be mapped to a budget head during allocation"
+  },
+  {
+   "fieldname": "sb_totals",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_target",
+   "fieldtype": "Currency",
+   "label": "Total Target",
+   "in_list_view": 1,
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_requested",
+   "fieldtype": "Currency",
+   "label": "Total Requested",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_committed",
+   "fieldtype": "Currency",
+   "label": "Total Committed",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "cb_pb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_actual",
+   "fieldtype": "Currency",
+   "label": "Total Actual",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_remaining",
+   "fieldtype": "Currency",
+   "label": "Total Remaining",
+   "in_list_view": 1,
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "utilised_percent",
+   "fieldtype": "Percent",
+   "label": "Utilised %",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "last_refreshed",
+   "fieldtype": "Datetime",
+   "label": "Last Refreshed",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "unattributed_actual",
+   "fieldtype": "Currency",
+   "label": "Unattributed Actual",
+   "options": "currency",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "description": "Untagged spend on accounts shared between heads - not counted against any head"
+  },
+  {
+   "fieldname": "sb_revisions",
+   "fieldtype": "Section Break",
+   "label": "Revisions"
+  },
+  {
+   "fieldname": "original_total_target",
+   "fieldtype": "Currency",
+   "label": "Original Total Target",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "total_revised_change",
+   "fieldtype": "Currency",
+   "label": "Net Revisions",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "options": "currency"
+  },
+  {
+   "fieldname": "cb_pb4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "revision_no",
+   "fieldtype": "Int",
+   "label": "Current Revision",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "default": "0",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_revised_on",
+   "fieldtype": "Date",
+   "label": "Last Revised On",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Budget Controller",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Purchase User",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Projects Manager",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "links": [
+  {
+   "link_doctype": "Project Budget Revision",
+   "link_fieldname": "project_budget",
+   "group": "Revisions"
+  }
+ ],
+ "actions": [],
+ "states": [],
+ "autoname": "naming_series:",
+ "title_field": "project",
+ "show_title_field_in_link": 1
+}

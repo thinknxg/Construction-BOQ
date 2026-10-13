@@ -1,0 +1,32 @@
+import frappe
+from frappe.model.document import Document
+from frappe.utils import flt
+
+
+class Estimate(Document):
+	def validate(self):
+		work_totals = {}
+		for comp in self.components:
+			weight = flt(comp.weight)
+			qty = flt(comp.qty)
+			rate = flt(comp.rate)
+			comp.amount = (weight * qty * rate) if weight else (qty * rate)
+			work_totals[comp.work_title] = work_totals.get(comp.work_title, 0) + comp.amount
+
+		grand_total = 0
+		for work in self.works:
+			work.mat_price = work_totals.get(work.work_title, 0)
+			work.labour = flt(work.labour_qty) * flt(work.labour_rate)
+			work.transport = flt(work.transport_qty) * flt(work.transport_rate)
+
+			# Total Mat = Mat Price + Labour + Transport + Misc
+			work.total_mat = work.mat_price + work.labour + work.transport + flt(work.misc)
+
+			# OH and Profit are both a % of Total Mat
+			work.oh_amount = work.total_mat * flt(work.oh_percent) / 100
+			profit = work.total_mat * flt(work.profit_percent) / 100
+
+			work.net_amount = work.total_mat + work.oh_amount + profit
+			grand_total += work.net_amount
+
+		self.grand_total = grand_total

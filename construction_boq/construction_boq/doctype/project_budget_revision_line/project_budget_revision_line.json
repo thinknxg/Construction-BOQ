@@ -1,0 +1,99 @@
+{
+ "doctype": "DocType",
+ "name": "Project Budget Revision Line",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "istable": 1,
+ "is_submittable": 0,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "track_changes": 0,
+ "fields": [
+  {
+   "fieldname": "budget_head",
+   "fieldtype": "Link",
+   "label": "Budget Head",
+   "options": "Budget Head",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "cost_type",
+   "fieldtype": "Data",
+   "label": "Cost Type",
+   "fetch_from": "budget_head.cost_type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_target",
+   "fieldtype": "Currency",
+   "label": "Current Target",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "revised_target",
+   "fieldtype": "Currency",
+   "label": "Revised Target",
+   "options": "currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "change_amount",
+   "fieldtype": "Currency",
+   "label": "Change",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "change_percent",
+   "fieldtype": "Percent",
+   "label": "Change %",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "cb_pbrl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "spent_to_date",
+   "fieldtype": "Currency",
+   "label": "Committed + Actual",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Revised target cannot go below this"
+  },
+  {
+   "fieldname": "is_new_head",
+   "fieldtype": "Check",
+   "label": "New Head",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "links": [],
+ "actions": [],
+ "states": []
+}

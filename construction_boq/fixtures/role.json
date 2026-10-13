@@ -1,0 +1,93 @@
+[
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-09-28 08:42:08.777412",
+  "name": "BOQ Manager",
+  "restrict_to_domain": null,
+  "role_name": "BOQ Manager",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-09-28 08:42:08.790017",
+  "name": "BOQ Estimator",
+  "restrict_to_domain": null,
+  "role_name": "BOQ Estimator",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-09-28 08:44:04.964584",
+  "name": "Site Engineer",
+  "restrict_to_domain": null,
+  "role_name": "Site Engineer",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-09-28 08:44:05.313443",
+  "name": "Tender Manager",
+  "restrict_to_domain": null,
+  "role_name": "Tender Manager",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-09-28 08:44:06.060837",
+  "name": "Budget Controller",
+  "restrict_to_domain": null,
+  "role_name": "Budget Controller",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-09-28 08:44:06.598491",
+  "name": "Engineering Reviewer",
+  "restrict_to_domain": null,
+  "role_name": "Engineering Reviewer",
+  "two_factor_auth": 0
+ },
+ {
+  "desk_access": 1,
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Role",
+  "home_page": null,
+  "is_custom": 0,
+  "modified": "2026-09-28 08:44:06.613704",
+  "name": "Document Controller",
+  "restrict_to_domain": null,
+  "role_name": "Document Controller",
+  "two_factor_auth": 0
+ }
+]

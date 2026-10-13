@@ -1,0 +1,388 @@
+{
+ "doctype": "Workspace",
+ "name": "Construction BOQ",
+ "label": "Construction BOQ",
+ "title": "Construction BOQ",
+ "module": "Construction BOQ",
+ "icon": "tool",
+ "public": 1,
+ "is_hidden": 0,
+ "sequence_id": 30.0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "content": "[{\"id\": \"hdr_sc\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ\", \"col\": 3}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Budget\", \"col\": 3}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tender\", \"col\": 3}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Document\", \"col\": 3}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ vs Actual\", \"col\": 3}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Budget Variance\", \"col\": 3}}, {\"id\": \"sp1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hdr_cards\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Modules</b></span>\", \"col\": 12}}, {\"id\": \"card0\", \"type\": \"card\", \"data\": {\"card_name\": \"BOQ\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Estimation\", \"col\": 4}}, {\"id\": \"card2\", \"type\": \"card\", \"data\": {\"card_name\": \"Budgeting & Cost Control\", \"col\": 4}}, {\"id\": \"card3\", \"type\": \"card\", \"data\": {\"card_name\": \"Tendering\", \"col\": 4}}, {\"id\": \"card4\", \"type\": \"card\", \"data\": {\"card_name\": \"Engineering Documents\", \"col\": 4}}, {\"id\": \"card5\", \"type\": \"card\", \"data\": {\"card_name\": \"Procurement & Progress\", \"col\": 4}}, {\"id\": \"card6\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}]",
+ "links": [
+  {
+   "type": "Card Break",
+   "label": "BOQ",
+   "link_count": 4,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "BOQ",
+   "link_type": "DocType",
+   "link_to": "BOQ",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "BOQ Section",
+   "link_type": "DocType",
+   "link_to": "BOQ Section",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "BOQ Revision",
+   "link_type": "DocType",
+   "link_to": "BOQ Revision",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "BOQ Settings",
+   "link_type": "DocType",
+   "link_to": "BOQ Settings",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Estimation",
+   "link_count": 4,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Rate Analysis",
+   "link_type": "DocType",
+   "link_to": "Rate Analysis",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Labour Rate",
+   "link_type": "DocType",
+   "link_to": "Labour Rate",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Equipment Rate",
+   "link_type": "DocType",
+   "link_to": "Equipment Rate",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Cost Component",
+   "link_type": "DocType",
+   "link_to": "Cost Component",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Budgeting & Cost Control",
+   "link_count": 7,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Project Budget",
+   "link_type": "DocType",
+   "link_to": "Project Budget",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Project Budget Revision",
+   "link_type": "DocType",
+   "link_to": "Project Budget Revision",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Budget Head",
+   "link_type": "DocType",
+   "link_to": "Budget Head",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Budget Revision Summary",
+   "link_type": "Report",
+   "link_to": "Budget Revision Summary",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Unattributed Project Costs",
+   "link_type": "Report",
+   "link_to": "Unattributed Project Costs",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Budget Variance",
+   "link_type": "Report",
+   "link_to": "Budget Variance",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Project Cost Variance",
+   "link_type": "Report",
+   "link_to": "Project Cost Variance",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Tendering",
+   "link_count": 2,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Tender",
+   "link_type": "DocType",
+   "link_to": "Tender",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Tender Summary",
+   "link_type": "Report",
+   "link_to": "Tender Summary",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Engineering Documents",
+   "link_count": 2,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Engineering Document",
+   "link_type": "DocType",
+   "link_to": "Engineering Document",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Engineering Document Register",
+   "link_type": "Report",
+   "link_to": "Engineering Document Register",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Procurement & Progress",
+   "link_count": 5,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "BOQ Procurement Tracker",
+   "link_type": "DocType",
+   "link_to": "BOQ Procurement Tracker",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Measurement Sheet",
+   "link_type": "DocType",
+   "link_to": "Measurement Sheet",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "RA Bill",
+   "link_type": "DocType",
+   "link_to": "RA Bill",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Procurement Status",
+   "link_type": "Report",
+   "link_to": "Procurement Status",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Material Consumption",
+   "link_type": "Report",
+   "link_to": "Material Consumption",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Reports",
+   "link_count": 2,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "BOQ vs Actual",
+   "link_type": "Report",
+   "link_to": "BOQ vs Actual",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "BOQ Summary",
+   "link_type": "Report",
+   "link_to": "BOQ Summary",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  }
+ ],
+ "shortcuts": [
+  {
+   "type": "DocType",
+   "link_to": "BOQ",
+   "label": "BOQ",
+   "doc_view": "List",
+   "color": "Blue"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Project Budget",
+   "label": "Project Budget",
+   "doc_view": "List",
+   "color": "Green"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Tender",
+   "label": "Tender",
+   "doc_view": "List",
+   "color": "Orange"
+  },
+  {
+   "type": "DocType",
+   "link_to": "Engineering Document",
+   "label": "Engineering Document",
+   "doc_view": "List",
+   "color": "Purple"
+  },
+  {
+   "type": "Report",
+   "link_to": "BOQ vs Actual",
+   "label": "BOQ vs Actual",
+   "color": "Grey"
+  },
+  {
+   "type": "Report",
+   "link_to": "Budget Variance",
+   "label": "Budget Variance",
+   "color": "Red"
+  }
+ ],
+ "charts": [],
+ "number_cards": [],
+ "custom_blocks": [],
+ "quick_lists": [],
+ "roles": []
+}

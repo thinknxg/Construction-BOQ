@@ -1,0 +1,13 @@
+[
+ {
+  "dimension_defaults": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Accounting Dimension",
+  "document_type": "Budget Head",
+  "fieldname": "budget_head",
+  "label": "Budget Head",
+  "modified": "2026-10-01 20:04:31.948612",
+  "name": "Budget Head"
+ }
+]

@@ -1,0 +1,136 @@
+{
+ "doctype": "DocType",
+ "name": "Tender Bidder",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "istable": 1,
+ "is_submittable": 0,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "track_changes": 0,
+ "fields": [
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email",
+   "fetch_from": "supplier.email_id",
+   "fetch_if_empty": 1
+  },
+  {
+   "fieldname": "invitation_status",
+   "fieldtype": "Select",
+   "label": "Invitation",
+   "options": "Pending\nInvited\nAcknowledged\nDeclined",
+   "default": "Pending",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "invited_on",
+   "fieldtype": "Datetime",
+   "label": "Invited On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bid_status",
+   "fieldtype": "Select",
+   "label": "Bid Status",
+   "options": "Not Submitted\nSubmitted\nWithdrawn\nDisqualified",
+   "default": "Not Submitted",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Submitted On"
+  },
+  {
+   "fieldname": "late_submission",
+   "fieldtype": "Check",
+   "label": "Late Submission",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_tb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier_quotation",
+   "fieldtype": "Link",
+   "label": "Supplier Quotation",
+   "options": "Supplier Quotation"
+  },
+  {
+   "fieldname": "bid_amount",
+   "fieldtype": "Currency",
+   "label": "Bid Amount",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "technical_score",
+   "fieldtype": "Float",
+   "label": "Technical Score (0-100)",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "commercial_score",
+   "fieldtype": "Float",
+   "label": "Commercial Score",
+   "read_only": 1
+  },
+  {
+   "fieldname": "weighted_score",
+   "fieldtype": "Float",
+   "label": "Weighted Score",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "rank",
+   "fieldtype": "Int",
+   "label": "Rank",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "is_awarded",
+   "fieldtype": "Check",
+   "label": "Awarded",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_tb_notes",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "evaluation_notes",
+   "fieldtype": "Small Text",
+   "label": "Evaluation Notes"
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "links": [],
+ "actions": [],
+ "states": []
+}

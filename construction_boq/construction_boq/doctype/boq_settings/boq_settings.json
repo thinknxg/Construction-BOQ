@@ -1,0 +1,81 @@
+{
+ "creation": "2026-09-26 00:00:00.000000",
+ "modified": "2026-09-26 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "idx": 0,
+ "links": [],
+ "actions": [],
+ "states": [],
+ "doctype": "DocType",
+ "name": "BOQ Settings",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "istable": 0,
+ "is_submittable": 0,
+ "is_tree": 0,
+ "issingle": 1,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "fields": [
+  {
+   "fieldname": "default_company",
+   "fieldtype": "Link",
+   "label": "Default Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "default_overhead_percent",
+   "fieldtype": "Percent",
+   "label": "Default Overhead %",
+   "default": "10"
+  },
+  {
+   "fieldname": "default_margin_percent",
+   "fieldtype": "Percent",
+   "label": "Default Margin %",
+   "default": "12"
+  },
+  {
+   "fieldname": "default_retention_percent",
+   "fieldtype": "Percent",
+   "label": "Default Retention %",
+   "default": "5"
+  },
+  {
+   "fieldname": "auto_create_material_request",
+   "fieldtype": "Check",
+   "label": "Auto Suggest Material Request on BOQ Submit",
+   "default": "1"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1,
+   "delete": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

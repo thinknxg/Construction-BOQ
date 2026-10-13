@@ -1,0 +1,110 @@
+{
+ "creation": "2026-09-26 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "idx": 0,
+ "links": [],
+ "actions": [],
+ "states": [],
+ "doctype": "DocType",
+ "name": "BOQ Section",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "istable": 0,
+ "is_submittable": 0,
+ "is_tree": 1,
+ "is_single": 0,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "fields": [
+  {
+   "fieldname": "section_name",
+   "fieldtype": "Data",
+   "label": "Section Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_code",
+   "fieldtype": "Data",
+   "label": "Section Code",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "parent_boq_section",
+   "fieldtype": "Link",
+   "label": "Parent BOQ Section",
+   "options": "BOQ Section",
+   "hidden": 1
+  },
+  {
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group",
+   "default": "0"
+  },
+  {
+   "fieldname": "sb_budget_heads",
+   "fieldtype": "Section Break",
+   "label": "Budget Allocation",
+   "collapsible": 0,
+   "description": "Blank fields inherit from the parent section"
+  },
+  {
+   "fieldname": "budget_head",
+   "fieldtype": "Link",
+   "label": "Default Budget Head",
+   "options": "Budget Head"
+  },
+  {
+   "fieldname": "material_budget_head",
+   "fieldtype": "Link",
+   "label": "Material Head",
+   "options": "Budget Head"
+  },
+  {
+   "fieldname": "labour_budget_head",
+   "fieldtype": "Link",
+   "label": "Labour Head",
+   "options": "Budget Head"
+  },
+  {
+   "fieldname": "cb_bs_budget",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "equipment_budget_head",
+   "fieldtype": "Link",
+   "label": "Equipment Head",
+   "options": "Budget Head"
+  },
+  {
+   "fieldname": "subcontract_budget_head",
+   "fieldtype": "Link",
+   "label": "Subcontractor Head",
+   "options": "Budget Head"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "autoname": "field:section_name",
+ "title_field": "section_name",
+ "nsm_parent_field": "parent_boq_section"
+}

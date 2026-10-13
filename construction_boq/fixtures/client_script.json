@@ -1,0 +1,57 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "BOQ",
+  "enabled": 0,
+  "modified": "2026-09-28 15:19:48.727190",
+  "module": null,
+  "name": "BOQ Default Budget Head",
+  "script": "\nfrappe.ui.form.on('BOQ Item', {\n    boq_items_add(frm, cdt, cdn) {\n        frappe.model.set_value(cdt, cdn, 'budget_head', 'Aluminium Work');\n    }\n});\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "BOQ",
+  "enabled": 1,
+  "modified": "2026-09-30 10:53:01.658370",
+  "module": null,
+  "name": "BOQ Sub Project Autofill",
+  "script": "\nfrappe.ui.form.on('BOQ', {\n    sub_project(frm) {\n        if (frm.doc.sub_project) {\n            frappe.db.get_value('Sub Project', frm.doc.sub_project, 'project').then(r => {\n                if (r.message && r.message.project) frm.set_value('project', r.message.project);\n            });\n        }\n    }\n});\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Project Budget",
+  "enabled": 1,
+  "modified": "2026-09-30 10:53:01.682680",
+  "module": null,
+  "name": "Project Budget Sub Project Autofill",
+  "script": "\nfrappe.ui.form.on('Project Budget', {\n    sub_project(frm) {\n        if (frm.doc.sub_project) {\n            frappe.db.get_value('Sub Project', frm.doc.sub_project, 'project').then(r => {\n                if (r.message && r.message.project) frm.set_value('project', r.message.project);\n            });\n        }\n    }\n});\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "BOQ",
+  "enabled": 1,
+  "modified": "2026-10-05 10:02:58.354886",
+  "module": null,
+  "name": "BOQ Payment Milestone Calc",
+  "script": "\nfrappe.ui.form.on('BOQ Payment Milestone', {\n    percent_amount(frm, cdt, cdn) {\n        let row = locals[cdt][cdn];\n        row.amount = flt(row.percent_amount) / 100 * flt(frm.doc.total_cost);\n        frm.refresh_field('payment_milestones');\n    }\n});\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Quotation",
+  "enabled": 1,
+  "modified": "2026-10-06 14:21:13.223568",
+  "module": null,
+  "name": "Quotation-Form-Create-Buttons",
+  "script": "frappe.ui.form.on('Quotation', {\n\trefresh: function(frm) {\n\t\tif (frm.doc.docstatus !== 1) return;\n\n\t\tvar customer = (frm.doc.quotation_to === 'Customer') ? frm.doc.party_name : null;\n\n\t\tfrm.add_custom_button(__('Project'), function() {\n\t\t\tfrappe.new_doc('Project', {\n\t\t\t\tcustomer: customer,\n\t\t\t\tcompany: frm.doc.company\n\t\t\t});\n\t\t}, __('Create'));\n\n\t\tfrm.add_custom_button(__('BOQ'), function() {\n\t\t\tfrappe.new_doc('BOQ', {\n\t\t\t\tcustomer: customer,\n\t\t\t\tcompany: frm.doc.company\n\t\t\t});\n\t\t}, __('Create'));\n\t}\n});",
+  "view": "Form"
+ }
+]

@@ -1,0 +1,41 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="boq-portal">
+	<style>
+		.boq-portal { max-width: 1100px; margin: 0 auto; }
+		.boq-portal h1 { margin-bottom: 1.2rem; }
+		.boq-card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+		.boq-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 1rem 1.2rem; text-decoration: none; color: inherit; display: block; transition: box-shadow .15s ease; }
+		.boq-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); text-decoration: none; color: inherit; }
+		.boq-card .name { font-weight: 600; font-size: 1.05rem; }
+		.boq-card .project { color: #666; font-size: .9rem; margin-bottom: .5rem; }
+		.boq-status { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #eee; color: #555; }
+		.status-Estimated, .status-Approved { background: #fff3cd; color: #8a6d00; }
+		.status-Released, .status-In-Progress { background: #cfe8ff; color: #14507a; }
+		.status-Completed, .status-Closed { background: #d4f4dd; color: #146c2e; }
+		.boq-amounts { display: flex; justify-content: space-between; margin-top: .6rem; font-size: .85rem; color: #333; }
+		.empty-state { color: #888; padding: 2rem 0; }
+	</style>
+
+	<h1>{{ _("My BOQs") }}</h1>
+
+	{% if boqs %}
+	<div class="boq-card-list">
+		{% for b in boqs %}
+		<a class="boq-card" href="/boq_portal/detail?name={{ b.name }}">
+			<div class="name">{{ b.name }}</div>
+			<div class="project">{{ b.project or "" }}{% if b.site %} &middot; {{ b.site }}{% endif %}</div>
+			<span class="boq-status status-{{ b.status.replace(' ', '-') }}">{{ b.status }}</span>
+			<div class="boq-amounts">
+				<span>{{ _("Estimated") }}: {{ "%.2f"|format(b.total_estimated_cost or 0) }}</span>
+				<span>{{ _("Selling") }}: {{ "%.2f"|format(b.total_selling_amount or 0) }}</span>
+			</div>
+		</a>
+		{% endfor %}
+	</div>
+	{% else %}
+	<div class="empty-state">{{ _("No BOQs to show yet.") }}</div>
+	{% endif %}
+</div>
+{% endblock %}

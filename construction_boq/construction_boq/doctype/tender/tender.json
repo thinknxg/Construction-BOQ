@@ -1,0 +1,322 @@
+{
+ "doctype": "DocType",
+ "name": "Tender",
+ "module": "Construction BOQ",
+ "custom": 0,
+ "creation": "2026-09-28 00:00:00.000000",
+ "modified": "2026-09-28 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "istable": 0,
+ "is_submittable": 0,
+ "engine": "InnoDB",
+ "editable_grid": 1,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "TDR-.YYYY.-.#####",
+   "default": "TDR-.YYYY.-.#####",
+   "hidden": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Tender Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tender_type",
+   "fieldtype": "Select",
+   "label": "Tender Type",
+   "options": "Open Tender\nSelective Bidding\nNegotiated Tender\nSingle Source",
+   "default": "Open Tender",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nOpen\nUnder Evaluation\nAwarded\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_t1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "boq",
+   "fieldtype": "Link",
+   "label": "BOQ",
+   "options": "BOQ"
+  },
+  {
+   "fieldname": "work_package",
+   "fieldtype": "Link",
+   "label": "Work Package (BOQ Section)",
+   "options": "BOQ Section"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "fetch_from": "company.default_currency"
+  },
+  {
+   "fieldname": "cb_t2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "publish_date",
+   "fieldtype": "Date",
+   "label": "Publish Date"
+  },
+  {
+   "fieldname": "submission_deadline",
+   "fieldtype": "Datetime",
+   "label": "Submission Deadline"
+  },
+  {
+   "fieldname": "bid_opening_date",
+   "fieldtype": "Datetime",
+   "label": "Bid Opening"
+  },
+  {
+   "fieldname": "estimated_value",
+   "fieldtype": "Currency",
+   "label": "Estimated Value",
+   "options": "currency",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "justification",
+   "fieldtype": "Small Text",
+   "label": "Justification",
+   "depends_on": "eval:['Negotiated Tender','Single Source'].includes(doc.tender_type)",
+   "mandatory_depends_on": "eval:['Negotiated Tender','Single Source'].includes(doc.tender_type)",
+   "description": "Required for negotiated and single-source procurement"
+  },
+  {
+   "fieldname": "sb_scope",
+   "fieldtype": "Section Break",
+   "label": "Scope of Work",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "scope_of_work",
+   "fieldtype": "Text Editor",
+   "label": "Scope of Work"
+  },
+  {
+   "fieldname": "sb_items",
+   "fieldtype": "Section Break",
+   "label": "Tender Items"
+  },
+  {
+   "fieldname": "tender_items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Tender Item"
+  },
+  {
+   "fieldname": "sb_bidders",
+   "fieldtype": "Section Break",
+   "label": "Bidders"
+  },
+  {
+   "fieldname": "bidders",
+   "fieldtype": "Table",
+   "label": "Bidders",
+   "options": "Tender Bidder"
+  },
+  {
+   "fieldname": "sb_eval",
+   "fieldtype": "Section Break",
+   "label": "Evaluation"
+  },
+  {
+   "fieldname": "technical_weight",
+   "fieldtype": "Percent",
+   "label": "Technical Weight %",
+   "default": "40"
+  },
+  {
+   "fieldname": "commercial_weight",
+   "fieldtype": "Percent",
+   "label": "Commercial Weight %",
+   "default": "60"
+  },
+  {
+   "fieldname": "cb_t3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "recommended_supplier",
+   "fieldtype": "Link",
+   "label": "Recommended Supplier",
+   "options": "Supplier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lowest_bid",
+   "fieldtype": "Currency",
+   "label": "Lowest Valid Bid",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_award",
+   "fieldtype": "Section Break",
+   "label": "Award"
+  },
+  {
+   "fieldname": "awarded_supplier",
+   "fieldtype": "Link",
+   "label": "Awarded Supplier",
+   "options": "Supplier",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "awarded_amount",
+   "fieldtype": "Currency",
+   "label": "Awarded Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "awarded_date",
+   "fieldtype": "Date",
+   "label": "Awarded Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_t4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "savings_amount",
+   "fieldtype": "Currency",
+   "label": "Savings vs Estimate",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "savings_percent",
+   "fieldtype": "Percent",
+   "label": "Savings %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_order",
+   "fieldtype": "Link",
+   "label": "Purchase Order",
+   "options": "Purchase Order",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_cancel",
+   "fieldtype": "Section Break",
+   "label": "Cancellation",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "cancellation_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancellation Reason"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1
+  },
+  {
+   "role": "Tender Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "share": 1,
+   "report": 1
+  },
+  {
+   "role": "Purchase User",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Projects Manager",
+   "read": 1,
+   "print": 1,
+   "export": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "links": [],
+ "actions": [],
+ "states": [],
+ "autoname": "naming_series:",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "search_fields": "title,project,tender_type"
+}

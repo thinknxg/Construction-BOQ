@@ -1,0 +1,131 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="boq-detail">
+	<style>
+		.boq-detail { max-width: 1100px; margin: 0 auto; }
+		.boq-detail .back-link { display: inline-block; margin-bottom: 1rem; font-size: .9rem; }
+		.boq-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e5e5e5; padding-bottom: 1rem; margin-bottom: 1.2rem; }
+		.boq-header .meta div { margin-bottom: .2rem; color: #444; }
+		.boq-header .totals { text-align: right; }
+		.boq-header .totals .big { font-size: 1.4rem; font-weight: 700; }
+		.progress-wrap { background: #eee; border-radius: 999px; height: 10px; overflow: hidden; margin: .4rem 0 1.4rem; }
+		.progress-bar { background: #2e7d32; height: 100%; }
+		table.boq-table { width: 100%; border-collapse: collapse; margin-bottom: 1.4rem; font-size: .9rem; }
+		table.boq-table th, table.boq-table td { border: 1px solid #e5e5e5; padding: .45rem .6rem; text-align: left; }
+		table.boq-table th { background: #fafafa; }
+		tr.section-row td { background: #f2f2f2; font-weight: 600; }
+		tr.subtotal-row td { font-weight: 600; background: #fafafa; }
+		table.boq-table td.num, table.boq-table th.num { text-align: right; }
+		h2.section-title { margin-top: 2rem; }
+		.empty-state { color: #888; padding: 1rem 0; }
+	</style>
+
+	<a class="back-link" href="/boq_portal">&larr; {{ _("Back to my BOQs") }}</a>
+
+	<div class="boq-header">
+		<div class="meta">
+			<div><strong>{{ boq.name }}</strong></div>
+			<div>{{ _("Project") }}: {{ boq.project or "" }}</div>
+			<div>{{ _("Site") }}: {{ boq.site or "" }}</div>
+			<div>{{ _("Date") }}: {{ frappe.utils.formatdate(boq.boq_date) }}</div>
+			<div>{{ _("Status") }}: {{ boq.status }}</div>
+		</div>
+		<div class="totals">
+			<div>{{ _("Selling Amount") }}</div>
+			<div class="big">{{ "%.2f"|format(boq.total_selling_amount or 0) }}</div>
+		</div>
+	</div>
+
+	<div>
+		<div>{{ _("Overall progress") }}: {{ "%.1f"|format(progress_percent) }}%</div>
+		<div class="progress-wrap"><div class="progress-bar" style="width: {{ progress_percent }}%;"></div></div>
+	</div>
+
+	<h2 class="section-title">{{ _("BOQ Items") }}</h2>
+	<table class="boq-table">
+		<thead>
+			<tr>
+				<th>{{ _("Description") }}</th>
+				<th>{{ _("UOM") }}</th>
+				<th class="num">{{ _("Qty") }}</th>
+				<th class="num">{{ _("Rate") }}</th>
+				<th class="num">{{ _("Amount") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for section in sections %}
+			<tr class="section-row"><td colspan="5">{{ section.label }}</td></tr>
+			{% for item in section.lines %}
+			<tr>
+				<td>{{ item.description or item.item_code }}</td>
+				<td>{{ item.uom or "" }}</td>
+				<td class="num">{{ item.quantity }}</td>
+				<td class="num">{{ "%.2f"|format(item.rate or 0) }}</td>
+				<td class="num">{{ "%.2f"|format(item.amount or 0) }}</td>
+			</tr>
+			{% endfor %}
+			<tr class="subtotal-row"><td colspan="4" class="num">{{ _("Subtotal") }}</td><td class="num">{{ "%.2f"|format(section.subtotal) }}</td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	<h2 class="section-title">{{ _("Progress / Material Status") }}</h2>
+	{% if tracker %}
+	<table class="boq-table">
+		<thead>
+			<tr>
+				<th>{{ _("Item") }}</th>
+				<th class="num">{{ _("Required") }}</th>
+				<th class="num">{{ _("Ordered") }}</th>
+				<th class="num">{{ _("Received") }}</th>
+				<th class="num">{{ _("Consumed") }}</th>
+				<th class="num">{{ _("Balance") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in tracker %}
+			<tr>
+				<td>{{ row.item_code }}</td>
+				<td class="num">{{ row.required_qty }}</td>
+				<td class="num">{{ row.ordered_qty }}</td>
+				<td class="num">{{ row.received_qty }}</td>
+				<td class="num">{{ row.consumed_qty }}</td>
+				<td class="num">{{ row.balance_qty }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<div class="empty-state">{{ _("No procurement activity recorded yet.") }}</div>
+	{% endif %}
+
+	<h2 class="section-title">{{ _("RA Bills") }}</h2>
+	{% if ra_bills %}
+	<table class="boq-table">
+		<thead>
+			<tr>
+				<th>{{ _("Bill") }}</th>
+				<th>{{ _("Date") }}</th>
+				<th class="num">{{ _("Amount") }}</th>
+				<th class="num">{{ _("Net Payable") }}</th>
+				<th>{{ _("Status") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for bill in ra_bills %}
+			<tr>
+				<td><a href="/api/method/frappe.utils.print_format.download_pdf?doctype=RA Bill&name={{ bill.name }}&format=Standard">{{ bill.name }}</a></td>
+				<td>{{ frappe.utils.formatdate(bill.bill_date) }}</td>
+				<td class="num">{{ "%.2f"|format(bill.total_amount or 0) }}</td>
+				<td class="num">{{ "%.2f"|format(bill.net_payable or 0) }}</td>
+				<td>{{ _("Submitted") if bill.docstatus == 1 else _("Draft") }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<div class="empty-state">{{ _("No RA bills yet.") }}</div>
+	{% endif %}
+</div>
+{% endblock %}

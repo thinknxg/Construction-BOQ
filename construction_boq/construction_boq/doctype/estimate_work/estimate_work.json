@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-09-23 21:36:54.720286",
+ "custom": 1,
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "work_title",
+  "mat_price",
+  "labour_qty",
+  "labour_rate",
+  "labour",
+  "transport_qty",
+  "transport_rate",
+  "transport",
+  "misc",
+  "total_mat",
+  "oh_percent",
+  "oh_amount",
+  "profit_percent",
+  "net_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "work_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Work Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mat_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Mat Price",
+   "read_only": 1
+  },
+  {
+   "fieldname": "labour_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Labour Qty"
+  },
+  {
+   "default": "125",
+   "fieldname": "labour_rate",
+   "fieldtype": "Currency",
+   "label": "Labour Rate"
+  },
+  {
+   "fieldname": "labour",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Labour Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transport_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Transport Qty"
+  },
+  {
+   "default": "125",
+   "fieldname": "transport_rate",
+   "fieldtype": "Currency",
+   "label": "Transport Rate"
+  },
+  {
+   "fieldname": "transport",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Transport Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "misc",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Misc"
+  },
+  {
+   "fieldname": "total_mat",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Mat",
+   "read_only": 1
+  },
+  {
+   "default": "12",
+   "fieldname": "oh_percent",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "OH %"
+  },
+  {
+   "fieldname": "oh_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "OH Amount",
+   "read_only": 1
+  },
+  {
+   "default": "25",
+   "fieldname": "profit_percent",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Profit %"
+  },
+  {
+   "fieldname": "net_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Net Amount",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-09-24 12:46:33.184460",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Estimate Work",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

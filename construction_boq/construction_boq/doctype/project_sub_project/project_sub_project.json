@@ -1,0 +1,25 @@
+{
+ "actions": [],
+ "creation": "2026-10-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["sub_project", "project_name", "status"],
+ "fields": [
+  {"fieldname": "sub_project", "fieldtype": "Link", "in_list_view": 1, "label": "Sub Project", "options": "Project", "read_only": 1},
+  {"fieldname": "project_name", "fieldtype": "Data", "in_list_view": 1, "label": "Project Name", "read_only": 1},
+  {"fieldname": "status", "fieldtype": "Data", "in_list_view": 1, "label": "Status", "read_only": 1}
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Project Sub Project",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

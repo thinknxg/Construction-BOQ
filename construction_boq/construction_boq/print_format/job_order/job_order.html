@@ -1,0 +1,59 @@
+<style>
+.jo { font-family: Cambria, Georgia, serif; font-style: italic; font-size: 14px; color: #1a2352; }
+.jo h2 { text-align: center; margin: 0; font-size: 24px; }
+.jo h3 { text-align: center; margin: 2px 0 6px 0; font-size: 17px; text-decoration: underline; }
+.jo table { border-collapse: collapse; width: 100%; }
+.jo .head td { border: 0; padding: 1px 4px; vertical-align: top; font-weight: bold; line-height: 1.25; }
+.jo .items th, .jo .items td { border: 1px solid #1a2352; padding: 2px 5px; height: 20px; line-height: 1.2; }
+.jo .items th { text-align: center; }
+.jo .r { text-align: right; } .jo .c { text-align: center; }
+.jo .box td { border: 1px solid #1a2352; padding: 3px 6px; font-weight: bold; }
+.jo .sign td { border: 0; padding-top: 14px; font-weight: bold; }
+.jo .hl-proj { font-size: 17px; font-weight: bold; }
+</style>
+{%- set company = doc.company -%}
+{%- set pname = frappe.db.get_value("Project", doc.project, "project_name") if doc.project else "" -%}
+{%- set net = doc.net_total or doc.total or 0 -%}
+{%- set vat_total = doc.total_taxes_and_charges or 0 -%}
+<div class="jo">
+  <h2>{{ company }}</h2>
+  <h3>Job Order</h3>
+  <table class="head">
+    <tr>
+      <td style="width:55%">Date : {{ frappe.utils.formatdate(doc.transaction_date, "dd.MM.yyyy") }}</td>
+      <td><span class="hl-proj">Project Name: {{ pname or "" }}</span></td>
+    </tr>
+    <tr><td><span class="hl-proj">Project No: {{ doc.project or "" }}</span></td><td>Consultant: {{ doc.get("consultant") or "" }}</td></tr>
+    <tr><td>Client : {{ doc.customer_name or doc.customer }}</td><td>Project Duration: {{ doc.get("project_duration") or "" }}</td></tr>
+    <tr><td>Our Ref: {{ doc.name }}</td><td>Project Location: {{ doc.get("project_location") or "" }}</td></tr>
+    <tr><td>L.O.I.: {{ doc.get("loi") or "" }}</td><td>LPO Date: {{ frappe.utils.formatdate(doc.po_date, "dd.MM.yyyy") if doc.po_date else "" }}</td></tr>
+  </table>
+  <table class="items">
+    <tr><th style="width:7%">S.NO.</th><th>Item Description</th><th style="width:8%">Qty</th><th style="width:14%">Amount</th><th style="width:11%">VAT</th><th style="width:16%">Total Amount</th></tr>
+    {%- for row in doc.items %}
+    {%- set amt = row.net_amount or row.amount or 0 -%}
+    {%- set vat = (amt / net * vat_total) if net else 0 -%}
+    <tr>
+      <td class="c">{{ loop.index }}</td>
+      <td>{{ row.description or row.item_name }}</td>
+      <td class="c">{{ "{:g}".format(row.qty) }}</td>
+      <td class="r">{{ "{:,.2f}".format(amt) }}</td>
+      <td class="r">{{ "{:,.2f}".format(vat) }}</td>
+      <td class="r">{{ "{:,.2f}".format(amt + vat) }}</td>
+    </tr>
+    {%- endfor %}
+    {%- for i in range([16 - (doc.items | length), 0] | max) %}
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    {%- endfor %}
+  </table>
+  <br>
+  <table class="box" style="width:100%"><tr>
+    <td style="width:14%">IN HOUSE</td><td style="width:8%"></td><td style="width:18%; border:0"></td>
+    <td style="width:18%">SUB CONTRACT</td><td style="width:8%"></td><td style="border:0"></td>
+  </tr></table>
+  <table class="sign">
+    <tr><td style="width:55%">Prepared By. ............................</td><td>Approved...................................</td></tr>
+    <tr><td>Manager.............................</td><td></td></tr>
+    <tr><td>Finance Manager.........................</td><td></td></tr>
+  </table>
+</div>

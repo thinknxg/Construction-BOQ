@@ -1,0 +1,3 @@
+include *.txt
+recursive-include construction_boq *.json *.md *.py *.js *.css *.html
+recursive-include construction_boq *.png *.jpg *.jpeg *.gif *.svg *.ico *.woff *.woff2 *.ttf *.csv *.txt *.yml *.yaml

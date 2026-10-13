@@ -1,0 +1,241 @@
+{
+ "actions": [],
+ "creation": "2026-10-05 07:36:56.820788",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "description",
+  "work_section",
+  "budget_head",
+  "wbs_code",
+  "uom",
+  "quantity",
+  "rate",
+  "amount",
+  "cb_costing",
+  "rate_analysis",
+  "material_cost",
+  "labour_cost",
+  "equipment_cost",
+  "subcontract_cost",
+  "overhead",
+  "margin_percent",
+  "selling_rate",
+  "selling_amount",
+  "sb_procurement",
+  "required_qty",
+  "requested_qty",
+  "ordered_qty",
+  "cb_procurement2",
+  "received_qty",
+  "consumed_qty",
+  "measured_qty",
+  "balance_qty",
+  "actual_invoiced_amount",
+  "length",
+  "weightkgm",
+  "total_weight"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Description"
+  },
+  {
+   "fieldname": "work_section",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Work Section",
+   "options": "BOQ Section"
+  },
+  {
+   "description": "Optional. Leave blank to use the Work Section's budget heads",
+   "fieldname": "budget_head",
+   "fieldtype": "Link",
+   "label": "Budget Head Override",
+   "options": "Budget Head"
+  },
+  {
+   "fieldname": "wbs_code",
+   "fieldtype": "Data",
+   "label": "WBS Code"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Quantity",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_costing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rate_analysis",
+   "fieldtype": "Link",
+   "label": "Rate Analysis",
+   "options": "Rate Analysis"
+  },
+  {
+   "fieldname": "material_cost",
+   "fieldtype": "Currency",
+   "label": "Material Cost (per unit)"
+  },
+  {
+   "fieldname": "labour_cost",
+   "fieldtype": "Currency",
+   "label": "Labour Cost (per unit)"
+  },
+  {
+   "fieldname": "equipment_cost",
+   "fieldtype": "Currency",
+   "label": "Equipment Cost (per unit)"
+  },
+  {
+   "fieldname": "subcontract_cost",
+   "fieldtype": "Currency",
+   "label": "Subcontract Cost (per unit)"
+  },
+  {
+   "fieldname": "overhead",
+   "fieldtype": "Currency",
+   "label": "Overhead (per unit)"
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin %"
+  },
+  {
+   "fieldname": "selling_rate",
+   "fieldtype": "Currency",
+   "label": "Selling Rate"
+  },
+  {
+   "fieldname": "selling_amount",
+   "fieldtype": "Currency",
+   "label": "Selling Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_procurement",
+   "fieldtype": "Section Break",
+   "label": "Procurement &amp; Progress"
+  },
+  {
+   "fieldname": "required_qty",
+   "fieldtype": "Float",
+   "label": "Required Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_qty",
+   "fieldtype": "Float",
+   "label": "Requested Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ordered_qty",
+   "fieldtype": "Float",
+   "label": "Ordered Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_procurement2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "received_qty",
+   "fieldtype": "Float",
+   "label": "Received Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "consumed_qty",
+   "fieldtype": "Float",
+   "label": "Consumed Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "measured_qty",
+   "fieldtype": "Float",
+   "label": "Measured Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "balance_qty",
+   "fieldtype": "Float",
+   "label": "Balance Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "actual_invoiced_amount",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Actual Invoiced Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "length",
+   "fieldtype": "Float",
+   "label": "Length"
+  },
+  {
+   "fetch_from": "item_code.weight_per_unit",
+   "fieldname": "weightkgm",
+   "fieldtype": "Float",
+   "label": "Weight(kg/m)"
+  },
+  {
+   "fieldname": "total_weight",
+   "fieldtype": "Float",
+   "label": "Total Weight"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-05 10:27:59.917636",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "BOQ Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
