@@ -1,0 +1,65 @@
+<style>
+@page { size: A4 landscape; margin: 8mm; }
+.dw { font-family: Arial, Helvetica, sans-serif; font-size: 9px; color: #000; }
+.dw table { border-collapse: collapse; width: 100%; }
+.dw th, .dw td { border: 1px solid #000; padding: 2px 3px; text-align: center; vertical-align: middle; }
+.dw .l { text-align: left; }
+.dw .hd td { border: 0; text-align: left; padding: 1px 3px; font-weight: bold; font-size: 10px; }
+.dw .co { text-align: center; font-weight: bold; font-size: 15px; }
+.dw .sub { text-align: center; font-size: 10px; }
+.dw .bar { border: 1px solid #000; text-align: center; font-weight: bold; font-size: 12px; padding: 3px; margin: 4px 0; }
+</style>
+{%- set panels = ["Sandwich Panel", "Louver", "Kick Plate", "Full Glass", "Half Glass & Half Panel"] -%}
+<div class="dw">
+  <div class="co">{{ doc.company }}</div>
+  <div class="sub">TEL: 06-5350852, FAX: 06-5351838<br><u>SHARJAH - U.A.E</u></div>
+  <div class="bar">QUANTITY FOR ALUMINUM DOORS &amp; WINDOWS</div>
+  <table class="hd">
+    <tr><td colspan="3">Contractor : {{ doc.customer_name }}</td></tr>
+    <tr>
+      <td style="width:34%">Project: {{ doc.project or "" }}</td>
+      <td style="width:33%">RAL Colour: {{ doc.get("ral_colour_1") or "" }}</td>
+      <td>RAL Colour: {{ doc.get("ral_colour_2") or "" }}</td>
+    </tr>
+    <tr>
+      <td>Job No. : {{ doc.get("job_no") or "" }} &nbsp;&nbsp; Starting Date : {{ frappe.utils.formatdate(doc.get("starting_date"), "dd.MM.yyyy") if doc.get("starting_date") else "" }}</td>
+      <td>D.O. No: {{ doc.get("do_no") or "" }}</td>
+      <td>Date: {{ frappe.utils.formatdate(doc.transaction_date, "dd.MM.yyyy") }}</td>
+    </tr>
+  </table>
+  <table style="margin-top:3px">
+    <tr>
+      <th rowspan="2">S.No</th><th rowspan="2">Type</th><th rowspan="2" style="width:17%">Description</th><th rowspan="2">Location</th>
+      <th colspan="2">Size (mm)</th><th rowspan="2">Qty</th>
+      <th rowspan="2">Sandwich panel</th><th rowspan="2">Louver</th><th rowspan="2">Kick Plate</th><th rowspan="2">Full Glass</th><th rowspan="2">Half Glass &amp; Half Panel</th>
+      <th rowspan="2">Order Date</th><th rowspan="2">Delivery Date</th>
+      <th rowspan="2">Delivery Qty For Frame</th><th rowspan="2">Delivery Qty For Shutter</th><th rowspan="2">Delivery Qty For Glass</th>
+      <th rowspan="2">Installation Finish Date</th><th rowspan="2">Notes &amp; Remarks</th>
+    </tr>
+    <tr><th>Width</th><th>Height</th></tr>
+    {%- for row in doc.items %}
+    {%- set remarks = row.get("installation_remarks") or ("COMPLETED" if (row.get("installed_qty") or 0) >= row.qty and row.qty else "") %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><b>{{ row.get("work_type") or "" }}</b></td>
+      <td class="l">{{ row.item_name }}</td>
+      <td>{{ row.get("opening_location") or "" }}</td>
+      <td>{{ "{:g}".format(row.size_width) if row.get("size_width") else "" }}</td>
+      <td>{{ "{:g}".format(row.size_height) if row.get("size_height") else "" }}</td>
+      <td><b>{{ "{:g}".format(row.qty) }}</b></td>
+      {%- for p in panels %}<td><b>{{ "X" if row.get("panel_type") == p else "" }}</b></td>{%- endfor %}
+      <td>{{ frappe.utils.formatdate(doc.transaction_date, "dd.MM.yyyy") }}</td>
+      <td>{{ frappe.utils.formatdate(row.delivery_date, "dd.MM.yyyy") if row.delivery_date else "" }}</td>
+      <td>{{ "{:.2f}".format(row.delivered_frame_qty) if row.get("delivered_frame_qty") else "" }}</td>
+      <td>{{ "{:.2f}".format(row.delivered_shutter_qty) if row.get("delivered_shutter_qty") else "" }}</td>
+      <td>{{ "{:.2f}".format(row.delivered_glass_qty) if row.get("delivered_glass_qty") else "" }}</td>
+      <td>{{ frappe.utils.formatdate(row.installation_finish_date, "dd.MM.yyyy") if row.get("installation_finish_date") else "" }}</td>
+      <td><b>{{ remarks }}</b></td>
+    </tr>
+    {%- endfor %}
+  </table>
+  <table style="margin-top:14px; border:0"><tr>
+    <td style="border:0; text-align:left">Prepared by....................</td>
+    <td style="border:0; text-align:right">Checked by............................</td>
+  </tr></table>
+</div>

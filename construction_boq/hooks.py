@@ -139,3 +139,93 @@ _am2 = globals().get("after_migrate") or []
 if isinstance(_am2, str):
     _am2 = [_am2]
 after_migrate = list(_am2) + ["construction_boq.utils.job_order.setup"]
+
+
+# --- BOM Item weight fields ---
+_bev = doc_events.setdefault("BOM", {})
+_bcur = _bev.get("before_validate") or []
+if isinstance(_bcur, str):
+    _bcur = [_bcur]
+_bev["before_validate"] = list(_bcur) + ["construction_boq.utils.bom_item.set_total_weight"]
+
+_am3 = globals().get("after_migrate") or []
+if isinstance(_am3, str):
+    _am3 = [_am3]
+after_migrate = list(_am3) + ["construction_boq.utils.bom_item.setup"]
+
+_aij3 = globals().get("app_include_js") or []
+if isinstance(_aij3, str):
+    _aij3 = [_aij3]
+app_include_js = list(_aij3) + ["/assets/construction_boq/js/bom_item_weight.js"]
+
+
+# --- BOM row amount: total weight x rate ---
+_ovr = globals().get("override_doctype_class") or {}
+override_doctype_class = dict(_ovr, **{"BOM": "construction_boq.overrides.bom.ConstructionBOM"})
+
+
+# --- BOM Item width / height ---
+_am4 = globals().get("after_migrate") or []
+if isinstance(_am4, str):
+    _am4 = [_am4]
+after_migrate = list(_am4) + ["construction_boq.utils.bom_item.setup_size"]
+
+
+# --- Project Budget from a BOM ---
+_dbom = doc_events.setdefault("BOM", {})
+_c1 = _dbom.get("before_validate") or []
+if isinstance(_c1, str):
+    _c1 = [_c1]
+_dbom["before_validate"] = list(_c1) + ["construction_boq.utils.bom_budget.validate_bom"]
+
+_dpb = doc_events.setdefault("Project Budget", {})
+_c2 = _dpb.get("validate") or []
+if isinstance(_c2, str):
+    _c2 = [_c2]
+_dpb["validate"] = list(_c2) + ["construction_boq.utils.bom_budget.validate_budget_source"]
+
+_am5 = globals().get("after_migrate") or []
+if isinstance(_am5, str):
+    _am5 = [_am5]
+after_migrate = list(_am5) + ["construction_boq.utils.bom_budget.setup"]
+
+_aij5 = globals().get("app_include_js") or []
+if isinstance(_aij5, str):
+    _aij5 = [_aij5]
+app_include_js = list(_aij5) + ["/assets/construction_boq/js/bom_budget.js"]
+
+
+# --- Door and window schedule fields ---
+_am7 = globals().get("after_migrate") or []
+if isinstance(_am7, str):
+    _am7 = [_am7]
+after_migrate = list(_am7) + ["construction_boq.utils.qty_sheet.setup"]
+
+
+# --- Sales Order next-step buttons and default columns ---
+_aij8 = globals().get("app_include_js") or []
+if isinstance(_aij8, str):
+    _aij8 = [_aij8]
+app_include_js = list(_aij8) + ["/assets/construction_boq/js/sales_steps.js"]
+
+
+# --- Work Order: link to the Sales Order row of the same project and item ---
+_dwo = doc_events.setdefault("Work Order", {})
+_c9 = _dwo.get("before_validate") or []
+if isinstance(_c9, str):
+    _c9 = [_c9]
+_dwo["before_validate"] = list(_c9) + ["construction_boq.utils.sales_steps.link_sales_order"]
+
+
+# --- Door Window Schedule report: default print format ---
+_am9 = globals().get("after_migrate") or []
+if isinstance(_am9, str):
+    _am9 = [_am9]
+after_migrate = list(_am9) + ["construction_boq.utils.report_print.set_default"]
+
+
+# --- Door window schedule layout (runs last so it wins) ---
+_am9 = globals().get("after_migrate") or []
+if isinstance(_am9, str):
+    _am9 = [_am9]
+after_migrate = list(_am9) + ["construction_boq.utils.dws_layout.setup"]

@@ -1,0 +1,87 @@
+<style>
+.dw { font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 7.5px; color: #000; }
+.dw table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.dw td, .dw th { border: 1px solid #000; padding: 2px; text-align: center; vertical-align: middle; font-weight: bold; line-height: 1.25; word-break: normal; overflow-wrap: normal; }
+.dw th { font-size: 7px; }
+.dw .none { border: 0; }
+.dw .l { text-align: left; padding-left: 4px; }
+.dw .nb { white-space: nowrap; }
+.dw .up { text-transform: uppercase; }
+.dw .x { color: #e36c09; background: #fff2a8; font-size: 9px; }
+.dw .ok { color: #16794c; }
+.dw .co { font-size: 14px; text-align: center; }
+.dw .sub { font-size: 8px; text-align: center; }
+.dw .bar { text-align: center; font-size: 11px; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 3px 0; margin: 6px 0 4px 0; }
+.dw .hd td { text-align: left; font-size: 8px; padding: 2px 5px; }
+.dw .foot td { border: 0; font-size: 7.5px; padding-top: 10px; }
+.dw .logo { float: left; max-height: 45px; }
+</style>
+{% var fd = function(s){ if(!s){ return ""; } var p = String(s).slice(0, 10).split("-"); return p[2] + "." + p[1] + "." + p[0]; }; %}
+{% var n = function(v){ return v ? Math.round(v * 100) / 100 : ""; }; %}
+{% var q2 = function(v){ return v ? Number(v).toFixed(2) : ""; }; %}
+{% var h = data.length ? data[0] : {}; %}
+<div class="dw">
+  <img class="logo" src="/files/impact_logo.png">
+  <div class="co">IMPACT METAL CONST. FACTORY LLC</div>
+  <div class="sub">TEL: 06-5350852, FAX: 06-5351838<br><u>SHARJAH - U.A.E</u></div>
+  <div class="bar">QUANTITY FOR ALUMINUM DOORS &amp; WINDOWS</div>
+  <table class="hd">
+    <tr><td colspan="3">Contractor : {%= h.customer_name || "" %}</td></tr>
+    <tr>
+      <td style="width:34%">Project: {%= (filters && filters.project) || "" %}</td>
+      <td style="width:33%">RAL Colour: {%= h.ral_colour_1 || "" %}</td>
+      <td>RAL Colour: {%= h.ral_colour_2 || "" %}</td>
+    </tr>
+    <tr>
+      <td>Job No. : {%= h.job_no || "" %} &nbsp;&nbsp; Starting Date : {%= fd(h.starting_date) %}</td>
+      <td>D.O. No: {%= h.do_no || "" %}</td>
+      <td>Date: {%= fd(h.order_date) %}</td>
+    </tr>
+  </table>
+  <table style="margin-top:3px">
+    <colgroup>
+      <col style="width:3%"><col style="width:5%"><col style="width:13%"><col style="width:6%">
+      <col style="width:4%"><col style="width:4%"><col style="width:4%">
+      <col style="width:4%"><col style="width:4%"><col style="width:4%"><col style="width:4%"><col style="width:5%">
+      <col style="width:6%"><col style="width:6%">
+      <col style="width:5%"><col style="width:5%"><col style="width:5%">
+      <col style="width:6%"><col style="width:7%">
+    </colgroup>
+    <tr>
+      <th rowspan="2">S.No</th><th rowspan="2">Type</th><th rowspan="2">Description</th><th rowspan="2">Location</th>
+      <th colspan="2">Size (mm)</th><th rowspan="2">Qty<br>Nos.</th>
+      <th rowspan="2">Sandwich Panel</th><th rowspan="2">Louver</th><th rowspan="2">Kick Plate</th><th rowspan="2">Full Glass</th><th rowspan="2">Half Glass &amp; Half Panel</th>
+      <th rowspan="2">Order Date</th><th rowspan="2">Delivery Date</th>
+      <th rowspan="2">Delivery Quantity For Frame</th><th rowspan="2">Delivery Quantity For Shutter</th><th rowspan="2">Delivery Quantity For Glass</th>
+      <th rowspan="2">Installation Finish Date</th><th rowspan="2">Notes &amp; Remarks</th>
+    </tr>
+    <tr><th>Width</th><th>Height</th></tr>
+    {% for (var i = 0, l = data.length; i < l; i++) { var r = data[i]; %}
+    <tr>
+      <td>{%= r.sno || (i + 1) %}</td>
+      <td class="up">{%= r.work_type || "" %}</td>
+      <td class="l up">{%= r.description || "" %}</td>
+      <td class="up">{%= r.location || "" %}</td>
+      <td class="nb">{%= n(r.width) %}</td>
+      <td class="nb">{%= n(r.height) %}</td>
+      <td>{%= n(r.qty) %}</td>
+      <td class="{%= r.sandwich ? "x" : "" %}">{%= r.sandwich || "" %}</td>
+      <td class="{%= r.louver ? "x" : "" %}">{%= r.louver || "" %}</td>
+      <td class="{%= r.kick ? "x" : "" %}">{%= r.kick || "" %}</td>
+      <td class="{%= r.full_glass ? "x" : "" %}">{%= r.full_glass || "" %}</td>
+      <td class="{%= r.half ? "x" : "" %}">{%= r.half || "" %}</td>
+      <td class="nb">{%= fd(r.order_date) %}</td>
+      <td class="nb">{%= fd(r.delivery_date) %}</td>
+      <td>{%= q2(r.dq_frame) %}</td>
+      <td>{%= q2(r.dq_shutter) %}</td>
+      <td>{%= q2(r.dq_glass) %}</td>
+      <td class="nb">{%= fd(r.finish_date) %}</td>
+      <td class="{%= r.remarks === "COMPLETED" ? "ok" : "" %}">{%= r.remarks || "" %}</td>
+    </tr>
+    {% } %}
+  </table>
+  <table class="foot"><tr>
+    <td style="text-align:left">Prepared by....................</td>
+    <td style="text-align:right">Checked by............................</td>
+  </tr></table>
+</div>

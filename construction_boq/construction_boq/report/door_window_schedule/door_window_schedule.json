@@ -1,0 +1,10 @@
+{
+ "doctype": "Report",
+ "name": "Door Window Schedule",
+ "report_name": "Door Window Schedule",
+ "ref_doctype": "Sales Order",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Construction BOQ",
+ "roles": []
+}
