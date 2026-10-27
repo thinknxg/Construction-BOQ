@@ -229,3 +229,10 @@ _am9 = globals().get("after_migrate") or []
 if isinstance(_am9, str):
     _am9 = [_am9]
 after_migrate = list(_am9) + ["construction_boq.utils.dws_layout.setup"]
+
+
+# --- Rate fetch from Item Price in BOQ and Estimate rows ---
+_aij10 = globals().get("app_include_js") or []
+if isinstance(_aij10, str):
+    _aij10 = [_aij10]
+app_include_js = list(_aij10) + ["/assets/construction_boq/js/item_rate_fetch.js"]
