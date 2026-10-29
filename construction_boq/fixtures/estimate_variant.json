@@ -1,0 +1,23 @@
+[
+ {
+  "doctype": "Estimate Variant",
+  "name": "powder coating",
+  "variant_name": "powder coating",
+  "amount": 5.0,
+  "disabled": 0
+ },
+ {
+  "doctype": "Estimate Variant",
+  "name": "silver coating",
+  "variant_name": "silver coating",
+  "amount": 10.0,
+  "disabled": 0
+ },
+ {
+  "doctype": "Estimate Variant",
+  "name": "polishing",
+  "variant_name": "polishing",
+  "amount": 7.0,
+  "disabled": 0
+ }
+]

@@ -14,6 +14,8 @@
   "qty",
   "uom",
   "rate",
+  "variant",
+  "variant_amount",
   "amount",
   "work_title"
  ],
@@ -63,6 +65,19 @@
    "label": "Rate"
   },
   {
+   "fieldname": "variant",
+   "fieldtype": "Link",
+   "label": "Variant",
+   "options": "Estimate Variant",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "variant_amount",
+   "fieldtype": "Currency",
+   "label": "Variant Amount",
+   "in_list_view": 1
+  },
+  {
    "fieldname": "amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
@@ -81,7 +96,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-24 10:00:12.678049",
+ "modified": "2026-10-28 11:21:38.226334",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Estimate Component",

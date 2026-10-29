@@ -9,7 +9,8 @@ class Estimate(Document):
 		for comp in self.components:
 			weight = flt(comp.weight)
 			qty = flt(comp.qty)
-			rate = flt(comp.rate)
+			comp.variant_amount = (flt(comp.variant_amount) or flt(frappe.db.get_value("Estimate Variant", comp.variant, "amount"))) if comp.variant else 0
+			rate = flt(comp.rate) + flt(comp.variant_amount)
 			comp.amount = (weight * qty * rate) if weight else (qty * rate)
 			work_totals[comp.work_title] = work_totals.get(comp.work_title, 0) + comp.amount
 

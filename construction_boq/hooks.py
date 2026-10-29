@@ -93,6 +93,7 @@ fixtures = [
                 "sub_project", "total_amount", "total_cost", "oh_amount", "oh_percent",
                 "tender", "against_boq", "against_boq_item", "budget_head"
         ]]]},
+        {"dt": "Estimate Variant"},
         {"dt": "Accounting Dimension", "filters": [["name", "=", "Budget Head"]]},
         {"dt": "Property Setter", "filters": [["doc_type", "in", [
                 "BOQ", "BOQ Item", "BOQ Revision", "RA Bill", "Project Budget", "Project Budget Revision",
@@ -236,3 +237,10 @@ _aij10 = globals().get("app_include_js") or []
 if isinstance(_aij10, str):
     _aij10 = [_aij10]
 app_include_js = list(_aij10) + ["/assets/construction_boq/js/item_rate_fetch.js"]
+
+
+# --- Quotation from Estimate: one line per work ---
+_am11 = globals().get("after_migrate") or []
+if isinstance(_am11, str):
+    _am11 = [_am11]
+after_migrate = list(_am11) + ["construction_boq.utils.estimate_quotation.setup"]

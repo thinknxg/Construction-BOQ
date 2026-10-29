@@ -4,7 +4,7 @@ frappe.ui.form.on('Estimate', {
 
 		if (!frm.is_new()) {
 			frm.add_custom_button(__('Quotation'), function() {
-				frappe.new_doc('Quotation', { estimate: frm.doc.name });
+				frappe.model.open_mapped_doc({ method: 'construction_boq.utils.estimate_quotation.make_quotation', frm: frm });
 			}, __('Create'));
 		}
 	}
@@ -43,3 +43,16 @@ function update_work_title_options(frm) {
 	);
 	frm.fields_dict.components.grid.refresh();
 }
+
+frappe.ui.form.on('Estimate Component', {
+	variant: function(frm, cdt, cdn) {
+		var row = locals[cdt][cdn];
+		if (!row.variant) {
+			frappe.model.set_value(cdt, cdn, 'variant_amount', 0);
+			return;
+		}
+		frappe.db.get_value('Estimate Variant', row.variant, 'amount').then(function(r) {
+			frappe.model.set_value(cdt, cdn, 'variant_amount', (r.message && r.message.amount) || 0);
+		});
+	}
+});
