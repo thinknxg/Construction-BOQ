@@ -5,15 +5,23 @@ ITEM_CODE = "Estimate Work"
 
 
 def ensure_item():
-    if frappe.db.exists("Item", ITEM_CODE):
-        return ITEM_CODE
+    name = frappe.db.get_value("Item", {"item_name": ITEM_CODE}, order_by="creation asc")
+    if name:
+        return name
     group = "Services" if frappe.db.exists("Item Group", "Services") else frappe.db.get_value("Item Group", {"is_group": 0}, "name")
-    frappe.get_doc({
+    vals = {
         "doctype": "Item", "item_code": ITEM_CODE, "item_name": ITEM_CODE, "item_group": group,
         "stock_uom": "Nos", "is_stock_item": 0, "is_sales_item": 1, "is_purchase_item": 0,
         "description": "Work total from an Estimate",
-    }).insert(ignore_permissions=True)
-    return ITEM_CODE
+    }
+    meta = frappe.get_meta("Item")
+    if frappe.db.get_single_value("Stock Settings", "item_naming_by") == "Naming Series" and meta.has_field("naming_series"):
+        df = meta.get_field("naming_series")
+        opts = [o for o in (df.options or "").split("\n") if o]
+        series = df.default or (opts[0] if opts else None)
+        if series:
+            vals["naming_series"] = series
+    return frappe.get_doc(vals).insert(ignore_permissions=True).name
 
 
 def setup():
