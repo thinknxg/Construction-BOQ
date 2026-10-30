@@ -244,3 +244,10 @@ _am11 = globals().get("after_migrate") or []
 if isinstance(_am11, str):
     _am11 = [_am11]
 after_migrate = list(_am11) + ["construction_boq.utils.estimate_quotation.setup"]
+
+
+# --- Table column layouts (applied only where a user has none saved) ---
+_am14 = globals().get("after_migrate") or []
+if isinstance(_am14, str):
+    _am14 = [_am14]
+after_migrate = list(_am14) + ["construction_boq.utils.grid_layout.apply"]

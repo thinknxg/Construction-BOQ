@@ -1,0 +1,585 @@
+{
+ "BOM": {
+  "BOM Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 3,
+    "sticky": 0
+   },
+   {
+    "fieldname": "qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "uom",
+    "columns": 1,
+    "sticky": 0
+   }
+  ]
+ },
+ "BOQ": {
+  "BOQ Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "length",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "weightkgm",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "quantity",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "total_weight",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "budget_head",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "amount",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "consumed_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "balance_qty",
+    "columns": 2,
+    "sticky": 0
+   }
+  ]
+ },
+ "Estimate": {
+  "Estimate Component": [
+   {
+    "fieldname": "work_title",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "item_code",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "item_name",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "weight",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "uom",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "variant",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "variant_amount",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "amount",
+    "columns": 2,
+    "sticky": 0
+   }
+  ],
+  "Estimate Work": [
+   {
+    "fieldname": "work_title",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "item_name",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "mat_price",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "labour_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "labour_rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "labour",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "transport_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "transport_rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "transport",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "misc",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "total_mat",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "oh_percent",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "profit_percent",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "net_amount",
+    "columns": 2,
+    "sticky": 0
+   }
+  ]
+ },
+ "Item": {
+  "Item Default": [
+   {
+    "fieldname": "company",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "default_warehouse",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "default_price_list",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "expense_account",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "budget_head",
+    "columns": 2
+   }
+  ]
+ },
+ "Material Request": {
+  "Material Request Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 3,
+    "sticky": 0
+   },
+   {
+    "fieldname": "schedule_date",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "qty",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "warehouse",
+    "columns": 3,
+    "sticky": 0
+   },
+   {
+    "fieldname": "uom",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "budget_head",
+    "columns": 2
+   }
+  ]
+ },
+ "Measurement Sheet": {
+  "Measurement Sheet Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "description",
+    "columns": 3,
+    "sticky": 0
+   },
+   {
+    "fieldname": "uom",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "contract_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "previous_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "current_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "cumulative_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "balance_qty",
+    "columns": 2,
+    "sticky": 0
+   }
+  ]
+ },
+ "Project Budget": {
+  "Project Budget Line": [
+   {
+    "fieldname": "budget_head",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "cost_type",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "target_amount",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "committed_amount",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "actual_amount",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "remaining_amount",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "utilised_percent",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "budget_status",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "original_target",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "revised_change",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "requested_amount",
+    "columns": 2,
+    "sticky": 0
+   }
+  ]
+ },
+ "Purchase Order": {
+  "Purchase Order Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "schedule_date",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "qty",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "uom",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "amount",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "warehouse",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "budget_head",
+    "columns": 2
+   }
+  ]
+ },
+ "Quotation": {
+  "Quotation Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 4,
+    "sticky": 0
+   },
+   {
+    "fieldname": "description",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "work_type",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "opening_location",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "size_width",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "size_height",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "panel_type",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "qty",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "amount",
+    "columns": 1,
+    "sticky": 0
+   }
+  ]
+ },
+ "RA Bill": {
+  "RA Bill Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "cumulative_qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "qty_this_bill",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "amount",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "net_amount",
+    "columns": 2,
+    "sticky": 0
+   }
+  ]
+ },
+ "Sales Order": {
+  "Sales Order Item": [
+   {
+    "fieldname": "item_code",
+    "columns": 3,
+    "sticky": 0
+   },
+   {
+    "fieldname": "delivery_date",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "work_type",
+    "columns": 1
+   },
+   {
+    "fieldname": "size_width",
+    "columns": 1
+   },
+   {
+    "fieldname": "size_height",
+    "columns": 1
+   },
+   {
+    "fieldname": "opening_location",
+    "columns": 1
+   },
+   {
+    "fieldname": "panel_type",
+    "columns": 1
+   },
+   {
+    "fieldname": "qty",
+    "columns": 1,
+    "sticky": 0
+   },
+   {
+    "fieldname": "rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "amount",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "installed_qty",
+    "columns": 2
+   },
+   {
+    "fieldname": "installation_finish_date",
+    "columns": 2
+   }
+  ]
+ },
+ "Stock Entry": {
+  "Stock Entry Detail": [
+   {
+    "fieldname": "s_warehouse",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "item_code",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "qty",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "basic_rate",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "project",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "budget_head",
+    "columns": 2
+   },
+   {
+    "fieldname": "against_boq",
+    "columns": 2
+   }
+  ]
+ }
+}
