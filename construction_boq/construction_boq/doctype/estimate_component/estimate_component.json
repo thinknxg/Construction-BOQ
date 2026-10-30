@@ -86,10 +86,11 @@
   },
   {
    "fieldname": "work_title",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Work Title",
-   "reqd": 1
+   "reqd": 1,
+   "options": "Item"
   }
  ],
  "grid_page_length": 50,

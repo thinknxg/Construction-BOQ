@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import flt
+from frappe.utils import cint, flt
 
 ITEM_CODE = "Estimate Work"
 
@@ -44,16 +44,38 @@ def setup():
 @frappe.whitelist()
 def make_quotation(source_name, target_doc=None):
     est = frappe.get_doc("Estimate", source_name)
-    item = ensure_item()
+    shared = ensure_item()
     q = frappe.new_doc("Quotation")
     q.estimate = est.name
     q.quotation_to = "Customer"
     q.company = frappe.db.get_single_value("Global Defaults", "default_company") or frappe.defaults.get_user_default("Company")
     for w in est.works:
+        has_item = bool(w.work_title) and bool(frappe.db.exists("Item", w.work_title))
+        code = w.work_title if has_item else shared
+        info = frappe.db.get_value("Item", code, ["item_name", "stock_uom"], as_dict=True) if has_item else None
+        label = (info.item_name if info else w.work_title) or code
         rate = flt(w.mat_price)
         qty = flt(w.get("qty")) or 1
         q.append("items", {
-            "item_code": item, "item_name": w.work_title or item, "description": w.work_title or item,
-            "qty": qty, "uom": "Nos", "price_list_rate": rate, "rate": rate, "work_type": w.work_title,
+            "item_code": code, "item_name": label, "description": label,
+            "qty": qty, "uom": (info.stock_uom if info else "Nos"),
+            "price_list_rate": rate, "rate": rate, "work_type": label,
         })
     return q
+
+
+@frappe.whitelist()
+def work_item_query(doctype, txt, searchfield, start, page_len, filters):
+    f = frappe.parse_json(filters) if isinstance(filters, str) else filters
+    if not isinstance(f, dict):
+        f = {}
+    cond = ""
+    codes = ("",)
+    if "codes" in f:
+        cond = " and name in %(codes)s"
+        codes = tuple(f["codes"]) or ("",)
+    return frappe.db.sql("""
+        select name, item_name from `tabItem`
+        where disabled = 0 and is_sales_item = 1 and (name like %(t)s or item_name like %(t)s)""" + cond + """
+        order by name limit %(s)s, %(l)s
+    """, {"t": "%{}%".format(txt or ""), "s": cint(start), "l": cint(page_len), "codes": codes})

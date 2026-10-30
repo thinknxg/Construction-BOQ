@@ -34,14 +34,7 @@ frappe.ui.form.on('Estimate Work', {
 });
 
 function update_work_title_options(frm) {
-	let titles = (frm.doc.works || [])
-		.map(w => w.work_title)
-		.filter(Boolean);
-
-	frm.fields_dict.components.grid.update_docfield_property(
-		'work_title', 'options', titles.join('\n')
-	);
-	frm.fields_dict.components.grid.refresh();
+	// components work title is now a link to Item
 }
 
 frappe.ui.form.on('Estimate Component', {
@@ -53,6 +46,25 @@ frappe.ui.form.on('Estimate Component', {
 		}
 		frappe.db.get_value('Estimate Variant', row.variant, 'amount').then(function(r) {
 			frappe.model.set_value(cdt, cdn, 'variant_amount', (r.message && r.message.amount) || 0);
+		});
+	}
+});
+
+
+frappe.ui.form.on('Estimate', {
+	setup: function(frm) {
+		frm.set_query('work_title', 'works', function() {
+			return { query: 'construction_boq.utils.estimate_quotation.work_item_query' };
+		});
+	}
+});
+
+
+frappe.ui.form.on('Estimate', {
+	setup: function(frm) {
+		frm.set_query('work_title', 'components', function() {
+			var codes = (frm.doc.works || []).map(function(w) { return w.work_title; }).filter(Boolean);
+			return { query: 'construction_boq.utils.estimate_quotation.work_item_query', filters: { codes: codes } };
 		});
 	}
 });
