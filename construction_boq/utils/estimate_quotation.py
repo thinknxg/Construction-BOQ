@@ -74,6 +74,8 @@ def work_item_query(doctype, txt, searchfield, start, page_len, filters):
     if "codes" in f:
         cond = " and name in %(codes)s"
         codes = tuple(f["codes"]) or ("",)
+    else:
+        cond = " and item_group = 'Finished Goods'"
     return frappe.db.sql("""
         select name, item_name from `tabItem`
         where disabled = 0 and is_sales_item = 1 and (name like %(t)s or item_name like %(t)s)""" + cond + """
