@@ -106,6 +106,7 @@ fixtures = [
         ]]]},
         {"dt": "Print Format", "filters": [["name", "in", [
                 "Impact Quotation Format", "BOQ Print Format", "BOQ Standard", "Estimate Work Format", "Job Order",
+                "Impact Purchase Order",
         ]]]},
 ]
 
