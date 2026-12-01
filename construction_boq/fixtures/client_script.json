@@ -2,6 +2,17 @@
  {
   "docstatus": 0,
   "doctype": "Client Script",
+  "dt": "Lead",
+  "enabled": 1,
+  "modified": "2026-12-01 11:25:52.561810",
+  "module": null,
+  "name": "Lead-Form-Estimation",
+  "script": "\nfrappe.ui.form.on('Lead', {\n    refresh(frm) {\n        if (frm.is_new()) return;\n        frm.add_custom_button(__('Estimation'), () => {\n            frappe.new_doc('Estimate', {\n                lead: frm.doc.name,\n                project_title: frm.doc.project_title || ''\n            });\n        }, __('Create'));\n    },\n    onload(frm) {\n        if (frm.is_new() && !frm.doc.tender_assignee && frm.doc.lead_owner) {\n            frm.set_value('tender_assignee', frm.doc.lead_owner);\n        }\n    },\n    lead_owner(frm) {\n        if (!frm.doc.tender_assignee && frm.doc.lead_owner) {\n            frm.set_value('tender_assignee', frm.doc.lead_owner);\n        }\n    }\n});\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
   "dt": "BOQ",
   "enabled": 0,
   "modified": "2026-09-28 15:19:48.727190",
