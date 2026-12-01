@@ -11,6 +11,8 @@
   "item_code",
   "item_name",
   "weight",
+  "width",
+  "height",
   "qty",
   "uom",
   "rate",
@@ -44,6 +46,18 @@
    "in_list_view": 1,
    "label": "Weight",
    "read_only": 1
+  },
+  {
+   "fieldname": "width",
+   "fieldtype": "Float",
+   "label": "Width",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height",
+   "fieldtype": "Float",
+   "label": "Height",
+   "in_list_view": 1
   },
   {
    "fieldname": "qty",

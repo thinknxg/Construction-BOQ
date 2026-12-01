@@ -91,7 +91,11 @@ fixtures = [
                 "ld_max_cap_percent", "ld_percent_per_week", "cb_payment_terms2",
                 "retention_percent", "advance_percent", "sb_payment_terms", "payment_schedule_tab",
                 "sub_project", "total_amount", "total_cost", "oh_amount", "oh_percent",
-                "tender", "against_boq", "against_boq_item", "budget_head"
+                "tender", "against_boq", "against_boq_item", "budget_head",
+                "project_title", "lead",
+                "project_deal_section", "project_deal_col", "project_contact_name", "project_contact_job_title",
+                "project_contact_email", "tender_assignment_section", "tender_assignee", "tender_assignment_col",
+                "tender_final_submission_date", "tender_finalization_date"
         ]]]},
         {"dt": "Estimate Variant"},
         {"dt": "Accounting Dimension", "filters": [["name", "=", "Budget Head"]]},
@@ -102,11 +106,11 @@ fixtures = [
         {"dt": "Client Script", "filters": [["name", "in", [
                 "Quotation-Form-Create-Buttons", "BOQ Payment Milestone Calc",
                 "Project Budget Sub Project Autofill", "BOQ Sub Project Autofill",
-                "BOQ Default Budget Head",
+                "BOQ Default Budget Head", "Lead-Form-Estimation",
         ]]]},
         {"dt": "Print Format", "filters": [["name", "in", [
                 "Impact Quotation Format", "BOQ Print Format", "BOQ Standard", "Estimate Work Format", "Job Order",
-                "Impact Purchase Order",
+                "Impact Purchase Order", "Estimate Quotation Format",
         ]]]},
 ]
 

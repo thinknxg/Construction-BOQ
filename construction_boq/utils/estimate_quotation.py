@@ -41,6 +41,13 @@ def setup():
         frappe.log_error(title="estimate work item not created")
 
 
+def _size(est, work_title):
+    for c in est.components:
+        if c.work_title == work_title and (flt(c.get("width")) or flt(c.get("height"))):
+            return flt(c.get("width")), flt(c.get("height"))
+    return 0, 0
+
+
 @frappe.whitelist()
 def make_quotation(source_name, target_doc=None):
     est = frappe.get_doc("Estimate", source_name)
@@ -60,6 +67,7 @@ def make_quotation(source_name, target_doc=None):
             "item_code": code, "item_name": label, "description": label,
             "qty": qty, "uom": (info.stock_uom if info else "Nos"),
             "price_list_rate": rate, "rate": rate, "work_type": label,
+            "size_width": _size(est, w.work_title)[0], "size_height": _size(est, w.work_title)[1],
         })
     return q
 

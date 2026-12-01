@@ -8,6 +8,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "type",
   "work_title",
   "item_name",
   "qty",
@@ -26,6 +27,12 @@
   "net_amount"
  ],
  "fields": [
+  {
+   "fieldname": "type",
+   "label": "Type",
+   "in_list_view": 1,
+   "fieldtype": "Data"
+  },
   {
    "fieldname": "work_title",
    "fieldtype": "Link",
