@@ -78,7 +78,7 @@ after_migrate = ["construction_boq.install.after_migrate", "construction_boq.uti
 
 # Fixtures
 # --------
-fixtures = [
+_fixtures_disabled = [
         {"dt": "Role", "filters": [["name", "in", [
                 "BOQ Manager", "BOQ Estimator", "Site Engineer",
                 "Budget Controller", "Tender Manager", "Document Controller", "Engineering Reviewer",
