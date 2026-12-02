@@ -256,3 +256,23 @@ _am14 = globals().get("after_migrate") or []
 if isinstance(_am14, str):
     _am14 = [_am14]
 after_migrate = list(_am14) + ["construction_boq.utils.grid_layout.apply"]
+
+
+# --- Estimate table column layouts, re-applied after every migrate ---
+_am_eg = globals().get("after_migrate") or []
+if isinstance(_am_eg, str):
+    _am_eg = [_am_eg]
+after_migrate = list(_am_eg) + ["construction_boq.utils.estimate_grid.apply"]
+
+
+# --- Lead > Estimate > Quotation > Project flow ---
+_est_lf = doc_events.setdefault("Estimate", {})
+_c_lf = _est_lf.get("on_update") or []
+if isinstance(_c_lf, str):
+    _c_lf = [_c_lf]
+_est_lf["on_update"] = list(_c_lf) + ["construction_boq.utils.lead_flow.link_estimate_party"]
+
+_am_lf = globals().get("after_migrate") or []
+if isinstance(_am_lf, str):
+    _am_lf = [_am_lf]
+after_migrate = list(_am_lf) + ["construction_boq.utils.lead_setup.apply"]

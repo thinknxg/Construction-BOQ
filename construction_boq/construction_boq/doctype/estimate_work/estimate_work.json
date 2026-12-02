@@ -11,6 +11,9 @@
   "type",
   "work_title",
   "item_name",
+  "width",
+  "height",
+  "area",
   "qty",
   "mat_price",
   "labour_qty",
@@ -46,6 +49,26 @@
    "fieldtype": "Data",
    "label": "Item Name",
    "fetch_from": "work_title.item_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "width",
+   "fieldtype": "Float",
+   "label": "Width (cm)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height",
+   "fieldtype": "Float",
+   "label": "Height (cm)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "area",
+   "fieldtype": "Float",
+   "label": "Area (m\u00b2)",
+   "precision": "3",
    "read_only": 1,
    "in_list_view": 1
   },

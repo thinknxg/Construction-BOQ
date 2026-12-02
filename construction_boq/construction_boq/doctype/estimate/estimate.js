@@ -68,3 +68,40 @@ frappe.ui.form.on('Estimate', {
 		});
 	}
 });
+
+
+frappe.ui.form.on('Estimate Work', {
+        width: function(frm, cdt, cdn) { set_work_area(cdt, cdn); },
+        height: function(frm, cdt, cdn) { set_work_area(cdt, cdn); }
+});
+
+function set_work_area(cdt, cdn) {
+        var r = locals[cdt][cdn];
+        frappe.model.set_value(cdt, cdn, 'area', flt(r.width) * flt(r.height) / 10000);
+}
+
+
+function is_glass(row) {
+        return (row.item_name || '').toLowerCase().indexOf('glass') !== -1;
+}
+
+function sync_glass_qty(frm) {
+        var area = {};
+        (frm.doc.works || []).forEach(function(w) {
+                if (w.work_title) area[w.work_title] = flt(w.area);
+        });
+        (frm.doc.components || []).forEach(function(c) {
+                if (is_glass(c) && c.work_title && area[c.work_title] !== undefined && flt(c.qty) !== area[c.work_title]) {
+                        frappe.model.set_value(c.doctype, c.name, 'qty', area[c.work_title]);
+                }
+        });
+}
+
+frappe.ui.form.on('Estimate Work', {
+        area: function(frm) { sync_glass_qty(frm); }
+});
+
+frappe.ui.form.on('Estimate Component', {
+        item_name: function(frm) { sync_glass_qty(frm); },
+        work_title: function(frm) { sync_glass_qty(frm); }
+});

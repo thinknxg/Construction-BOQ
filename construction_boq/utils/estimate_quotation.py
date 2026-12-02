@@ -54,7 +54,10 @@ def make_quotation(source_name, target_doc=None):
     shared = ensure_item()
     q = frappe.new_doc("Quotation")
     q.estimate = est.name
-    q.quotation_to = "Customer"
+    from construction_boq.utils.lead_flow import party_for_estimate
+    q.quotation_to, q.party_name = party_for_estimate(est)
+    q.lead = est.get("lead")
+    q.project_title = est.get("project_title")
     q.company = frappe.db.get_single_value("Global Defaults", "default_company") or frappe.defaults.get_user_default("Company")
     for w in est.works:
         has_item = bool(w.work_title) and bool(frappe.db.exists("Item", w.work_title))
@@ -67,7 +70,7 @@ def make_quotation(source_name, target_doc=None):
             "item_code": code, "item_name": label, "description": label,
             "qty": qty, "uom": (info.stock_uom if info else "Nos"),
             "price_list_rate": rate, "rate": rate, "work_type": label,
-            "size_width": _size(est, w.work_title)[0], "size_height": _size(est, w.work_title)[1],
+            "size_width": flt(w.get("width")), "size_height": flt(w.get("height")),
         })
     return q
 

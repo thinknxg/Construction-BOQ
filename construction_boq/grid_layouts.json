@@ -127,12 +127,32 @@
   ],
   "Estimate Work": [
    {
+    "fieldname": "type",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
     "fieldname": "work_title",
     "columns": 2,
     "sticky": 0
    },
    {
     "fieldname": "item_name",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "width",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "height",
+    "columns": 2,
+    "sticky": 0
+   },
+   {
+    "fieldname": "area",
     "columns": 2,
     "sticky": 0
    },

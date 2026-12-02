@@ -11,6 +11,8 @@
   "lead",
   "column_break_lead",
   "project_title",
+  "customer",
+  "prospect",
   "section_break_works",
   "works",
   "components",
@@ -33,6 +35,24 @@
    "fieldtype": "Data",
    "label": "Project Title",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "options": "Customer",
+   "label": "Customer",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.customer"
+  },
+  {
+   "fieldname": "prospect",
+   "fieldtype": "Link",
+   "options": "Prospect",
+   "label": "Prospect",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.prospect"
   },
   {
    "fieldname": "section_break_works",
