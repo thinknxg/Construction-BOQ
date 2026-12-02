@@ -70,7 +70,9 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "UOM",
-   "options": "UOM"
+   "options": "UOM",
+   "fetch_from": "item_code.stock_uom",
+   "read_only": 1
   },
   {
    "fieldname": "rate",
