@@ -6,6 +6,13 @@ from frappe.utils import flt
 class Estimate(Document):
 	def validate(self):
 		work_totals = {}
+		areas = {}
+		for w in self.works:
+		        w.area = flt(w.width) * flt(w.height) / 10000
+		        areas[w.work_title] = w.area
+		for comp in self.components:
+		        if "glass" in (comp.item_name or "").lower() and areas.get(comp.work_title):
+		                comp.qty = areas[comp.work_title]
 		for comp in self.components:
 			weight = flt(comp.weight)
 			qty = flt(comp.qty)
