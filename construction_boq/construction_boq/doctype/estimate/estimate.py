@@ -6,6 +6,11 @@ from frappe.utils import flt
 class Estimate(Document):
 	def validate(self):
 		work_totals = {}
+		only = [w.work_title for w in self.works if w.work_title]
+		if len(only) == 1:
+		        for comp in self.components:
+		                if not comp.work_title:
+		                        comp.work_title = only[0]
 		areas = {}
 		for w in self.works:
 		        w.area = flt(w.width) * flt(w.height) / 10000

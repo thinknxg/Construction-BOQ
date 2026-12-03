@@ -83,3 +83,60 @@ def make_customer_from_quotation(quotation):
     if lead and frappe.db.exists("Lead", lead) and not frappe.db.get_value("Lead", lead, "customer"):
         frappe.db.set_value("Lead", lead, "customer", customer.name, update_modified=False)
     return customer.name
+
+
+LEAD_MODULE = "erpnext.crm.doctype.lead.lead."
+
+
+def _ensure_party(lead_name):
+    """A Lead with a Customer keeps it; a new customer's Lead gets its Prospect (made now if missing)."""
+    lead = frappe.get_doc("Lead", lead_name)
+    customer = lead_customer(lead)
+    if customer:
+        return lead, "Customer", customer
+    return lead, "Prospect", prospect_from_lead(lead)
+
+
+@frappe.whitelist()
+def lead_make_quotation(source_name, target_doc=None):
+    lead, party_type, party = _ensure_party(source_name)
+    doc = frappe.get_attr(LEAD_MODULE + "make_quotation")(source_name, target_doc)
+    doc.quotation_to = party_type
+    doc.party_name = party
+    doc.customer_name = (frappe.db.get_value("Customer", party, "customer_name") if party_type == "Customer" else party) or party
+    if doc.meta.has_field("lead"):
+        doc.lead = source_name
+    if doc.meta.has_field("project_title") and lead.get("project_title"):
+        doc.project_title = lead.project_title
+    return doc
+
+
+@frappe.whitelist()
+def lead_make_opportunity(source_name, target_doc=None):
+    lead, party_type, party = _ensure_party(source_name)
+    doc = frappe.get_attr(LEAD_MODULE + "make_opportunity")(source_name, target_doc)
+    if doc.meta.has_field("opportunity_from") and doc.meta.has_field("party_name"):
+        doc.opportunity_from = party_type
+        doc.party_name = party
+    return doc
+
+
+@frappe.whitelist()
+def lead_make_customer(source_name, target_doc=None):
+    lead = frappe.get_doc("Lead", source_name)
+    existing = lead_customer(lead)
+    if existing:
+        frappe.throw(_("Customer {0} already exists for this Lead. Use it instead of creating another one.").format(existing))
+    prospect_from_lead(lead)
+    return frappe.get_attr(LEAD_MODULE + "make_customer")(source_name, target_doc)
+
+
+@frappe.whitelist()
+def prospect_for_lead(lead):
+    """Create > Estimation on a Lead: an existing Customer is kept, a new customer's Lead becomes a Prospect."""
+    doc = frappe.get_doc("Lead", lead)
+    doc.check_permission("read")
+    customer = lead_customer(doc)
+    if customer:
+        return {"customer": customer, "prospect": None}
+    return {"customer": None, "prospect": prospect_from_lead(doc)}

@@ -103,6 +103,78 @@ def _upsert(field, prop, value, ptype, form=False):
     frappe.get_doc(doc).insert(ignore_permissions=True)
 
 
+LEAD_ORG_JS = """
+frappe.ui.form.on('Lead', {
+        customer: function(frm) {
+                if (!frm.doc.customer) return;
+                frappe.db.get_value('Customer', frm.doc.customer, 'customer_name').then(function(r) {
+                        var n = r.message && r.message.customer_name;
+                        if (n) frm.set_value('company_name', n);
+                });
+        }
+});
+"""
+
+
+def _lead_org_script():
+    name = "Lead Organization from Customer"
+    if frappe.db.exists("Client Script", name):
+        frappe.db.set_value("Client Script", name, {"script": LEAD_ORG_JS, "enabled": 1})
+    else:
+        doc = frappe.get_doc({"doctype": "Client Script", "dt": "Lead", "view": "Form", "enabled": 1, "script": LEAD_ORG_JS})
+        doc.__newname = name
+        doc.insert(ignore_permissions=True)
+
+
+LEAD_ESTIMATION_JS = """
+frappe.ui.form.on('Lead', {
+        refresh: function(frm) {
+                if (frm.is_new()) return;
+                frm.add_custom_button(__('Estimation'), function() {
+                        var go = function() {
+                                frappe.call({
+                                        method: 'construction_boq.utils.lead_flow.prospect_for_lead',
+                                        args: { lead: frm.doc.name },
+                                        freeze: true,
+                                        freeze_message: __('Creating Prospect...'),
+                                        callback: function(r) {
+                                                var m = r.message || {};
+                                                frappe.new_doc('Estimate', {
+                                                        lead: frm.doc.name,
+                                                        project_title: frm.doc.project_title || '',
+                                                        customer: m.customer || '',
+                                                        prospect: m.prospect || ''
+                                                });
+                                        }
+                                });
+                        };
+                        if (frm.is_dirty()) { frm.save().then(go); } else { go(); }
+                }, __('Create'));
+        },
+        onload: function(frm) {
+                if (frm.is_new() && !frm.doc.tender_assignee && frm.doc.lead_owner) {
+                        frm.set_value('tender_assignee', frm.doc.lead_owner);
+                }
+        },
+        lead_owner: function(frm) {
+                if (!frm.doc.tender_assignee && frm.doc.lead_owner) {
+                        frm.set_value('tender_assignee', frm.doc.lead_owner);
+                }
+        }
+});
+"""
+
+
+def _lead_estimation_script():
+    name = "Lead-Form-Estimation"
+    if frappe.db.exists("Client Script", name):
+        frappe.db.set_value("Client Script", name, {"script": LEAD_ESTIMATION_JS, "enabled": 1})
+    else:
+        doc = frappe.get_doc({"doctype": "Client Script", "dt": "Lead", "view": "Form", "enabled": 1, "script": LEAD_ESTIMATION_JS})
+        doc.__newname = name
+        doc.insert(ignore_permissions=True)
+
+
 def apply():
     """Runs after every migrate: Lead form arrangement, Lead Owner Details fields and the Quotation Create buttons."""
     for f in NEW_FIELDS:
@@ -128,5 +200,7 @@ def apply():
     _upsert(None, "field_order", json.dumps(wanted + rest), "Data", form=True)
 
     _quotation_script()
+    _lead_estimation_script()
+    _lead_org_script()
     frappe.clear_cache(doctype="Lead")
     frappe.db.commit()

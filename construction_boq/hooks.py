@@ -270,9 +270,19 @@ _est_lf = doc_events.setdefault("Estimate", {})
 _c_lf = _est_lf.get("on_update") or []
 if isinstance(_c_lf, str):
     _c_lf = [_c_lf]
-_est_lf["on_update"] = list(_c_lf) + ["construction_boq.utils.lead_flow.link_estimate_party"]
+_est_lf["on_update"] = list(_c_lf) + []
 
 _am_lf = globals().get("after_migrate") or []
 if isinstance(_am_lf, str):
     _am_lf = [_am_lf]
 after_migrate = list(_am_lf) + ["construction_boq.utils.lead_setup.apply"]
+
+
+# --- Create buttons on a Lead: a new customer's Lead becomes a Prospect first ---
+_owm_lf = globals().get("override_whitelisted_methods") or {}
+_owm_lf.update({
+    "erpnext.crm.doctype.lead.lead.make_quotation": "construction_boq.utils.lead_flow.lead_make_quotation",
+    "erpnext.crm.doctype.lead.lead.make_opportunity": "construction_boq.utils.lead_flow.lead_make_opportunity",
+    "erpnext.crm.doctype.lead.lead.make_customer": "construction_boq.utils.lead_flow.lead_make_customer",
+})
+override_whitelisted_methods = _owm_lf

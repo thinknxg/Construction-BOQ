@@ -105,3 +105,16 @@ frappe.ui.form.on('Estimate Component', {
         item_name: function(frm) { sync_glass_qty(frm); },
         work_title: function(frm) { sync_glass_qty(frm); }
 });
+
+
+function default_component_work(frm, cdt, cdn) {
+        var row = locals[cdt][cdn];
+        if (row.work_title) return;
+        var works = (frm.doc.works || []).filter(function(w) { return w.work_title; });
+        if (works.length === 1) frappe.model.set_value(cdt, cdn, 'work_title', works[0].work_title);
+}
+
+frappe.ui.form.on('Estimate Component', {
+        item_code: function(frm, cdt, cdn) { default_component_work(frm, cdt, cdn); },
+        item_name: function(frm, cdt, cdn) { default_component_work(frm, cdt, cdn); }
+});
