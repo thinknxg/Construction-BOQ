@@ -286,3 +286,11 @@ _owm_lf.update({
     "erpnext.crm.doctype.lead.lead.make_customer": "construction_boq.utils.lead_flow.lead_make_customer",
 })
 override_whitelisted_methods = _owm_lf
+
+
+# --- Lead saved with an existing Customer: add it to that Customer's Prospect ---
+_lead_ev = doc_events.setdefault("Lead", {})
+_lead_cur = _lead_ev.get("on_update") or []
+if isinstance(_lead_cur, str):
+    _lead_cur = [_lead_cur]
+_lead_ev["on_update"] = list(_lead_cur) + ["construction_boq.utils.lead_flow.append_lead_to_customer_prospect"]

@@ -140,3 +140,26 @@ def prospect_for_lead(lead):
     if customer:
         return {"customer": customer, "prospect": None}
     return {"customer": None, "prospect": prospect_from_lead(doc)}
+
+
+def append_lead_to_customer_prospect(doc, method=None):
+    """Lead saved with an existing Customer: add the Lead to the leads table of the Prospect linked to that Customer."""
+    customer = doc.get("customer")
+    if not customer or not frappe.db.exists("Customer", customer):
+        return
+    if frappe.db.exists("Prospect Lead", {"lead": doc.name, "parenttype": "Prospect"}):
+        return
+    meta = frappe.get_meta("Customer")
+    fields = [f for f in ("prospect_name", "lead_name") if meta.has_field(f)]
+    if not fields:
+        return
+    cust = frappe.db.get_value("Customer", customer, fields, as_dict=True) or {}
+    prospect = cust.get("prospect_name")
+    if not prospect and cust.get("lead_name"):
+        prospect = frappe.db.get_value("Prospect Lead", {"lead": cust.get("lead_name"), "parenttype": "Prospect"}, "parent")
+    if not prospect or not frappe.db.exists("Prospect", prospect):
+        return
+    leads_table = next(df.fieldname for df in frappe.get_meta("Prospect").get_table_fields() if df.options == "Prospect Lead")
+    p = frappe.get_doc("Prospect", prospect)
+    p.append(leads_table, {"lead": doc.name})
+    p.save(ignore_permissions=True)
