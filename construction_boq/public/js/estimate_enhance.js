@@ -1,0 +1,482 @@
+/* Estimate enhancements: Works Profile Templates, Work Title images, Item Group-wise rates,
+ * Work Title-wise components, Total LM / Perimeter and automatic Fasteners & Gaskets / Silicone qty.
+ *
+ * The calculation functions below mirror construction_boq/utils/estimate_calc.py exactly
+ * (ROUND_HALF_UP; Total LM / Perimeter to 2 dp, automatic quantities to 3 dp). The server remains
+ * the source of truth on save.
+ */
+frappe.provide("construction_boq.estimate");
+
+(function () {
+	const E = construction_boq.estimate;
+
+	// ------------------------------------------------------------------ calculations
+	E.round = function (v, p) {
+		v = Number(v) || 0;
+		return Number(Math.round(Number(v + "e" + p)) + "e-" + p);
+	};
+	E.total_lm = (w, h, q) => E.round(((flt(w) * flt(q)) + (flt(h) * flt(q))) / 100, 2);
+	E.perimeter = (w, h) => E.round((2 * (flt(w) + flt(h))) / 100, 2);
+	E.perimeter_qty = (per, div) => E.round(flt(per) / (flt(div) || 4), 3);
+	E.lm_qty = (lm) => E.round(lm, 3);
+
+	E.work_dimensions = function (works) {
+		const out = {};
+		(works || []).forEach((w) => {
+			if (!w.work_title) return;
+			const d = out[w.work_title] || (out[w.work_title] = { total_lm: 0, perimeter: 0 });
+			d.total_lm = E.round(d.total_lm + E.total_lm(w.width, w.height, w.qty), 2);
+			d.perimeter = E.round(d.perimeter + E.perimeter(w.width, w.height), 2);
+		});
+		return out;
+	};
+
+	E.auto_qty = function (row, dims, s) {
+		const d = dims[row.work_title];
+		if (!d || !row.item_group || !s) return null;
+		if (s.lm_group && row.item_group === s.lm_group) return E.lm_qty(d.total_lm);
+		if (s.perimeter_group && row.item_group === s.perimeter_group) return E.perimeter_qty(d.perimeter, s.divisor);
+		return null;
+	};
+
+	E.group_rates = function (frm) {
+		const m = {};
+		(frm.doc.item_group_rates || []).forEach((r) => { if (r.item_group) m[r.item_group] = flt(r.rate); });
+		return m;
+	};
+
+	// Single client-side pass, same order as works_profile.sync_estimate + Estimate.validate.
+	E.recalc = function (frm) {
+		if (frm._boq_busy) return;
+		frm._boq_busy = true;
+		try {
+			const doc = frm.doc;
+			(doc.works || []).forEach((w) => {
+				w.area = flt(w.width) * flt(w.height) / 10000;
+				w.total_lm = E.total_lm(w.width, w.height, w.qty);
+				w.perimeter = E.perimeter(w.width, w.height);
+			});
+			const dims = E.work_dimensions(doc.works);
+			const s = frm._boq_settings;
+			const totals = {};
+			(doc.components || []).forEach((c) => {
+				const q = E.auto_qty(c, dims, s);
+				if (q !== null) c.qty = q;
+				const unit = flt(c.rate) + flt(c.variant ? c.variant_amount : 0);
+				c.amount = flt(c.weight) ? flt(c.weight) * flt(c.qty) * unit : flt(c.qty) * unit;
+				totals[c.work_title] = (totals[c.work_title] || 0) + c.amount;
+			});
+			let grand = 0;
+			(doc.works || []).forEach((w) => {
+				w.mat_price = totals[w.work_title] || 0;
+				w.labour = flt(w.labour_qty) * flt(w.labour_rate);
+				w.transport = flt(w.transport_qty) * flt(w.transport_rate);
+				w.total_mat = w.mat_price + w.labour + w.transport + flt(w.misc);
+				w.oh_amount = w.total_mat * flt(w.oh_percent) / 100;
+				w.net_amount = w.total_mat + w.oh_amount + w.total_mat * flt(w.profit_percent) / 100;
+				grand += w.net_amount;
+			});
+			doc.grand_total = grand;
+		} finally {
+			frm._boq_busy = false;
+		}
+		frm.refresh_field("works");
+		frm.refresh_field("components");
+		frm.refresh_field("grand_total");
+		E.refresh_view(frm);
+		E.decorate_images(frm);
+	};
+
+	// ------------------------------------------------------------------ images (thumbnail + hover preview)
+	E.img_html = (url, cls) => url ? `<img class="${cls || "boq-thumb"}" src="${frappe.utils.escape_html(url)}" data-full="${frappe.utils.escape_html(url)}" alt="">` : "";
+
+	E.decorate_images = function (frm) {
+		const grid = frm.fields_dict.works && frm.fields_dict.works.grid;
+		if (!grid) return;
+		if (frm._boq_obs) frm._boq_obs.disconnect();
+		(grid.grid_rows || []).forEach((gr) => {
+			const cell = gr.wrapper && gr.wrapper.find('.grid-static-col[data-fieldname="profile_image"] .static-area');
+			if (!cell || !cell.length) return;
+			const url = gr.doc && gr.doc.profile_image;
+			const cur = cell.find("img.boq-thumb").attr("src");
+			if ((url || "") === (cur || "")) return;
+			cell.html(E.img_html(url));
+		});
+		if (frm._boq_obs && grid.wrapper && grid.wrapper[0]) {
+			frm._boq_obs.observe(grid.wrapper[0], { childList: true, subtree: true });
+		}
+	};
+
+	E.bind_global = function () {
+		if (window._boq_thumb_bound) return;
+		window._boq_thumb_bound = true;
+		const hide = () => $("#boq-img-popup").remove();
+		$(document).on("mouseover.boqthumb", "img.boq-thumb", function (e) {
+			hide();
+			const src = $(this).attr("data-full");
+			if (!src) return;
+			const r = this.getBoundingClientRect();
+			const pop = $('<div id="boq-img-popup"><img></div>').appendTo("body");
+			pop.find("img").attr("src", src);
+			const left = Math.min(r.right + 10, window.innerWidth - 340);
+			const top = Math.max(8, Math.min(r.top - 20, window.innerHeight - 340));
+			pop.css({ left: left + "px", top: top + "px" });
+		});
+		$(document).on("mouseout.boqthumb", "img.boq-thumb", hide);
+		$(window).on("scroll.boqthumb", hide);
+		$(document).on("page-change.boqthumb", hide);
+	};
+
+	E.inject_css = function () {
+		if (document.getElementById("boq-estimate-css")) return;
+		const css = `
+		img.boq-thumb { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color); cursor: zoom-in; }
+		#boq-img-popup { position: fixed; z-index: 2000; background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px; box-shadow: var(--shadow-lg, 0 8px 24px rgba(0,0,0,.2)); pointer-events: none; }
+		#boq-img-popup img { display: block; max-width: 320px; max-height: 320px; border-radius: 4px; }
+		.boq-cv-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+		.boq-cv-bar select { max-width: 320px; }
+		.boq-cv-section { border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+		.boq-cv-section.boq-active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+		.boq-cv-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; background: var(--control-bg, #f4f5f6); }
+		.boq-cv-section.boq-active .boq-cv-head { background: var(--primary); color: #fff; }
+		.boq-cv-section.boq-active .boq-cv-head .text-muted { color: rgba(255,255,255,.85) !important; }
+		.boq-cv-head .boq-cv-title { font-weight: 600; flex: 1; }
+		.boq-cv-badge { font-size: 11px; padding: 1px 8px; border-radius: 10px; background: #fff; color: var(--primary); }
+		.boq-cv-table { width: 100%; font-size: var(--text-sm, 12px); }
+		.boq-cv-table th { font-weight: 500; color: var(--text-muted); padding: 4px 8px; border-bottom: 1px solid var(--border-color); }
+		.boq-cv-table td { padding: 3px 8px; vertical-align: middle; border-bottom: 1px solid var(--border-color); }
+		.boq-cv-table input, .boq-cv-table select { width: 100%; min-width: 70px; height: 26px; font-size: 12px; }
+		.boq-cv-table .num { text-align: right; }
+		.boq-cv-collapsed .boq-cv-table, .boq-cv-collapsed .boq-cv-empty { display: none; }
+		.boq-cv-empty { padding: 8px 12px; color: var(--text-muted); }`;
+		$('<style id="boq-estimate-css">').text(css).appendTo("head");
+	};
+
+	// ------------------------------------------------------------------ components grouped by Work Title
+	const esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
+	const fmt = (v) => format_currency(v, frappe.defaults.get_default("currency"));
+
+	E.work_titles = function (frm) {
+		const seen = [];
+		(frm.doc.works || []).forEach((w) => { if (w.work_title && seen.indexOf(w.work_title) < 0) seen.push(w.work_title); });
+		return seen;
+	};
+
+	E.work_label = function (frm, code) {
+		const w = (frm.doc.works || []).find((x) => x.work_title === code);
+		return (w && w.item_name) || code;
+	};
+
+	E.structure = (frm) => E.work_titles(frm).join("|") + "#" + (frm.doc.components || []).map((c) => c.name + ":" + c.work_title).join(",");
+
+	E.set_active = function (frm, code) {
+		frm._boq_active = code || null;
+		const $w = frm.fields_dict.components_view && frm.fields_dict.components_view.$wrapper;
+		if (!$w) return;
+		$w.find(".boq-cv-section").each(function () {
+			$(this).toggleClass("boq-active", $(this).attr("data-wt") === code);
+		});
+		$w.find(".boq-cv-select").val(code || "");
+		$w.find(".boq-cv-add").prop("disabled", !code);
+	};
+
+	E.render_view = function (frm) {
+		const fld = frm.fields_dict.components_view;
+		if (!fld) return;
+		const titles = E.work_titles(frm);
+		const comps = frm.doc.components || [];
+		const orphans = comps.filter((c) => titles.indexOf(c.work_title) < 0);
+		if (!frm._boq_active || titles.indexOf(frm._boq_active) < 0) frm._boq_active = titles[0] || null;
+		const s = frm._boq_settings || {};
+		const variants = frm._boq_variants || [];
+		const editable = frm.doc.docstatus === 0;
+
+		const row_html = (c) => {
+			const auto = E.auto_qty(c, E.work_dimensions(frm.doc.works), s) !== null;
+			const vopts = ['<option value=""></option>'].concat(variants.map((v) =>
+				`<option value="${esc(v.name)}" ${v.name === c.variant ? "selected" : ""}>${esc(v.name)}</option>`)).join("");
+			return `<tr data-name="${esc(c.name)}">
+				<td>${esc(c.item_group)}</td>
+				<td>${esc(c.item_code)}${c.item_name && c.item_name !== c.item_code ? `<div class="text-muted small">${esc(c.item_name)}</div>` : ""}</td>
+				<td class="num"><input type="number" step="any" class="form-control" data-f="qty" value="${flt(c.qty)}" ${auto || !editable ? "readonly" : ""} ${auto ? 'title="' + __("Calculated from the work dimensions") + '"' : ""}></td>
+				<td class="num"><input type="number" step="any" class="form-control" data-f="rate" value="${flt(c.rate)}" ${editable ? "" : "readonly"}></td>
+				<td><select class="form-control" data-f="variant" ${editable ? "" : "disabled"}>${vopts}</select></td>
+				<td class="num"><input type="number" step="any" class="form-control" data-f="variant_amount" value="${flt(c.variant_amount)}" ${editable && c.variant ? "" : "readonly"}></td>
+				<td class="num" data-c="amount">${fmt(c.amount)}</td>
+				<td>${editable ? '<button class="btn btn-xs btn-default boq-cv-del" title="' + __("Remove") + '">&times;</button>' : ""}</td>
+			</tr>`;
+		};
+
+		const section = (code, label, rows, work) => {
+			const total = rows.reduce((a, c) => a + flt(c.amount), 0);
+			const dim = work ? `${flt(work.width)} × ${flt(work.height)} cm · ${__("Qty")} ${flt(work.qty)} · ${__("LM")} ${flt(work.total_lm).toFixed(2)} · ${__("Perimeter")} ${flt(work.perimeter).toFixed(2)} m` : "";
+			return `<div class="boq-cv-section ${code === frm._boq_active ? "boq-active" : ""}" data-wt="${esc(code)}">
+				<div class="boq-cv-head">
+					${work && work.profile_image ? E.img_html(work.profile_image) : ""}
+					<span class="boq-cv-title">${esc(label)}</span>
+					<span class="text-muted small">${esc(dim)}</span>
+					<span class="boq-cv-badge" data-c="total">${fmt(total)}</span>
+					<span class="boq-cv-toggle text-muted">&#9662;</span>
+				</div>
+				${rows.length ? `<table class="boq-cv-table"><thead><tr>
+					<th>${__("Item Group")}</th><th>${__("Item")}</th><th class="num">${__("Qty")}</th><th class="num">${__("Rate")}</th>
+					<th>${__("Variant")}</th><th class="num">${__("Variant Amount")}</th><th class="num">${__("Amount")}</th><th></th>
+					</tr></thead><tbody>${rows.map(row_html).join("")}</tbody></table>`
+					: `<div class="boq-cv-empty">${__("No components yet")}</div>`}
+			</div>`;
+		};
+
+		let html = `<div class="boq-cv-bar">
+			<label class="text-muted" style="margin:0">${__("Active Work Title")}</label>
+			<select class="form-control input-sm boq-cv-select">${titles.map((t) =>
+				`<option value="${esc(t)}" ${t === frm._boq_active ? "selected" : ""}>${esc(E.work_label(frm, t))}</option>`).join("")}</select>
+			${editable ? `<button class="btn btn-xs btn-primary boq-cv-add" ${frm._boq_active ? "" : "disabled"}>${__("Add Component")}</button>` : ""}
+			<span class="text-muted small">${__("New components are added only under the active Work Title.")}</span></div>`;
+		if (!titles.length) html += `<div class="boq-cv-empty">${__("Add Work Titles in the Works table (or pick a Works Profile Template) first.")}</div>`;
+		titles.forEach((t) => {
+			html += section(t, E.work_label(frm, t), comps.filter((c) => c.work_title === t), (frm.doc.works || []).find((w) => w.work_title === t));
+		});
+		if (orphans.length) html += section("", __("Unassigned"), orphans, null);
+		fld.$wrapper.html(html);
+		frm._boq_structure = E.structure(frm);
+		E.bind_view(frm);
+	};
+
+	// Cheap update: refresh computed numbers only, keep focus where the user is typing.
+	E.refresh_view = function (frm) {
+		const fld = frm.fields_dict.components_view;
+		if (!fld) return;
+		const $w = fld.$wrapper;
+		if (E.structure(frm) !== frm._boq_structure) return E.render_view(frm);
+		(frm.doc.components || []).forEach((c) => {
+			const $tr = $w.find(`tr[data-name="${c.name}"]`);
+			if (!$tr.length) return;
+			$tr.find('[data-c="amount"]').text(fmt(c.amount));
+			$tr.find('input[data-f="qty"]:not(:focus)').val(flt(c.qty));
+			$tr.find('input[data-f="rate"]:not(:focus)').val(flt(c.rate));
+			$tr.find('input[data-f="variant_amount"]:not(:focus)').val(flt(c.variant_amount)).prop("readonly", !c.variant || frm.doc.docstatus !== 0);
+		});
+		$w.find(".boq-cv-section").each(function () {
+			const code = $(this).attr("data-wt");
+			const total = (frm.doc.components || []).filter((c) => (c.work_title || "") === code).reduce((a, c) => a + flt(c.amount), 0);
+			$(this).find('[data-c="total"]').text(fmt(total));
+		});
+	};
+
+	E.bind_view = function (frm) {
+		const $w = frm.fields_dict.components_view.$wrapper;
+		$w.off(".boqcv");
+		// Switching the active Work Title moves the highlight; no re-render needed.
+		$w.on("click.boqcv", ".boq-cv-head", function (e) {
+			const sec = $(this).closest(".boq-cv-section");
+			if ($(e.target).hasClass("boq-cv-toggle")) sec.toggleClass("boq-cv-collapsed");
+			const code = sec.attr("data-wt");
+			if (code) E.set_active(frm, code);
+		});
+		$w.on("focusin.boqcv", ".boq-cv-section", function () {
+			const code = $(this).attr("data-wt");
+			if (code && code !== frm._boq_active) E.set_active(frm, code);
+		});
+		$w.on("change.boqcv", ".boq-cv-select", function () { E.set_active(frm, $(this).val()); });
+		$w.on("click.boqcv", ".boq-cv-add", function () { E.add_component_dialog(frm); });
+
+		$w.on("change.boqcv", "tr[data-name] [data-f]", function () {
+			const $el = $(this);
+			const name = $el.closest("tr").attr("data-name");
+			const row = locals["Estimate Component"][name];
+			if (!row) return;
+			const f = $el.attr("data-f");
+			let val = f === "variant" ? $el.val() : flt($el.val());
+			if (f === "variant") {
+				const v = (frm._boq_variants || []).find((x) => x.name === val);
+				// default amount from the master once; afterwards the project value is editable.
+				frappe.model.set_value(row.doctype, row.name, "variant_amount", val ? flt(v && v.amount) : 0);
+			}
+			frappe.model.set_value(row.doctype, row.name, f, val);
+		});
+
+		$w.on("click.boqcv", ".boq-cv-del", function () {
+			const name = $(this).closest("tr").attr("data-name");
+			const gr = frm.fields_dict.components.grid.grid_rows_by_docname[name];
+			if (gr) gr.remove();
+			else {
+				frappe.model.clear_doc("Estimate Component", name);
+				frm.doc.components = (frm.doc.components || []).filter((c) => c.name !== name);
+				frm.dirty();
+			}
+			E.recalc(frm);
+			E.render_view(frm);
+		});
+	};
+
+	E.add_component_dialog = function (frm) {
+		const wt = frm._boq_active;
+		if (!wt) return frappe.msgprint(__("Select a Work Title first."));
+		const d = new frappe.ui.Dialog({
+			title: __("Add Component to {0}", [E.work_label(frm, wt)]),
+			fields: [
+				{ fieldname: "item_group", fieldtype: "Link", options: "Item Group", label: __("Item Group") },
+				{ fieldname: "item_code", fieldtype: "Link", options: "Item", label: __("Item"), reqd: 1,
+					get_query: () => {
+						const g = d.get_value("item_group");
+						return { filters: Object.assign({ disabled: 0 }, g ? { item_group: g } : {}) };
+					} },
+				{ fieldname: "qty", fieldtype: "Float", label: __("Qty"), default: 1 },
+				{ fieldname: "variant", fieldtype: "Link", options: "Estimate Variant", label: __("Variant") },
+			],
+			primary_action_label: __("Add"),
+			primary_action: async (v) => {
+				d.hide();
+				await E.add_component(frm, wt, v);
+			},
+		});
+		d.show();
+	};
+
+	E.add_component = async function (frm, wt, v) {
+		const r = await frappe.db.get_value("Item", v.item_code, ["item_name", "item_group", "stock_uom", "weight_per_unit"]);
+		const it = r.message || {};
+		const group = it.item_group;
+		const rates = E.group_rates(frm);
+		const row = frm.add_child("components", {
+			work_title: wt, item_code: v.item_code, item_name: it.item_name, item_group: group, uom: it.stock_uom,
+			weight: it.weight_per_unit, qty: flt(v.qty) || 1, variant: v.variant || null, variant_amount: 0, rate: rates[group] || 0,
+		});
+		if (v.variant) {
+			const vm = (frm._boq_variants || []).find((x) => x.name === v.variant);
+			row.variant_amount = flt(vm && vm.amount);
+		}
+		if (rates[group] === undefined) {
+			const rr = await frappe.call({ method: "construction_boq.utils.item_rate.get_item_rate", args: { item_code: v.item_code } });
+			if (rr.message && rr.message.rate) row.rate = rr.message.rate;
+		}
+		frm.dirty();
+		E.recalc(frm);
+		E.render_view(frm);
+	};
+
+	// ------------------------------------------------------------------ template loading
+	E.load_template = function (frm, template) {
+		const run = () => frm.call({
+			doc: frm.doc, method: "apply_template", args: { template: template, replace: 1 }, freeze: true,
+			callback: () => { frm.dirty(); frm._boq_active = null; E.recalc(frm); E.render_view(frm); frappe.show_alert({ message: __("Template loaded. It is copied into this estimate; the template itself is unchanged."), indicator: "green" }); },
+		});
+		if ((frm.doc.works || []).length || (frm.doc.components || []).length) {
+			frappe.confirm(__("Replace the current works, components and rates with the template?"), run, () => frm.set_value("works_profile_template", frm._boq_loaded_template || ""));
+		} else run();
+	};
+
+	// ------------------------------------------------------------------ form events
+	frappe.ui.form.on("Estimate", {
+		setup: function (frm) {
+			E.inject_css();
+			E.bind_global();
+			frm.set_query("works_profile_template", () => ({ filters: { disabled: 0 } }));
+			if (window.MutationObserver) {
+				let t;
+				frm._boq_obs = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => E.decorate_images(frm), 80); });
+			}
+		},
+		onload: function (frm) {
+			frappe.call({ method: "construction_boq.utils.works_profile.get_auto_qty_settings" }).then((r) => {
+				frm._boq_settings = r.message || {};
+				if (!frm.doc.__islocal || (frm.doc.components || []).length) E.recalc(frm);
+			});
+			frappe.db.get_list("Estimate Variant", { fields: ["name", "amount"], filters: { disabled: 0 }, limit: 500 }).then((rows) => {
+				frm._boq_variants = rows || [];
+				E.render_view(frm);
+			});
+		},
+		refresh: function (frm) {
+			frm._boq_loaded_template = frm.doc.works_profile_template;
+			frm._boq_structure = null;
+			E.render_view(frm);
+			E.decorate_images(frm);
+			const works = frm.fields_dict.works.grid;
+			works.wrapper.off("click.boqworks").on("click.boqworks", ".grid-row", function () {
+				const gr = works.grid_rows_by_docname && works.grid_rows_by_docname[$(this).attr("data-name")];
+				if (gr && gr.doc && gr.doc.work_title) E.set_active(frm, gr.doc.work_title);
+			});
+			if (frm.doc.docstatus === 0 && !frm.is_new()) {
+				frm.add_custom_button(__("Save as Works Profile Template"), () => {
+					frappe.prompt({ fieldname: "n", fieldtype: "Data", label: __("Template Name"), reqd: 1 }, (v) => {
+						frm.call({ doc: frm.doc, method: "save_as_template", args: { template_name: v.n }, callback: (r) => {
+							if (r.message) frappe.set_route("Form", "Works Profile Template", r.message);
+						} });
+					}, __("Save as Template"));
+				}, __("Create"));
+			}
+		},
+		works_profile_template: function (frm) {
+			if (frm.doc.works_profile_template) E.load_template(frm, frm.doc.works_profile_template);
+		},
+		works_add: (frm) => { E.render_view(frm); },
+		works_remove: (frm) => { E.recalc(frm); E.render_view(frm); },
+		components_add: (frm, cdt, cdn) => {
+			// A component added from the grid goes under the active Work Title.
+			const row = locals[cdt][cdn];
+			if (row && !row.work_title && frm._boq_active) row.work_title = frm._boq_active;
+			E.recalc(frm);
+		},
+		components_remove: (frm) => { E.recalc(frm); E.render_view(frm); },
+		item_group_rates_remove: (frm) => E.recalc(frm),
+	});
+
+	frappe.ui.form.on("Estimate Work", {
+		width: (frm) => E.recalc(frm),
+		height: (frm) => E.recalc(frm),
+		qty: (frm) => E.recalc(frm),
+		work_title: (frm) => { E.recalc(frm); E.render_view(frm); },
+		profile_image: (frm) => { E.decorate_images(frm); E.render_view(frm); },
+		labour_qty: (frm) => E.recalc(frm),
+		labour_rate: (frm) => E.recalc(frm),
+		transport_qty: (frm) => E.recalc(frm),
+		transport_rate: (frm) => E.recalc(frm),
+		misc: (frm) => E.recalc(frm),
+		oh_percent: (frm) => E.recalc(frm),
+		profit_percent: (frm) => E.recalc(frm),
+	});
+
+	frappe.ui.form.on("Estimate Component", {
+		item_code: async function (frm, cdt, cdn) {
+			const row = locals[cdt][cdn];
+			if (!row.item_code) return;
+			const r = await frappe.db.get_value("Item", row.item_code, "item_group");
+			row.item_group = r.message && r.message.item_group;
+			const rates = E.group_rates(frm);
+			if (rates[row.item_group] !== undefined) {
+				row.rate = rates[row.item_group];
+				row.rate_manual = 0;
+			} else {
+				const rr = await frappe.call({ method: "construction_boq.utils.item_rate.get_item_rate", args: { item_code: row.item_code } });
+				if (rr.message && rr.message.rate) row.rate = rr.message.rate;
+			}
+			E.recalc(frm);
+		},
+		rate: function (frm, cdt, cdn) {
+			if (frm._boq_busy) return;
+			locals[cdt][cdn].rate_manual = 1; // fixed for this project from now on
+			E.recalc(frm);
+		},
+		qty: (frm) => E.recalc(frm),
+		variant: function (frm, cdt, cdn) {
+			const row = locals[cdt][cdn];
+			if (!row.variant) { row.variant_amount = 0; return E.recalc(frm); }
+			const v = (frm._boq_variants || []).find((x) => x.name === row.variant);
+			row.variant_amount = flt(v && v.amount);
+			E.recalc(frm);
+		},
+		variant_amount: (frm) => E.recalc(frm),
+		work_title: (frm) => { E.recalc(frm); E.render_view(frm); },
+	});
+
+	frappe.ui.form.on("Estimate Item Group Rate", {
+		rate: function (frm, cdt, cdn) {
+			const g = locals[cdt][cdn];
+			(frm.doc.components || []).forEach((c) => {
+				if (c.item_group === g.item_group && !c.rate_manual) c.rate = flt(g.rate);
+			});
+			E.recalc(frm);
+		},
+	});
+})();

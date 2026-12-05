@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 19:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "disabled",
+  "description",
+  "rates_section",
+  "item_group_rates",
+  "works_section",
+  "works",
+  "components_section",
+  "components"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "rates_section",
+   "fieldtype": "Section Break",
+   "label": "Item Group-wise Rates"
+  },
+  {
+   "fieldname": "item_group_rates",
+   "fieldtype": "Table",
+   "options": "Works Profile Template Rate",
+   "label": "Item Group Rates"
+  },
+  {
+   "fieldname": "works_section",
+   "fieldtype": "Section Break",
+   "label": "Work Titles"
+  },
+  {
+   "fieldname": "works",
+   "fieldtype": "Table",
+   "options": "Works Profile Template Work",
+   "label": "Works"
+  },
+  {
+   "fieldname": "components_section",
+   "fieldtype": "Section Break",
+   "label": "Components"
+  },
+  {
+   "fieldname": "components",
+   "fieldtype": "Table",
+   "options": "Works Profile Template Component",
+   "label": "Components"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-05 19:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Works Profile Template",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "field:template_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "quick_entry": 0,
+ "title_field": "template_name",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ]
+}

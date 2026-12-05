@@ -1,22 +1,121 @@
 # Copyright (c) 2026, Kreatao and Contributors
 # See license.txt
-
-# import frappe
+"""Integration tests (need a Frappe site: bench --site <site> run-tests --app construction_boq)."""
+import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.utils import flt
+
+from construction_boq.construction_boq.doctype.works_profile_template.test_works_profile_template import make_item
+
+GROUPS = {"AL": "Aluminum", "GL": "Glass", "FG": "Fasteners & Gaskets", "SI": "Silicone"}
 
 
-# On IntegrationTestCase, the doctype test records and all
-# link-field test record dependencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+def setup_catalog():
+	items = {"SW": make_item("T-SLIDING-WINDOW", "Finished Goods"), "FW": make_item("T-FIXED-WINDOW", "Finished Goods")}
+	for k, g in GROUPS.items():
+		items[k] = make_item("T-" + k, g)
+	frappe.db.set_single_value("BOQ Settings", "estimate_lm_item_group", GROUPS["FG"])
+	frappe.db.set_single_value("BOQ Settings", "estimate_perimeter_item_group", GROUPS["SI"])
+	frappe.db.set_single_value("BOQ Settings", "estimate_perimeter_divisor", 4)
+	return items
 
+
+def make_template(items, name="T Windows"):
+	comps = [{"work_title": items[w], "item_code": items[k], "item_group": GROUPS[k], "qty": 1} for w in ("SW", "FW") for k in GROUPS]
+	return frappe.get_doc({
+		"doctype": "Works Profile Template", "template_name": name,
+		"item_group_rates": [{"item_group": GROUPS["AL"], "rate": 10}, {"item_group": GROUPS["GL"], "rate": 20},
+			{"item_group": GROUPS["FG"], "rate": 2}, {"item_group": GROUPS["SI"], "rate": 8}],
+		"works": [{"work_title": items["SW"], "profile_image": "/files/window.png"}, {"work_title": items["FW"]}],
+		"components": comps,
+	}).insert()
+
+
+def make_estimate(items, template):
+	est = frappe.new_doc("Estimate")
+	est.project_title = "T Project"
+	est.apply_template(template.name)
+	for w, (width, height, qty) in {items["SW"]: (120, 100, 5), items["FW"]: (200, 150, 2)}.items():
+		row = next(r for r in est.works if r.work_title == w)
+		row.width, row.height, row.qty = width, height, qty
+	return est.insert()
 
 
 class IntegrationTestEstimate(IntegrationTestCase):
-	"""
-	Integration tests for Estimate.
-	Use this class for testing interactions between multiple components.
-	"""
+	def setUp(self):
+		self.items = setup_catalog()
+		self.template = make_template(self.items)
+		self.est = make_estimate(self.items, self.template)
 
-	pass
+	def comp(self, work, key):
+		return next(c for c in self.est.components if c.work_title == self.items[work] and c.item_group == GROUPS[key])
+
+	def test_template_populates_works_components_images_and_rates(self):
+		self.assertEqual(len(self.est.works), 2)
+		self.assertEqual(len(self.est.components), 8)
+		self.assertEqual(next(w for w in self.est.works if w.work_title == self.items["SW"]).profile_image, "/files/window.png")
+		self.assertEqual(self.comp("SW", "AL").rate, 10)
+		self.assertEqual(self.comp("FW", "GL").rate, 20)
+
+	def test_total_lm_perimeter(self):
+		sw = next(w for w in self.est.works if w.work_title == self.items["SW"])
+		fw = next(w for w in self.est.works if w.work_title == self.items["FW"])
+		self.assertEqual((sw.total_lm, sw.perimeter), (11.00, 4.40))
+		self.assertEqual((fw.total_lm, fw.perimeter), (7.00, 7.00))
+
+	def test_fasteners_and_silicone_qty_are_per_work_title(self):
+		self.assertEqual(self.comp("SW", "FG").qty, 11.00)
+		self.assertEqual(self.comp("SW", "SI").qty, 1.10)
+		self.assertEqual(self.comp("FW", "FG").qty, 7.00)
+		self.assertEqual(self.comp("FW", "SI").qty, 1.75)
+
+	def test_qty_recalculates_when_dimensions_change(self):
+		sw = next(w for w in self.est.works if w.work_title == self.items["SW"])
+		sw.qty, sw.width = 2, 150
+		self.est.save()
+		self.assertEqual(self.comp("SW", "FG").qty, 5.00)  # (150*2+100*2)/100
+		self.assertEqual(self.comp("SW", "SI").qty, 1.25)  # 2*(150+100)/100/4
+		self.assertEqual(self.comp("FW", "FG").qty, 7.00)  # untouched
+
+	def test_project_rate_edit_does_not_change_template(self):
+		self.est.item_group_rates[0].rate = 99
+		self.est.save()
+		self.assertEqual(self.comp("SW", "AL").rate, 99)
+		self.assertEqual(frappe.get_doc("Works Profile Template", self.template.name).item_group_rates[0].rate, 10)
+
+	def test_manual_row_rate_is_kept_when_group_rate_changes(self):
+		self.comp("SW", "GL").rate = 33
+		self.est.save()
+		self.est.item_group_rates[1].rate = 50
+		self.est.save()
+		self.assertEqual(self.comp("SW", "GL").rate, 33)
+		self.assertEqual(self.comp("FW", "GL").rate, 50)
+
+	def test_valuation_rate_never_changes_rate(self):
+		frappe.db.set_value("Item", self.items["AL"], "valuation_rate", 777)
+		self.est.reload()
+		self.est.save()
+		self.assertEqual(self.comp("SW", "AL").rate, 10)
+
+	def test_variant_amount_is_project_specific(self):
+		if not frappe.db.exists("Estimate Variant", "t-polish"):
+			frappe.get_doc({"doctype": "Estimate Variant", "variant_name": "t-polish", "amount": 7}).insert()
+		c = self.comp("SW", "AL")
+		c.variant = "t-polish"
+		self.est.save()
+		self.assertEqual(c.variant_amount, 7)  # default from master for a new variant
+		c.variant_amount = 3
+		self.est.save()
+		self.assertEqual(c.variant_amount, 3)
+		frappe.db.set_value("Estimate Variant", "t-polish", "amount", 50)
+		self.est.save()
+		self.assertEqual(c.variant_amount, 3)  # master change does not touch the project value
+		amount = flt(c.qty) * (flt(c.rate) + 3)
+		self.assertEqual(flt(c.amount), flt(amount))
+
+	def test_legacy_estimate_without_template_still_saves(self):
+		est = frappe.get_doc({"doctype": "Estimate", "project_title": "legacy",
+			"works": [{"work_title": self.items["SW"], "width": 100, "height": 100, "qty": 1}],
+			"components": [{"work_title": self.items["SW"], "item_code": self.items["AL"], "qty": 2, "rate": 5}]}).insert()
+		self.assertEqual(est.components[0].amount, 10)
+		self.assertEqual(est.components[0].rate, 5)

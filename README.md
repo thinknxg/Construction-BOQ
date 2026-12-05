@@ -119,3 +119,19 @@ BOQ lines and procurement/consumption.
   to the standard portal sidebar for users with the Customer role.
 
 See INSTALLATION.md for setup steps.
+
+
+## Estimate: Works Profile Templates
+
+- **Works Profile Template** (Construction BOQ module): reusable set of Work Titles (each with a profile image),
+  their components (Item Group + variant + variant amount) and Item Group-wise rates. Select it on an Estimate to
+  copy everything into the project; the template is never modified by project edits and later template edits never
+  change existing estimates.
+- **Item Group rates** are stored per project (Estimate > Item Group Rates) and copied onto component rows. Rates do
+  not read Valuation Rate; a row edited by hand stays fixed.
+- **Works table**: Quantity, Total LM = ((W x Qty) + (H x Qty)) / 100 and Perimeter = 2 x (W + H) / 100 (metres).
+- **Automatic quantities**: components of the configured Item Groups (BOQ Settings > Estimate Automatic Quantities;
+  defaults *Fasteners & Gaskets* and *Silicone*) get Qty = Total LM and Qty = Perimeter / 4 of their own Work Title.
+- **Components by Work Title** view with an active-section highlight; the classic grid remains under "Components (grid view)".
+- Tests: `python -m unittest construction_boq.tests.test_estimate_calc` (no site needed) and
+  `bench --site <site> run-tests --app construction_boq` for the integration tests.

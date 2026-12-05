@@ -1,5 +1,7 @@
+// Estimate Component rates come from the project's Item Group rates (estimate_enhance.js),
+// which falls back to this same Item Price lookup when no group rate is configured.
 (function () {
-  var DOCTYPES = ["BOQ Item", "Estimate Component", "Estimate Item"];
+  var DOCTYPES = ["BOQ Item", "Estimate Item"];
   DOCTYPES.forEach(function (dt) {
     frappe.ui.form.on(dt, {
       item_code: function (frm, cdt, cdn) {

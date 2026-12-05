@@ -11,10 +11,13 @@
   "type",
   "work_title",
   "item_name",
+  "profile_image",
   "width",
   "height",
   "area",
   "qty",
+  "total_lm",
+  "perimeter",
   "mat_price",
   "labour_qty",
   "labour_rate",
@@ -164,13 +167,37 @@
    "in_list_view": 1,
    "label": "Net Amount",
    "read_only": 1
+  },
+  {
+   "fieldname": "profile_image",
+   "fieldtype": "Attach Image",
+   "label": "Profile Image",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "total_lm",
+   "fieldtype": "Float",
+   "label": "Total LM",
+   "precision": "2",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "((Width x Qty) + (Height x Qty)) / 100"
+  },
+  {
+   "fieldname": "perimeter",
+   "fieldtype": "Float",
+   "label": "Perimeter (M)",
+   "precision": "2",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "2 x (Width + Height) / 100, per item"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-24 12:46:33.184460",
+ "modified": "2026-12-05 19:30:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Estimate Work",

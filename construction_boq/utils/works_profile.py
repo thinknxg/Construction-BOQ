@@ -1,0 +1,211 @@
+"""Works Profile Template + Estimate synchronisation (server side).
+
+Flow: template -> (copy by value) -> Estimate works / components / item group rates.
+Nothing in an Estimate points back at live template data for pricing, so editing a template later
+never changes an existing project.
+"""
+import frappe
+from frappe import _
+from frappe.utils import flt
+
+from construction_boq.utils import estimate_calc as calc
+
+DEFAULT_LM_GROUP = "Fasteners & Gaskets"
+DEFAULT_PERIMETER_GROUP = "Silicone"
+
+
+# --------------------------------------------------------------------------- settings
+@frappe.whitelist()
+def get_auto_qty_settings():
+	"""Item Groups that drive automatic quantities. Configured in BOQ Settings; when unset, fall back
+	to the standard group *names* only if they exist (nothing is matched by id)."""
+	s = frappe.get_cached_doc("BOQ Settings") if frappe.db.exists("DocType", "BOQ Settings") else None
+	lm = (s.get("estimate_lm_item_group") if s else None) or (DEFAULT_LM_GROUP if frappe.db.exists("Item Group", DEFAULT_LM_GROUP) else None)
+	per = (s.get("estimate_perimeter_item_group") if s else None) or (DEFAULT_PERIMETER_GROUP if frappe.db.exists("Item Group", DEFAULT_PERIMETER_GROUP) else None)
+	div = flt(s.get("estimate_perimeter_divisor")) if s else 0
+	return {"lm_group": lm, "perimeter_group": per, "divisor": div or calc.DEFAULT_PERIMETER_DIVISOR}
+
+
+# --------------------------------------------------------------------------- template validation
+def validate_template(doc):
+	titles = [w.work_title for w in doc.works if w.work_title]
+	if not titles:
+		frappe.throw(_("A Works Profile Template needs at least one Work Title"))
+	dup = {t for t in titles if titles.count(t) > 1}
+	if dup:
+		frappe.throw(_("Work Title {0} is listed more than once").format(", ".join(sorted(dup))))
+	groups = [r.item_group for r in doc.item_group_rates]
+	dupg = {g for g in groups if groups.count(g) > 1}
+	if dupg:
+		frappe.throw(_("Item Group {0} has more than one rate").format(", ".join(sorted(dupg))))
+	for r in doc.item_group_rates:
+		if flt(r.rate) < 0:
+			frappe.throw(_("Row {0}: Rate cannot be negative").format(r.idx))
+	for c in doc.components:
+		if c.work_title not in titles:
+			frappe.throw(_("Row {0}: Work Title {1} is not part of this template").format(c.idx, c.work_title))
+		if c.item_code:
+			ig = frappe.db.get_value("Item", c.item_code, "item_group")
+			if not c.item_group:
+				c.item_group = ig
+			elif ig and c.item_group != ig:
+				frappe.throw(_("Row {0}: Item {1} belongs to Item Group {2}, not {3}").format(c.idx, c.item_code, ig, c.item_group))
+		if flt(c.qty) < 0 or flt(c.variant_amount) < 0:
+			frappe.throw(_("Row {0}: Qty and Variant Amount cannot be negative").format(c.idx))
+		if c.variant and frappe.db.get_value("Estimate Variant", c.variant, "disabled"):
+			frappe.throw(_("Row {0}: Variant {1} is disabled").format(c.idx, c.variant))
+		if c.variant and not flt(c.variant_amount):
+			c.variant_amount = flt(frappe.db.get_value("Estimate Variant", c.variant, "amount"))
+	for w in doc.works:
+		if flt(w.width) < 0 or flt(w.height) < 0 or flt(w.qty) < 0:
+			frappe.throw(_("Row {0}: Width, Height and Quantity cannot be negative").format(w.idx))
+	missing = sorted({c.item_group for c in doc.components if c.item_group} - set(groups))
+	if missing:
+		frappe.msgprint(_("No rate configured for Item Group(s): {0}. Components of these groups will start at rate 0.").format(", ".join(missing)),
+			indicator="orange", alert=True)
+
+
+# --------------------------------------------------------------------------- template -> estimate
+@frappe.whitelist()
+def get_template(template):
+	"""Plain copy of a template (works, components, group rates). Read-only helper for the UI."""
+	t = frappe.get_doc("Works Profile Template", template)
+	if t.disabled:
+		frappe.throw(_("Works Profile Template {0} is disabled").format(template))
+	return {
+		"works": [{k: w.get(k) for k in ("work_title", "item_name", "profile_image", "width", "height", "qty")} for w in t.works],
+		"components": [{k: c.get(k) for k in ("work_title", "item_code", "item_name", "item_group", "qty", "variant", "variant_amount")} for c in t.components],
+		"item_group_rates": [{"item_group": r.item_group, "rate": flt(r.rate)} for r in t.item_group_rates],
+	}
+
+
+def apply_template(est, template, replace=True):
+	"""Copy template content into an Estimate document (by value)."""
+	data = get_template(template)
+	if replace:
+		est.set("works", [])
+		est.set("components", [])
+		est.set("item_group_rates", [])
+	have_titles = {w.work_title for w in est.works}
+	rates = {r.item_group: flt(r.rate) for r in est.item_group_rates}
+	for r in data["item_group_rates"]:
+		if r["item_group"] not in rates:
+			est.append("item_group_rates", r)
+			rates[r["item_group"]] = r["rate"]
+	for w in data["works"]:
+		if w["work_title"] in have_titles:
+			continue
+		est.append("works", {**w, "item_name": None})
+	for c in data["components"]:
+		item = frappe.db.get_value("Item", c["item_code"], ["item_name", "item_group", "stock_uom", "weight_per_unit"], as_dict=True) or {}
+		group = c.get("item_group") or item.get("item_group")
+		est.append("components", {
+			"work_title": c["work_title"], "item_code": c["item_code"], "item_name": item.get("item_name"),
+			"item_group": group, "uom": item.get("stock_uom"), "weight": item.get("weight_per_unit"),
+			"qty": flt(c.get("qty")), "rate": rates.get(group, 0), "variant": c.get("variant"),
+			"variant_amount": flt(c.get("variant_amount")),
+		})
+	est.works_profile_template = template
+	return est
+
+
+def template_from_estimate(est, template_name):
+	"""Save an Estimate's structure (not its dimensions/quantities of this project) as a reusable template."""
+	t = frappe.new_doc("Works Profile Template")
+	t.template_name = template_name
+	for r in est.item_group_rates:
+		t.append("item_group_rates", {"item_group": r.item_group, "rate": r.rate})
+	for w in est.works:
+		t.append("works", {"work_title": w.work_title, "profile_image": w.get("profile_image"),
+			"width": w.width, "height": w.height, "qty": w.qty})
+	for c in est.components:
+		t.append("components", {"work_title": c.work_title, "item_code": c.item_code, "item_group": c.item_group,
+			"qty": c.qty, "variant": c.variant, "variant_amount": c.variant_amount})
+	return t.insert()
+
+
+# --------------------------------------------------------------------------- estimate synchronisation
+def _item_groups(codes):
+	codes = [c for c in set(codes) if c]
+	if not codes:
+		return {}
+	return dict(frappe.get_all("Item", filters={"name": ["in", codes]}, fields=["name", "item_group"], as_list=True))
+
+
+def sync_estimate(est):
+	"""Single entry point used by Estimate.validate. Order matters:
+	item groups -> project rates -> work dimensions -> automatic quantities -> variant amounts."""
+	_fill_item_groups(est)
+	_apply_group_rates(est)
+	dims = _apply_work_dimensions(est)
+	_apply_auto_quantities(est, dims)
+	_fill_variant_amounts(est)
+	_validate_values(est)
+
+
+def _fill_item_groups(est):
+	groups = _item_groups([c.item_code for c in est.components if not c.get("item_group")])
+	for c in est.components:
+		if not c.get("item_group") and c.item_code:
+			c.item_group = groups.get(c.item_code)
+
+
+def _apply_group_rates(est):
+	"""Project rates are fixed per row. A row takes the project's Item Group rate only when it has no rate
+	yet, or when that group's project rate was edited and the row was never manually priced.
+	Valuation Rate is not consulted anywhere."""
+	rates = {r.item_group: flt(r.rate) for r in est.item_group_rates if r.item_group}
+	before = est.get_doc_before_save()
+	old_rates = {r.item_group: flt(r.rate) for r in before.item_group_rates} if before else {}
+	old_rows = {c.name: c for c in before.components} if before else {}
+	for c in est.components:
+		old = old_rows.get(c.name) if c.name else None
+		if old is not None and flt(c.rate) != flt(old.rate):
+			c.rate_manual = 1  # the user edited this row's rate: it stays fixed
+		g = c.get("item_group")
+		if g not in rates or c.get("rate_manual"):
+			continue
+		if old is None:
+			if not flt(c.rate):
+				c.rate = rates[g]
+		elif not flt(c.rate) or (g in old_rates and old_rates[g] != rates[g]):
+			c.rate = rates[g]
+
+
+def _apply_work_dimensions(est):
+	for w in est.works:
+		w.area = flt(w.width) * flt(w.height) / 10000
+		w.total_lm = calc.total_lm(w.width, w.height, w.qty)
+		w.perimeter = calc.perimeter(w.width, w.height)
+	return calc.work_dimensions([{"work_title": w.work_title, "width": w.width, "height": w.height, "qty": w.qty} for w in est.works])
+
+
+def _apply_auto_quantities(est, dims):
+	s = get_auto_qty_settings()
+	for c in est.components:
+		q = calc.auto_component_qty(c.get("item_group"), c.work_title, dims, s["lm_group"], s["perimeter_group"], s["divisor"])
+		if q is not None:
+			c.qty = q
+
+
+def _fill_variant_amounts(est):
+	"""Variant amount is a project value: a brand-new row defaults from the Estimate Variant master once;
+	afterwards the stored (editable) value always wins, including an intentional 0."""
+	for c in est.components:
+		if not c.variant:
+			c.variant_amount = 0
+		elif c.is_new() and not flt(c.variant_amount):
+			c.variant_amount = flt(frappe.db.get_value("Estimate Variant", c.variant, "amount"))
+
+
+def _validate_values(est):
+	for w in est.works:
+		if flt(w.width) < 0 or flt(w.height) < 0 or flt(w.qty) < 0:
+			frappe.throw(_("Works row {0}: Width, Height and Quantity cannot be negative").format(w.idx))
+	for c in est.components:
+		if flt(c.qty) < 0 or flt(c.rate) < 0 or flt(c.variant_amount) < 0:
+			frappe.throw(_("Components row {0}: Qty, Rate and Variant Amount cannot be negative").format(c.idx))
+	groups = [r.item_group for r in est.item_group_rates]
+	dup = {g for g in groups if groups.count(g) > 1}
+	if dup:
+		frappe.throw(_("Item Group {0} has more than one project rate").format(", ".join(sorted(dup))))

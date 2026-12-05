@@ -11,10 +11,16 @@
   "lead",
   "column_break_lead",
   "project_title",
+  "works_profile_template",
   "customer",
   "prospect",
   "section_break_works",
   "works",
+  "item_group_rates_section",
+  "item_group_rates",
+  "components_view_section",
+  "components_view",
+  "components_grid_section",
   "components",
   "grand_total"
  ],
@@ -75,12 +81,47 @@
    "fieldtype": "Table",
    "label": "Components",
    "options": "Estimate Component"
+  },
+  {
+   "fieldname": "works_profile_template",
+   "fieldtype": "Link",
+   "options": "Works Profile Template",
+   "label": "Works Profile Template",
+   "description": "Selecting a template copies its works, components and rates into this estimate. The template itself is never modified."
+  },
+  {
+   "fieldname": "item_group_rates_section",
+   "fieldtype": "Section Break",
+   "label": "Item Group-wise Rates (this project)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "item_group_rates",
+   "fieldtype": "Table",
+   "options": "Estimate Item Group Rate",
+   "label": "Item Group Rates"
+  },
+  {
+   "fieldname": "components_view_section",
+   "fieldtype": "Section Break",
+   "label": "Components by Work Title"
+  },
+  {
+   "fieldname": "components_view",
+   "fieldtype": "HTML",
+   "label": "Components by Work Title"
+  },
+  {
+   "fieldname": "components_grid_section",
+   "fieldtype": "Section Break",
+   "label": "Components (grid view)",
+   "collapsible": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-24 09:51:32.467543",
+ "modified": "2026-12-05 19:30:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Estimate",
