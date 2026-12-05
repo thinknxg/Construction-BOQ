@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "profile",
+  "length_mm",
+  "status",
+  "warehouse",
+  "source_plan",
+  "used_in_plan"
+ ],
+ "fields": [
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "options": "Profile",
+   "label": "Profile",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "length_mm",
+   "fieldtype": "Float",
+   "label": "Length (mm)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Available\nUsed",
+   "default": "Available",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "options": "Warehouse",
+   "label": "Location"
+  },
+  {
+   "fieldname": "source_plan",
+   "fieldtype": "Link",
+   "options": "Cutting Plan",
+   "label": "Created By Plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "used_in_plan",
+   "fieldtype": "Link",
+   "options": "Cutting Plan",
+   "label": "Used In Plan",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Profile Remnant",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "format:REM-{#####}",
+ "naming_rule": "Expression (old style)",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ]
+}

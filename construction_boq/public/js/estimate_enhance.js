@@ -418,6 +418,7 @@ frappe.provide("construction_boq.estimate");
 							`${frappe.utils.escape_html(x.work_title)}: <a href="/app/bom/${encodeURIComponent(x.bom)}">${frappe.utils.escape_html(x.bom)}</a>`).join("<br>"), __("BOMs")),
 					});
 				}, __("Production"));
+				frm.add_custom_button(__("New Cutting Plan"), () => frappe.new_doc("Cutting Plan", { estimate: frm.doc.name }), __("Production"));
 				frm.add_custom_button(__("Production Status"), () => frappe.set_route("query-report", "Production Status"), __("Production"));
 			}
 			if (frm.doc.docstatus === 0 && !frm.is_new()) {

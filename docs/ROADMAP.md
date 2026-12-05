@@ -79,7 +79,16 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Glass Type and Profile need a Stock Item link; glass/profile UOM must be metre, square-metre or Nos type | note |
 | Work Order creation, Job Card generation, stock transactions | standard ERPNext (not re-implemented) |
 | Scrap/remnant return to stock, per-operation time tracking dashboards | ⬜ Phase 6 / 8 |
-## Phase 6 – Cutting optimization and CNC ⬜  (modular 1-D optimiser: FFD first; adapter-based machine exports)
+## Phase 6 – Cutting optimization and CNC 🟡  (1-D optimiser, remnants, export adapters)
+| Item | Status |
+|---|---|
+| Pure 1-D optimiser: first-fit / best-fit decreasing, best plan kept; kerf, allowance and end trim; remnants used first | ✅ unit-tested |
+| Cutting Plan (from an Estimate or a Product Design x units): bars per profile, utilisation, reusable offcuts, scrap | ✅ unverified on site |
+| Profile Remnant stock: consumed on Release, created from reusable offcuts, restored on Cancel Plan | ✅ unverified on site |
+| Export adapters: Generic CSV, Saw List (text), JSON; registry for further adapters | ✅ unit-tested |
+| Vendor machine formats (Elumatec, Schirmer, Emmegi ...) | ⬜ need the machine's format specification; add with `@adapter` |
+| Optimality: heuristic, not a proven optimum; no exact (ILP) solver, no 2-D sheet nesting for glass | ⬜ |
+| Remnants are not Stock Ledger entries (tracked in Profile Remnant only) | note |
 ## Phase 7 – Procurement, inventory, quotation, dispatch, installation ⬜
 ## Phase 8 – Reports, dashboards, permissions, multi-company, release ⬜
 
@@ -90,4 +99,4 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 
 ## Upgrade notes
 `bench get-app <repo> --branch <branch> && bench --site <site> migrate` runs the two post-model-sync patches
-(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`). All are idempotent.
+(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`). All are idempotent.

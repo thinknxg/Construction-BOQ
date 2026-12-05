@@ -1,0 +1,110 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "profile",
+  "bar_no",
+  "source",
+  "remnant",
+  "length_mm",
+  "pieces_text",
+  "used_mm",
+  "offcut_mm",
+  "reusable",
+  "new_remnant",
+  "pieces_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "options": "Profile",
+   "label": "Profile",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bar_no",
+   "fieldtype": "Int",
+   "label": "Bar",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "options": "Stock\nRemnant",
+   "label": "Source",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "remnant",
+   "fieldtype": "Link",
+   "options": "Profile Remnant",
+   "label": "Remnant",
+   "read_only": 1
+  },
+  {
+   "fieldname": "length_mm",
+   "fieldtype": "Float",
+   "label": "Bar Length (mm)",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pieces_text",
+   "fieldtype": "Small Text",
+   "label": "Pieces (mm x qty)",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "used_mm",
+   "fieldtype": "Float",
+   "label": "Used (mm)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "offcut_mm",
+   "fieldtype": "Float",
+   "label": "Offcut (mm)",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reusable",
+   "fieldtype": "Check",
+   "label": "Reusable Offcut",
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_remnant",
+   "fieldtype": "Link",
+   "options": "Profile Remnant",
+   "label": "Remnant Created",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pieces_json",
+   "fieldtype": "Long Text",
+   "label": "Pieces Data",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Cutting Plan Bar",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

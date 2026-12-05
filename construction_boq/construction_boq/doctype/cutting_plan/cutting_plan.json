@@ -1,0 +1,179 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "estimate",
+  "product_design",
+  "units",
+  "cb",
+  "status",
+  "use_remnants",
+  "end_trim_mm",
+  "min_remnant_mm",
+  "sum_section",
+  "stock_bars",
+  "remnant_bars",
+  "cb2",
+  "utilisation_percent",
+  "reusable_m",
+  "scrap_m",
+  "bars_section",
+  "bars"
+ ],
+ "fields": [
+  {
+   "fieldname": "estimate",
+   "fieldtype": "Link",
+   "options": "Estimate",
+   "label": "Estimate",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "product_design",
+   "fieldtype": "Link",
+   "options": "Product Design",
+   "label": "Product Design",
+   "description": "Use either an Estimate or a Product Design"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Int",
+   "label": "Units (Product Design only)",
+   "default": "1"
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nReleased\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "use_remnants",
+   "fieldtype": "Check",
+   "label": "Use Available Remnants",
+   "default": "1"
+  },
+  {
+   "fieldname": "end_trim_mm",
+   "fieldtype": "Float",
+   "label": "End Trim per Bar (mm)",
+   "default": "0"
+  },
+  {
+   "fieldname": "min_remnant_mm",
+   "fieldtype": "Float",
+   "label": "Minimum Reusable Offcut (mm)",
+   "default": "500"
+  },
+  {
+   "fieldname": "sum_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "stock_bars",
+   "fieldtype": "Int",
+   "label": "New Stock Bars",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "remnant_bars",
+   "fieldtype": "Int",
+   "label": "Remnant Bars Used",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "utilisation_percent",
+   "fieldtype": "Percent",
+   "label": "Utilisation",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reusable_m",
+   "fieldtype": "Float",
+   "label": "Reusable Offcuts (m)",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "scrap_m",
+   "fieldtype": "Float",
+   "label": "Scrap (m)",
+   "read_only": 1,
+   "precision": "3"
+  },
+  {
+   "fieldname": "bars_section",
+   "fieldtype": "Section Break",
+   "label": "Bars"
+  },
+  {
+   "fieldname": "bars",
+   "fieldtype": "Table",
+   "options": "Cutting Plan Bar",
+   "label": "Bars",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Cutting Plan",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "format:CP-{#####}",
+ "naming_rule": "Expression (old style)",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ]
+}

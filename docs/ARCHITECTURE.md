@@ -88,6 +88,10 @@ Production (Phase 5): `utils/bom_builder.py` (pure) converts engineering output 
 instructions from the linked Product Design, and creates Fabrication Inspections. Custom fields are added on BOM, Work Order,
 Job Card and Operation by `production.setup()` (after_migrate). Work Orders and Job Cards are created with standard ERPNext.
 
+Cutting (Phase 6): `utils/cutting_optimizer.py` and `utils/cnc_export.py` are pure; `utils/cutting_plan.py` is the DB glue.
+A piece occupies length + allowance + kerf (same footprint as `engineering_core.consumption`), so plan bar counts are never
+below-estimate surprises relative to the indicative figures.
+
 ## 5. Branding
 `app_title`, logo and apps-screen entry are thinkNXG ERP. The module/workspace keys remain `Construction BOQ` on purpose:
 renaming a module changes DocType ownership paths and would break upgrades; a controlled rename belongs to a dedicated migration.

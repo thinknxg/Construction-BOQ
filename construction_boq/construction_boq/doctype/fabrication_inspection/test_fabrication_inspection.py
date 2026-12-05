@@ -1,4 +1,4 @@
-"""Integration tests (need a site): bench --site <site> run-tests --app construction_boq --doctype "Fabrication Inspection""""
+"""Integration tests (need a site): bench --site <site> run-tests --app construction_boq --doctype 'Fabrication Inspection'"""
 import frappe
 from frappe.tests import IntegrationTestCase
 
