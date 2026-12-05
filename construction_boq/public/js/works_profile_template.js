@@ -12,6 +12,10 @@ frappe.ui.form.on("Works Profile Template", {
 		frm.set_query("variant", "components", () => ({ filters: { disabled: 0 } }));
 	},
 	refresh: function (frm) {
+		const grid = frm.fields_dict.components && frm.fields_dict.components.grid;
+		if (grid && !grid.wrapper.find(".boq-bulk-add").length) {
+			grid.add_custom_button(__("Bulk Selection"), () => open_bulk(frm)).addClass("boq-bulk-add");
+		}
 		if (frm.is_new()) return;
 		frm.add_custom_button(__("Add Missing Item Group Rates"), () => {
 			const have = new Set((frm.doc.item_group_rates || []).map((r) => r.item_group));
@@ -39,3 +43,39 @@ frappe.ui.form.on("Works Profile Template Component", {
 		frappe.model.set_value(cdt, cdn, "variant_amount", flt(r.message && r.message.amount));
 	},
 });
+
+// Bulk-add components: pick many items at once for one of this template's Work Titles.
+function open_bulk(frm) {
+	const titles = (frm.doc.works || []).map((w) => w.work_title).filter(Boolean);
+	if (!titles.length) return frappe.msgprint(__("Add at least one Work Title row first."));
+	construction_boq.item_picker.open({
+		title: __("Select Items to add to this template"),
+		extra_fields: [{ fieldname: "work_title", fieldtype: "Select", label: __("Work Title"), reqd: 1, options: titles.join("\n"), default: titles[0] }],
+		validate: (v) => (v.work_title ? true : (frappe.msgprint(__("Select a Work Title")), false)),
+		on_add: async (lines, v) => {
+			const codes = lines.map((l) => l.item_code);
+			const items = {};
+			(await frappe.db.get_list("Item", { fields: ["name", "item_name", "item_group"], filters: { name: ["in", codes] }, limit: codes.length }) || [])
+				.forEach((i) => { items[i.name] = i; });
+			const own = {};
+			(frm.doc.variant_rates || []).forEach((r) => { own[r.variant] = flt(r.amount); });
+			const vs = {};
+			if (v.variant && own[v.variant] === undefined) {
+				const r = await frappe.db.get_value("Estimate Variant", v.variant, "amount");
+				vs[v.variant] = flt(r.message && r.message.amount);
+			}
+			lines.forEach((l) => {
+				const it = items[l.item_code];
+				if (!it) return;
+				frm.add_child("components", {
+					work_title: v.work_title, item_code: l.item_code, item_name: it.item_name, item_group: it.item_group,
+					qty: flt(l.qty) || 1, variant: l.variant || null,
+					variant_amount: l.variant ? (own[l.variant] !== undefined ? own[l.variant] : vs[l.variant]) : 0,
+				});
+			});
+			frm.refresh_field("components");
+			frm.dirty();
+			frappe.show_alert({ message: __("Added {0} component(s)", [lines.length]), indicator: "green" });
+		},
+	});
+}

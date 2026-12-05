@@ -335,3 +335,6 @@ after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.
 doctype_list_js = dict(globals().get("doctype_list_js") or {}, Profile="public/js/profile_list.js")
 standard_portal_menu_items = list(globals().get("standard_portal_menu_items") or []) + [
 	{"title": "My Window & Door Orders", "route": "/window_orders", "reference_doctype": "Sales Order", "role": "Customer"}]
+
+# --- Shared bulk item picker (Estimate and Works Profile Template) ---
+app_include_js = list(globals().get("app_include_js") or []) + ["/assets/construction_boq/js/item_picker.js"]
