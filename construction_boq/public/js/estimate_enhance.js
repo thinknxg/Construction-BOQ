@@ -461,48 +461,177 @@ frappe.provide("construction_boq.estimate");
 		}
 	};
 
+	// Add Component dialog with bulk selection: searchable, sortable, paged item list with a
+	// checkbox and Qty per row. Selections persist across pages and filters; all ticked items are
+	// added in one go (one recalc, one re-render).
 	E.add_component_dialog = function (frm) {
 		const wt = frm._boq_active;
 		if (!wt) return frappe.msgprint(__("Select a Work Title first."));
+		const PAGE = 20;
+		const picked = {};            // item_code -> qty
+		const st = { page: 1, total: 0, sort: "name", dir: "asc", rows: [] };
+		let timer;
 		const d = new frappe.ui.Dialog({
-			title: __("Add Component to {0}", [E.work_label(frm, wt)]),
+			title: __("Select Items"),
+			size: "extra-large",
 			fields: [
-				{ fieldname: "item_group", fieldtype: "Link", options: "Item Group", label: __("Item Group") },
-				{ fieldname: "item_code", fieldtype: "Link", options: "Item", label: __("Item"), reqd: 1,
-					get_query: () => {
-						const g = d.get_value("item_group");
-						return { filters: Object.assign({ disabled: 0 }, g ? { item_group: g } : {}) };
-					} },
-				{ fieldname: "qty", fieldtype: "Float", label: __("Qty"), default: 1 },
-				{ fieldname: "variant", fieldtype: "Link", options: "Estimate Variant", label: __("Variant") },
+				{ fieldname: "search", fieldtype: "Data", label: __("Search"), description: __("Use % for wildcard"), change: () => { clearTimeout(timer); timer = setTimeout(() => { st.page = 1; load(); }, 300); } },
+				{ fieldname: "item_group", fieldtype: "Link", options: "Item Group", label: __("Item Group"), change: () => { st.page = 1; load(); } },
+				{ fieldname: "col", fieldtype: "Column Break" },
+				{ fieldname: "variant", fieldtype: "Link", options: "Estimate Variant", label: __("Variant (applied to all added)") },
+				{ fieldname: "sec", fieldtype: "Section Break" },
+				{ fieldname: "list", fieldtype: "HTML" },
 			],
-			primary_action_label: __("Add"),
+			primary_action_label: __("Add Selected"),
 			primary_action: async (v) => {
+				const codes = Object.keys(picked);
+				if (!codes.length) return frappe.msgprint(__("Tick at least one item."));
 				d.hide();
-				await E.add_component(frm, wt, v);
+				await E.add_components(frm, wt, codes.map((c) => ({ item_code: c, qty: picked[c], variant: v.variant })));
 			},
 		});
+		d.set_title(__("Select Items to add to {0}", [E.work_label(frm, wt)]));
+		const $w = () => d.fields_dict.list.$wrapper;
+		const esc = (x) => frappe.utils.escape_html(x == null ? "" : String(x));
+		const pages = () => Math.max(1, Math.ceil(st.total / PAGE));
+
+		const footer = () => {
+			const codes = Object.keys(picked);
+			const tq = codes.reduce((a, c) => a + flt(picked[c]), 0);
+			$w().find(".boq-ad-sel").text(codes.length);
+			$w().find(".boq-ad-tq").text(tq.toFixed(2));
+			d.get_primary_btn().prop("disabled", !codes.length);
+			const all = st.rows.length && st.rows.every((i) => picked[i.name] !== undefined);
+			$w().find(".boq-ad-all").prop("checked", !!all);
+		};
+		const paint = () => {
+			const arrow = (f) => (st.sort === f ? (st.dir === "asc" ? " ▲" : " ▼") : " ⇅");
+			const from = st.total ? (st.page - 1) * PAGE + 1 : 0, to = Math.min(st.page * PAGE, st.total);
+			const body = st.rows.map((i) => {
+				const on = picked[i.name] !== undefined;
+				return `<tr data-code="${esc(i.name)}">
+					<td style="width:30px"><input type="checkbox" class="boq-ad-chk" ${on ? "checked" : ""}></td>
+					<td style="width:90px"><input type="number" step="any" min="0" class="form-control input-xs boq-ad-qty" value="${on ? picked[i.name] : 0}"></td>
+					<td style="width:48px">${i.image ? `<img src="${esc(i.image)}" style="height:28px;width:28px;object-fit:cover;border-radius:3px">` : ""}</td>
+					<td>${esc(i.name)}</td><td>${esc(i.item_name)}</td><td class="text-muted">${esc(i.item_group)}</td><td class="text-muted">${esc(i.stock_uom)}</td></tr>`;
+			}).join("");
+			$w().html(`
+				<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+					<div class="text-muted">${__("{0} total", [st.total])}</div>
+					<div style="display:flex;gap:6px;align-items:center">
+						<span class="text-muted">${__("Page {0} of {1}", [st.page, pages()])} &nbsp;|&nbsp; ${from}-${to} ${__("of")} ${st.total}</span>
+						<button class="btn btn-xs btn-default boq-ad-pg" data-p="first">&laquo;</button>
+						<button class="btn btn-xs btn-default boq-ad-pg" data-p="prev">&lsaquo;</button>
+						<input type="number" class="form-control input-xs boq-ad-pgno" style="width:60px" min="1" max="${pages()}" value="${st.page}">
+						<button class="btn btn-xs btn-default boq-ad-pg" data-p="next">&rsaquo;</button>
+						<button class="btn btn-xs btn-default boq-ad-pg" data-p="last">&raquo;</button>
+					</div>
+				</div>
+				<div style="max-height:52vh;overflow:auto;border:1px solid var(--border-color)">
+				<table class="table table-sm" style="margin:0"><thead style="position:sticky;top:0;background:var(--control-bg,#f3f3f3)"><tr>
+					<th><input type="checkbox" class="boq-ad-all"></th><th>${__("Qty")}</th><th>${__("Img")}</th>
+					<th class="boq-ad-sort" data-f="name" style="cursor:pointer">${__("Item Code")}${arrow("name")}</th>
+					<th class="boq-ad-sort" data-f="item_name" style="cursor:pointer">${__("Description")}${arrow("item_name")}</th>
+					<th>${__("Item Group")}</th><th>${__("UOM")}</th></tr></thead>
+				<tbody>${body || `<tr><td colspan="7" class="text-muted">${__("No items found")}</td></tr>`}</tbody></table></div>
+				<div style="margin-top:8px;padding:10px 14px;background:#1b1f3b;color:#fff;border-radius:6px">
+					${__("Selected:")} <b class="boq-ad-sel">0</b> &nbsp;&nbsp; ${__("Total Qty:")} <b class="boq-ad-tq">0.00</b>
+				</div>`);
+			footer();
+		};
+		const load = async () => {
+			const g = d.get_value("item_group");
+			let q = (d.get_value("search") || "").trim();
+			const filters = { disabled: 0 };
+			if (g) filters.item_group = g;
+			const base = { doctype: "Item", filters };
+			if (q) {
+				if (q.indexOf("%") < 0) q = `%${q}%`;
+				base.or_filters = [["item_code", "like", q], ["item_name", "like", q]];
+			}
+			const [cnt, rows] = await Promise.all([
+				frappe.call({ method: "frappe.client.get_list", args: Object.assign({ fields: ["count(name) as total"] }, base) }),
+				frappe.call({ method: "frappe.client.get_list", args: Object.assign({
+					fields: ["name", "item_name", "item_group", "stock_uom", "image"],
+					order_by: `${st.sort} ${st.dir}`, limit_start: (st.page - 1) * PAGE, limit_page_length: PAGE }, base) }),
+			]);
+			st.total = ((cnt.message || [])[0] || {}).total || 0;
+			st.rows = rows.message || [];
+			paint();
+		};
+		const go = (p) => { st.page = Math.min(pages(), Math.max(1, cint(p) || 1)); load(); };
+
+		d.$wrapper.off(".boqad")
+			.on("change.boqad", ".boq-ad-chk", function () {
+				const $tr = $(this).closest("tr"), code = $tr.attr("data-code"), $q = $tr.find(".boq-ad-qty");
+				if (this.checked) { if (!flt($q.val())) $q.val(1); picked[code] = flt($q.val()); } else delete picked[code];
+				footer();
+			})
+			.on("change.boqad", ".boq-ad-qty", function () {
+				const $tr = $(this).closest("tr"), code = $tr.attr("data-code"), v = flt(this.value);
+				if (v > 0) { picked[code] = v; $tr.find(".boq-ad-chk").prop("checked", true); }
+				else { delete picked[code]; $tr.find(".boq-ad-chk").prop("checked", false); }
+				footer();
+			})
+			.on("change.boqad", ".boq-ad-all", function () {
+				const on = this.checked;
+				st.rows.forEach((i) => {
+					const $q = $w().find(`tr[data-code="${CSS.escape(i.name)}"] .boq-ad-qty`);
+					if (on) { if (!flt($q.val())) $q.val(1); picked[i.name] = flt($q.val()); } else { delete picked[i.name]; $q.val(0); }
+				});
+				$w().find(".boq-ad-chk").prop("checked", on);
+				footer();
+			})
+			.on("click.boqad", ".boq-ad-sort", function () {
+				const f = $(this).attr("data-f");
+				st.dir = st.sort === f && st.dir === "asc" ? "desc" : "asc"; st.sort = f; st.page = 1; load();
+			})
+			.on("click.boqad", ".boq-ad-pg", function () {
+				const p = $(this).attr("data-p");
+				go(p === "first" ? 1 : p === "last" ? pages() : p === "prev" ? st.page - 1 : st.page + 1);
+			})
+			.on("change.boqad", ".boq-ad-pgno", function () { go(this.value); });
 		d.show();
+		load();
 	};
 
-	E.add_component = async function (frm, wt, v) {
-		const r = await frappe.db.get_value("Item", v.item_code, ["item_name", "item_group", "stock_uom", "weight_per_unit"]);
-		const it = r.message || {};
-		const group = it.item_group;
+	// Add many components in one pass. One DB read for the items, one rate lookup per distinct
+	// item that has no project Item Group rate, a single recalc and a single re-render.
+	E.add_components = async function (frm, wt, lines) {
+		const codes = lines.map((l) => l.item_code);
+		const items = {};
+		(await frappe.db.get_list("Item", {
+			fields: ["name", "item_name", "item_group", "stock_uom", "weight_per_unit"],
+			filters: { name: ["in", codes] }, limit: codes.length,
+		}) || []).forEach((i) => { items[i.name] = i; });
 		const rates = E.group_rates(frm);
-		const row = frm.add_child("components", {
-			work_title: wt, item_code: v.item_code, item_name: it.item_name, item_group: group, uom: it.stock_uom,
-			weight: it.weight_per_unit, qty: flt(v.qty) || 1, variant: v.variant || null, variant_amount: 0, rate: rates[group] || 0,
-		});
-		if (v.variant) row.variant_amount = E.variant_default(frm, v.variant);
-		if (rates[group] === undefined) {
-			const rr = await frappe.call({ method: "construction_boq.utils.item_rate.get_item_rate", args: { item_code: v.item_code } });
-			if (rr.message && rr.message.rate) row.rate = rr.message.rate;
-		}
+		const fallback = {};
+		await Promise.all(lines.map(async (l) => {
+			const it = items[l.item_code];
+			if (!it || rates[it.item_group] !== undefined) return;
+			const rr = await frappe.call({ method: "construction_boq.utils.item_rate.get_item_rate", args: { item_code: l.item_code } });
+			if (rr.message && rr.message.rate) fallback[l.item_code] = rr.message.rate;
+		}));
+		let added = 0;
+		E.quietly(frm, () => lines.forEach((l) => {
+			const it = items[l.item_code];
+			if (!it) return;
+			const row = frm.add_child("components", {
+				work_title: wt, item_code: l.item_code, item_name: it.item_name, item_group: it.item_group, uom: it.stock_uom,
+				weight: it.weight_per_unit, qty: flt(l.qty) || 1, variant: l.variant || null, variant_amount: 0,
+				rate: rates[it.item_group] !== undefined ? rates[it.item_group] : (fallback[l.item_code] || 0),
+			});
+			if (l.variant) row.variant_amount = E.variant_default(frm, l.variant);
+			added++;
+		}));
 		frm.dirty();
 		E.recalc(frm);
 		E.render_view(frm);
+		frappe.show_alert({ message: __("Added {0} component(s)", [added]), indicator: "green" });
 	};
+
+	// Kept for callers that add a single component.
+	E.add_component = function (frm, wt, v) { return E.add_components(frm, wt, [v]); };
 
 	E.apply_project_rate = function (frm, field) {
 		if (frm._boq_busy) return;
