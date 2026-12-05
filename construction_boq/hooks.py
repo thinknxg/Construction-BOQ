@@ -2,11 +2,11 @@ from . import __version__ as app_version
 
 app_name = "construction_boq"
 app_title = "thinkNXG Estimate"
-app_logo_url = "/assets/construction_boq/images/thinknxg-logo.svg"
+app_logo_url = "/assets/construction_boq/images/thinknxg-estimate-logo.svg"
 add_to_apps_screen = [
 	{
 		"name": "construction_boq",
-		"logo": "/assets/construction_boq/images/thinknxg-logo.svg",
+		"logo": "/assets/construction_boq/images/thinknxg-estimate-logo.svg",
 		"title": "thinkNXG Estimate",
 		"route": "/app/construction-boq",
 	}
@@ -327,7 +327,7 @@ doc_events["Installation Note"]["before_submit"] = "construction_boq.utils.sales
 doctype_js["Sales Order"] = "public/js/sales_order_production.js"
 
 # --- Phase 8: login page branding ---
-website_context = dict(globals().get("website_context") or {}, splash_image="/assets/construction_boq/images/thinknxg-logo.svg")
+website_context = dict(globals().get("website_context") or {}, splash_image="/assets/construction_boq/images/thinknxg-estimate-logo.svg")
 
 
 # --- Phase 9: costing, catalogue import, customer portal ---

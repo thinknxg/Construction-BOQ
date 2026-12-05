@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="thinkNXG Estimate">
-  <rect x="2" y="8" width="48" height="48" rx="10" fill="#0f2a43"/>
-  <path d="M14 42V22h6l12 14V22h6v20h-6L20 28v14z" fill="#ffffff"/>
-  <path d="M40 18l6 6-6 6" fill="none" stroke="#2fb4a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="60" y="34" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#0f2a43">think<tspan fill="#2fb4a3">NXG</tspan></text>
-  <text x="61" y="52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" letter-spacing="3" fill="#5b6b7a">ERP</text>
-</svg>
