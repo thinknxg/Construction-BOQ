@@ -7,3 +7,4 @@ construction_boq.patches.product_designer_masters
 construction_boq.patches.production_masters
 construction_boq.patches.cutting_masters
 construction_boq.patches.sales_flow_masters
+construction_boq.patches.costing_portal_masters

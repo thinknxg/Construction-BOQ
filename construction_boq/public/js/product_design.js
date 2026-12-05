@@ -37,6 +37,7 @@ frappe.ui.form.on("Product Design", {
 			[["Profile Cutting List"], ["Glass Cutting List"], ["Hardware Schedule"], ["Profile Consumption"]].forEach(([r]) => {
 				frm.add_custom_button(__(r), () => frappe.set_route("query-report", r, { product_design: frm.doc.name }), __("Engineering"));
 			});
+			frm.add_custom_button(__("New Cost Sheet"), () => frappe.new_doc("Product Costing", { product_design: frm.doc.name }), __("Engineering"));
 		}
 		if (frm.doc.cells && frm.doc.cells.length && frm.doc.width && frm.doc.height) draw(frm);
 		else render_hint(frm);

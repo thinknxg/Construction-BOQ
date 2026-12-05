@@ -1,0 +1,20 @@
+<style>
+.tx { font-family: Arial, Helvetica, sans-serif; color: #0f2a43; font-size: 12px; }
+.tx h2 { margin: 0 0 6px 0; } .tx table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }
+.tx td, .tx th { border: 1px solid #9aa5b1; padding: 3px 6px; text-align: left; vertical-align: top; } .tx th { background: #eef2f6; }
+.tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }
+</style>
+<div class="tx">
+  <h2>thinkNXG ERP &mdash; Cost Sheet {{ doc.name }}</h2>
+  <table><tr><td><b>Design</b></td><td>{{ doc.product_design }} (rev {{ doc.design_revision }})</td><td><b>Price List</b></td><td>{{ doc.price_list }}</td></tr>
+  <tr><td><b>Colour</b></td><td>{{ doc.colour or "" }}</td><td><b>Units</b></td><td>{{ doc.qty }}</td></tr></table>
+  <div class="draw">{{ product_design_svg(doc.product_design) }}</div>
+  <table><tr><th>Item</th><th>For</th><th class="r">Qty</th><th>UOM</th><th class="r">Rate</th><th class="r">Amount</th></tr>
+  {%- for r in doc.rows %}<tr><td>{{ r.item_code }}</td><td>{{ r.source }}</td><td class="r">{{ r.qty }}</td><td>{{ r.uom }}</td><td class="r">{{ r.get_formatted("rate") }}</td><td class="r">{{ r.get_formatted("amount") }}</td></tr>{%- endfor %}</table>
+  <table style="width:55%">
+    <tr><td>Material</td><td class="r">{{ doc.get_formatted("material") }}</td></tr><tr><td>Colour surcharge</td><td class="r">{{ doc.get_formatted("colour_surcharge") }}</td></tr>
+    <tr><td>Labour</td><td class="r">{{ doc.get_formatted("labour") }}</td></tr><tr><td>Overhead ({{ doc.overhead_percent or 0 }} %)</td><td class="r">{{ doc.get_formatted("overhead") }}</td></tr>
+    <tr><td><b>Unit cost</b></td><td class="r"><b>{{ doc.get_formatted("unit_cost") }}</b></td></tr><tr><td>Margin ({{ doc.margin_percent or 0 }} %)</td><td class="r">{{ doc.get_formatted("margin") }}</td></tr>
+    <tr><td><b>Unit selling price</b></td><td class="r"><b>{{ doc.get_formatted("unit_price") }}</b></td></tr><tr><td><b>Total price ({{ doc.qty }} units)</b></td><td class="r"><b>{{ doc.get_formatted("total_price") }}</b></td></tr>
+  </table>
+</div>

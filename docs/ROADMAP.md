@@ -123,4 +123,20 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 
 ## Upgrade notes
 `bench get-app <repo> --branch <branch> && bench --site <site> migrate` runs the two post-model-sync patches
-(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`, `sales_flow_masters`). All are idempotent.
+(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`, `sales_flow_masters`, `costing_portal_masters`). All are idempotent.
+
+## Phase 9 – Costing, catalogue import, masters, print formats, e-mail, portal 🟡
+| Item | Status |
+|---|---|
+| Costing engine (pure): Price List rate → Profile cost fallback, colour surcharge on profile rows, labour from the Fabrication Route x Workstation hour rate, overhead %, margin %; Valuation Rate is never read | ✅ unit-tested |
+| Product Costing doctype (Product Design ▸ Engineering ▸ New Cost Sheet), print format "Product Costing Sheet" | ✅ unverified on site |
+| Colour master with profile surcharge %; Item classification field (Profile / Glass / Hardware / Gasket / Accessory / Consumable) instead of duplicate hardware/gasket/accessory doctypes | ✅ unverified on site |
+| Catalogue import: Profile CSV (Profile list menu), validated first, row-level errors, all-or-nothing, template download | ✅ parsing/validation unit-tested; importer unverified on site |
+| Print formats: Cutting Plan Sheet, Fabrication Inspection Report, Product Costing Sheet, Window Quotation (with drawings) | ✅ Jinja syntax-checked; rendering unverified on site |
+| E-mail templates seeded (quotation cover, failed inspection, installation scheduled); never overwritten | ✅ unverified on site |
+| Customer portal `/window_orders`: own Sales Orders, progress, approved drawings | ✅ status logic unit-tested; page unverified on site |
+| Costing: a profile whose Item UOM is a bar/Nos type is costed in whole bars (conservative) | note |
+| Costing is not fed back into Estimate components / Quotation rates | ⬜ |
+| Catalogue import for glass, hardware, cutting rules; Excel (.xlsx) files; supplier price-list import (use ERPNext Data Import for Item Price) | ⬜ |
+| No colours, hardware or prices are seeded: they are business data | by design |
+| Portal: read-only; no customer approval / sign-off of drawings yet; Installation Note progress uses `Installation Note Item.prevdoc_docname` | ⬜ / unverified |

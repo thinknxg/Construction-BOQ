@@ -328,3 +328,10 @@ doctype_js["Sales Order"] = "public/js/sales_order_production.js"
 
 # --- Phase 8: login page branding ---
 website_context = dict(globals().get("website_context") or {}, splash_image="/assets/construction_boq/images/thinknxg-logo.svg")
+
+
+# --- Phase 9: costing, catalogue import, customer portal ---
+after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.product_costing.setup"]
+doctype_list_js = dict(globals().get("doctype_list_js") or {}, Profile="public/js/profile_list.js")
+standard_portal_menu_items = list(globals().get("standard_portal_menu_items") or []) + [
+	{"title": "My Window & Door Orders", "route": "/window_orders", "reference_doctype": "Sales Order", "role": "Customer"}]

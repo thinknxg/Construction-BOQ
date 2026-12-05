@@ -1,0 +1,36 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="wd-portal">
+	<style>
+		.wd-portal { max-width: 1000px; margin: 0 auto; }
+		.wd-portal table { width: 100%; border-collapse: collapse; }
+		.wd-portal td, .wd-portal th { border-bottom: 1px solid #e0e0e0; padding: .5rem .4rem; text-align: left; }
+		.wd-portal .pill { display: inline-block; padding: .1rem .55rem; border-radius: 999px; background: #e8eef5; font-size: .8rem; font-weight: 600; }
+		.wd-portal .draw svg { width: 100%; height: auto; max-height: 320px; }
+		.wd-portal .line { border: 1px solid #e0e0e0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+	</style>
+	{% if order is defined %}
+	<p><a href="/window_orders">&larr; {{ _("All orders") }}</a></p>
+	<h1>{{ order.name }}</h1>
+	<p>{{ _("Order date") }}: {{ frappe.format(order.transaction_date, {"fieldtype": "Date"}) }} &nbsp; {{ _("Delivery") }}: {{ frappe.format(order.delivery_date, {"fieldtype": "Date"}) if order.delivery_date else "-" }}</p>
+	{% for l in lines %}
+	<div class="line">
+		<b>{{ l.item_name }}</b> &mdash; {{ l.qty }} {{ l.uom }}{% if l.design %} &nbsp; <span class="pill">{{ l.design }}</span>{% endif %}
+		{% if l.svg %}<div class="draw">{{ l.svg | safe }}</div>{% endif %}
+	</div>
+	{% endfor %}
+	{% else %}
+	<h1>{{ _("My Window & Door Orders") }}</h1>
+	{% if orders %}
+	<table>
+		<tr><th>{{ _("Order") }}</th><th>{{ _("Date") }}</th><th>{{ _("Delivery") }}</th><th>{{ _("Progress") }}</th></tr>
+		{% for o in orders %}
+		<tr><td><a href="/window_orders?order={{ o.name | urlencode }}">{{ o.name }}</a></td><td>{{ frappe.format(o.transaction_date, {"fieldtype": "Date"}) }}</td>
+			<td>{{ frappe.format(o.delivery_date, {"fieldtype": "Date"}) if o.delivery_date else "-" }}</td><td><span class="pill">{{ o.status_text }}</span></td></tr>
+		{% endfor %}
+	</table>
+	{% else %}<p>{{ _("No orders yet.") }}</p>{% endif %}
+	{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{
+ "doctype": "Print Format",
+ "name": "Window Quotation",
+ "doc_type": "Quotation",
+ "module": "Construction BOQ",
+ "standard": "Yes",
+ "custom_format": 1,
+ "print_format_type": "Jinja",
+ "disabled": 0,
+ "html": "<style>\n.tx { font-family: Arial, Helvetica, sans-serif; color: #0f2a43; font-size: 12px; }\n.tx h2 { margin: 0 0 6px 0; } .tx table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }\n.tx td, .tx th { border: 1px solid #9aa5b1; padding: 3px 6px; text-align: left; vertical-align: top; } .tx th { background: #eef2f6; }\n.tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }\n</style>\n<div class=\"tx\">\n  <h2>thinkNXG ERP &mdash; Quotation {{ doc.name }}</h2>\n  <table><tr><td><b>Customer</b></td><td>{{ doc.party_name }}</td><td><b>Date</b></td><td>{{ frappe.format(doc.transaction_date, {\"fieldtype\": \"Date\"}) }}</td></tr></table>\n  {%- for i in doc.items %}\n  <table><tr><th colspan=\"4\">{{ loop.index }}. {{ i.item_name or i.item_code }}{% if i.product_design %} &mdash; {{ i.product_design }}{% endif %}</th></tr>\n  {%- if i.product_design %}<tr><td colspan=\"4\" class=\"draw\">{{ product_design_svg(i.product_design) }}</td></tr>{%- endif %}\n  <tr><td>Qty: {{ i.qty }} {{ i.uom }}</td><td>Size: {{ i.size_width or \"\" }} x {{ i.size_height or \"\" }}</td><td class=\"r\">Rate: {{ i.get_formatted(\"rate\") }}</td><td class=\"r\"><b>{{ i.get_formatted(\"amount\") }}</b></td></tr></table>\n  {%- endfor %}\n  <table style=\"width:45%; margin-left:auto\"><tr><td><b>Grand total</b></td><td class=\"r\"><b>{{ doc.get_formatted(\"grand_total\") }}</b></td></tr></table>\n  {%- if doc.terms %}<div>{{ doc.terms }}</div>{%- endif %}\n</div>"
+}

@@ -36,6 +36,13 @@ Add shop-floor roles (e.g. a production supervisor) in *Role Permission Manager*
 6. **QC Checklist Template** – review the seeded tolerances (they are starting values, not a standard).
 7. Multi-company: Cutting Plans and Profile Remnants carry a Company; a remnant with no company is shared. Material Requests use the Sales Order's company.
 
+### 3a. Costing, import and portal (Phase 9)
+* Create **Colours** (with surcharge %) and set **Price Lists** with Item Prices for profiles, glass and hardware; classify Items with *Window / Door Component*.
+* Profile catalogue: *Profile list ▸ menu ▸ Download Catalogue Template*, fill it, then *Import Catalogue (CSV)* (dry run first). Material Types and Profile Systems must exist.
+* Product Design ▸ Engineering ▸ New Cost Sheet ▸ Calculate. Rates come from the chosen Price List, then the Profile's cost per metre; never Valuation Rate.
+* Portal: give customers a portal User linked to a Contact of the Customer; they see `/window_orders`.
+* Review the three seeded E-mail Templates and edit the wording.
+
 ## 4. Acceptance test on a staging site
 Run the automated tests, then the end-to-end walk-through.
 ```bash

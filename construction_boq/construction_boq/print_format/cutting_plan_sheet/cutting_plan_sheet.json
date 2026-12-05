@@ -1,0 +1,11 @@
+{
+ "doctype": "Print Format",
+ "name": "Cutting Plan Sheet",
+ "doc_type": "Cutting Plan",
+ "module": "Construction BOQ",
+ "standard": "Yes",
+ "custom_format": 1,
+ "print_format_type": "Jinja",
+ "disabled": 0,
+ "html": "<style>\n.tx { font-family: Arial, Helvetica, sans-serif; color: #0f2a43; font-size: 12px; }\n.tx h2 { margin: 0 0 6px 0; } .tx table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }\n.tx td, .tx th { border: 1px solid #9aa5b1; padding: 3px 6px; text-align: left; vertical-align: top; } .tx th { background: #eef2f6; }\n.tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }\n</style>\n<div class=\"tx\">\n  <h2>thinkNXG ERP &mdash; Cutting Plan {{ doc.name }}</h2>\n  <table><tr><td><b>Source</b></td><td>{{ doc.estimate or doc.product_design }}</td><td><b>Status</b></td><td>{{ doc.status }}</td></tr>\n  <tr><td><b>New stock bars</b></td><td>{{ doc.stock_bars }}</td><td><b>Utilisation</b></td><td>{{ \"%.2f\"|format(doc.utilisation_percent or 0) }} %</td></tr>\n  <tr><td><b>Reusable offcuts (m)</b></td><td>{{ doc.reusable_m }}</td><td><b>Scrap (m)</b></td><td>{{ doc.scrap_m }}</td></tr></table>\n  <table><tr><th>Profile</th><th>Bar</th><th>Source</th><th class=\"r\">Bar length (mm)</th><th>Pieces (mm x qty)</th><th class=\"r\">Offcut (mm)</th></tr>\n  {%- for b in doc.bars %}<tr><td>{{ b.profile }}</td><td>{{ b.bar_no }}</td><td>{{ b.source }}{% if b.remnant %} ({{ b.remnant }}){% endif %}</td><td class=\"r\">{{ b.length_mm }}</td><td>{{ b.pieces_text }}</td><td class=\"r\">{{ b.offcut_mm }}{% if b.reusable %} *{% endif %}</td></tr>{%- endfor %}</table>\n  <p>* reusable offcut</p>\n</div>"
+}

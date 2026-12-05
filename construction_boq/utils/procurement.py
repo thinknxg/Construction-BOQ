@@ -38,16 +38,8 @@ def _plan_bars(source, name):
 	return bars
 
 
-def required_materials(source, name):
-	pairs = _design_qty_pairs(source, name)
-	if not pairs:
-		frappe.throw(_("{0} {1} has no lines linked to a Product Design").format(source, name))
-	eng = _engineering(pairs)
-	bars = _plan_bars(source, name)
-	for c in eng["consumption"]:  # an optimised plan replaces the indicative bar count
-		if c["profile"] in bars:
-			c["bars"] = bars[c["profile"]]
-			c["required_m"] = round(bars[c["profile"]] * flt(c["stock_length_m"]), 3)
+def materials_for_engineering(eng):
+	"""BOM rows (stock UOM) for an engineering result that already has consumption; raises with every data problem listed."""
 	codes = {c["profile"] for c in eng["consumption"]}
 	profiles = {p.name: {"item": p.item, "stock_uom": None} for p in frappe.get_all("Profile", filters={"name": ["in", list(codes) or [""]]}, fields=["name", "item"])}
 	gts = {g.name: {"item": g.item, "stock_uom": None, "wastage_percent": g.wastage_percent}
@@ -59,6 +51,20 @@ def required_materials(source, name):
 	rows, problems = bom_builder.build_items(eng, profiles, gts, uoms)
 	if problems:
 		frappe.throw(_("Cannot calculate requirements:<br>{0}").format("<br>".join(problems)), title=_("Engineering data incomplete"))
+	return rows
+
+
+def required_materials(source, name):
+	pairs = _design_qty_pairs(source, name)
+	if not pairs:
+		frappe.throw(_("{0} {1} has no lines linked to a Product Design").format(source, name))
+	eng = _engineering(pairs)
+	bars = _plan_bars(source, name)
+	for c in eng["consumption"]:  # an optimised plan replaces the indicative bar count
+		if c["profile"] in bars:
+			c["bars"] = bars[c["profile"]]
+			c["required_m"] = round(bars[c["profile"]] * flt(c["stock_length_m"]), 3)
+	rows = materials_for_engineering(eng)
 	return rows, bool(bars)
 
 

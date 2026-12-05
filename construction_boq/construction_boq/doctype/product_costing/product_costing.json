@@ -1,0 +1,209 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "product_design",
+  "design_revision",
+  "price_list",
+  "colour",
+  "cb",
+  "qty",
+  "overhead_percent",
+  "margin_percent",
+  "calculated_on",
+  "rows_section",
+  "rows",
+  "totals_section",
+  "material",
+  "colour_surcharge",
+  "labour",
+  "overhead",
+  "cb2",
+  "unit_cost",
+  "margin",
+  "unit_price",
+  "total_cost",
+  "total_price"
+ ],
+ "fields": [
+  {
+   "fieldname": "product_design",
+   "fieldtype": "Link",
+   "options": "Product Design",
+   "label": "Product Design",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "design_revision",
+   "fieldtype": "Int",
+   "label": "Design Revision",
+   "read_only": 1
+  },
+  {
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "options": "Price List",
+   "label": "Price List",
+   "reqd": 1,
+   "description": "Item Price rates; a Profile's own cost per metre is the fallback. Valuation Rate is never used."
+  },
+  {
+   "fieldname": "colour",
+   "fieldtype": "Link",
+   "options": "Colour",
+   "label": "Colour / Finish"
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "label": "Units",
+   "default": "1"
+  },
+  {
+   "fieldname": "overhead_percent",
+   "fieldtype": "Percent",
+   "label": "Overhead %"
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin %"
+  },
+  {
+   "fieldname": "calculated_on",
+   "fieldtype": "Datetime",
+   "label": "Calculated On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rows_section",
+   "fieldtype": "Section Break",
+   "label": "Materials (one unit)"
+  },
+  {
+   "fieldname": "rows",
+   "fieldtype": "Table",
+   "options": "Product Costing Row",
+   "label": "Materials",
+   "read_only": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Cost and Price"
+  },
+  {
+   "fieldname": "material",
+   "fieldtype": "Currency",
+   "label": "Material (per unit)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "colour_surcharge",
+   "fieldtype": "Currency",
+   "label": "Colour Surcharge",
+   "read_only": 1
+  },
+  {
+   "fieldname": "labour",
+   "fieldtype": "Currency",
+   "label": "Labour (routing)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "overhead",
+   "fieldtype": "Currency",
+   "label": "Overhead",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "unit_cost",
+   "fieldtype": "Currency",
+   "label": "Unit Cost",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "margin",
+   "fieldtype": "Currency",
+   "label": "Margin",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit_price",
+   "fieldtype": "Currency",
+   "label": "Unit Selling Price",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_price",
+   "fieldtype": "Currency",
+   "label": "Total Price",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-07 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Product Costing",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "format:PCOST-{#####}",
+ "naming_rule": "Expression (old style)",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  }
+ ]
+}
