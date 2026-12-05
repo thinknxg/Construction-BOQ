@@ -178,6 +178,7 @@ frappe.provide("construction_boq.estimate");
 		.boq-cv-table { width: 100%; font-size: var(--text-sm, 12px); }
 		.boq-cv-table th { font-weight: 500; color: var(--text-muted); padding: 4px 8px; border-bottom: 1px solid var(--border-color); }
 		.boq-cv-table td { padding: 3px 8px; vertical-align: middle; border-bottom: 1px solid var(--border-color); }
+		.boq-cv-table td.boq-cv-desc { max-width: 280px; white-space: normal; color: var(--text-muted); }
 		.boq-cv-table input, .boq-cv-table select { width: 100%; min-width: 70px; height: 26px; font-size: 12px; }
 		.boq-cv-table .num { text-align: right; }
 		.boq-cv-collapsed .boq-cv-table, .boq-cv-collapsed .boq-cv-empty { display: none; }
@@ -232,7 +233,8 @@ frappe.provide("construction_boq.estimate");
 			return `<tr data-name="${esc(c.name)}" class="${sel ? "boq-selected" : ""}">
 				${editable ? `<td class="boq-cv-sel"><input type="checkbox" class="boq-cv-chk" ${sel ? "checked" : ""}></td>` : ""}
 				<td>${esc(c.item_group)}</td>
-				<td>${esc(c.item_code)}${c.item_name && c.item_name !== c.item_code ? `<div class="text-muted small">${esc(c.item_name)}</div>` : ""}</td>
+				<td>${esc(c.item_code)}</td>
+				<td class="boq-cv-desc">${esc(c.item_name)}</td>
 				<td class="num"><input type="number" step="any" class="form-control" data-f="qty" value="${flt(c.qty)}" ${auto || !editable ? "readonly" : ""} ${auto ? 'title="' + __("Calculated from the work dimensions") + '"' : ""}></td>
 				<td class="num"><input type="number" step="any" class="form-control" data-f="rate" value="${flt(c.rate)}" ${editable ? "" : "readonly"}></td>
 				<td><select class="form-control" data-f="variant" ${editable ? "" : "disabled"}>${vopts}</select></td>
@@ -255,7 +257,7 @@ frappe.provide("construction_boq.estimate");
 				</div>
 				${rows.length ? `<table class="boq-cv-table"><thead><tr>
 					${editable ? `<th class="boq-cv-sel"><input type="checkbox" class="boq-cv-chk-all" title="${__("Select all in this Work Title")}"></th>` : ""}
-					<th>${__("Item Group")}</th><th>${__("Item")}</th><th class="num">${__("Qty")}</th><th class="num">${__("Rate")}</th>
+					<th>${__("Item Group")}</th><th>${__("Item")}</th><th>${__("Description")}</th><th class="num">${__("Qty")}</th><th class="num">${__("Rate")}</th>
 					<th>${__("Variant")}</th><th class="num">${__("Variant Amount")}</th><th class="num">${__("Amount")}</th><th></th>
 					</tr></thead><tbody>${rows.map(row_html).join("")}</tbody></table>`
 					: `<div class="boq-cv-empty">${__("No components yet")}</div>`}
