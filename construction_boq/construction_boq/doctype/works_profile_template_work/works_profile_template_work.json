@@ -6,6 +6,7 @@
  "field_order": [
   "work_title",
   "item_name",
+  "description",
   "product_category",
   "material_type",
   "profile_system",
@@ -28,6 +29,14 @@
    "fieldtype": "Data",
    "label": "Item Name",
    "fetch_from": "work_title.item_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description",
+   "fetch_from": "work_title.description",
    "read_only": 1,
    "in_list_view": 1
   },

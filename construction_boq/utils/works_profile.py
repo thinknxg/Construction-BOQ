@@ -122,7 +122,7 @@ def apply_template(est, template, replace=True):
 	for w in data["works"]:
 		if w["work_title"] in have_titles:
 			continue
-		est.append("works", {**w, "item_name": None})
+		est.append("works", {**w, "item_name": None, "description": None})
 	for c in data["components"]:
 		item = frappe.db.get_value("Item", c["item_code"], ["item_name", "item_group", "stock_uom", "weight_per_unit"], as_dict=True) or {}
 		group = c.get("item_group") or item.get("item_group")
