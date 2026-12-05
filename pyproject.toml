@@ -1,0 +1,25 @@
+[project]
+name = "construction_boq"
+authors = [
+    { name = "Kreatao", email = "info@kreatao.com"}
+]
+description = "BOQ, budgeting, tendering and engineering document control for construction on Frappe/ERPNext v16"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+license = { file = "license.txt" }
+dependencies = [
+    # "frappe~=16.0.0" # Installed and managed by bench.
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+# These dependencies are only installed when developer mode is enabled
+[tool.bench.dev-dependencies]
+# package_name = "~=1.1.0"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0-dev,<17.0.0"
+erpnext = ">=16.0.0-dev,<17.0.0"
