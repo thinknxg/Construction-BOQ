@@ -88,7 +88,7 @@ def get_template(template):
 	if t.disabled:
 		frappe.throw(_("Works Profile Template {0} is disabled").format(template))
 	return {
-		"works": [{k: w.get(k) for k in ("work_title", "item_name", "profile_image", "product_category", "material_type", "profile_system", "width", "height", "qty")} for w in t.works],
+		"works": [{k: w.get(k) for k in ("work_title", "item_name", "description", "profile_image", "product_category", "material_type", "profile_system", "width", "height", "qty")} for w in t.works],
 		"components": [{k: c.get(k) for k in ("work_title", "item_code", "item_name", "item_group", "qty", "variant", "variant_amount")} for c in t.components],
 		"item_group_rates": [{"item_group": r.item_group, "rate": flt(r.rate)} for r in t.item_group_rates],
 		"variant_rates": [{"variant": r.variant, "amount": flt(r.amount)} for r in t.get("variant_rates") or []],
@@ -122,7 +122,7 @@ def apply_template(est, template, replace=True):
 	for w in data["works"]:
 		if w["work_title"] in have_titles:
 			continue
-		est.append("works", {**w, "item_name": None, "description": None})
+		est.append("works", {**w, "item_name": None})
 	for c in data["components"]:
 		item = frappe.db.get_value("Item", c["item_code"], ["item_name", "item_group", "stock_uom", "weight_per_unit"], as_dict=True) or {}
 		group = c.get("item_group") or item.get("item_group")
@@ -146,7 +146,7 @@ def template_from_estimate(est, template_name):
 	for r in est.item_group_rates:
 		t.append("item_group_rates", {"item_group": r.item_group, "rate": r.rate})
 	for w in est.works:
-		t.append("works", {"work_title": w.work_title, "profile_image": w.get("profile_image"),
+		t.append("works", {"work_title": w.work_title, "description": w.get("description"), "profile_image": w.get("profile_image"),
 			"product_category": w.get("product_category"), "material_type": w.get("material_type"), "profile_system": w.get("profile_system"),
 			"width": w.width, "height": w.height, "qty": w.qty})
 	for c in est.components:

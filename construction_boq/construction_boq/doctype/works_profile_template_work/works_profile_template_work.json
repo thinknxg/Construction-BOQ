@@ -37,8 +37,8 @@
    "fieldtype": "Small Text",
    "label": "Description",
    "fetch_from": "work_title.description",
-   "read_only": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "fetch_if_empty": 1
   },
   {
    "fieldname": "profile_image",
