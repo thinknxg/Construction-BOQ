@@ -542,23 +542,14 @@ frappe.provide("construction_boq.estimate");
 			footer();
 		};
 		const load = async () => {
-			const g = d.get_value("item_group");
-			let q = (d.get_value("search") || "").trim();
-			const filters = { disabled: 0 };
-			if (g) filters.item_group = g;
-			const base = { doctype: "Item", filters };
-			if (q) {
-				if (q.indexOf("%") < 0) q = `%${q}%`;
-				base.or_filters = [["item_code", "like", q], ["item_name", "like", q]];
-			}
-			const [cnt, rows] = await Promise.all([
-				frappe.call({ method: "frappe.client.get_list", args: Object.assign({ fields: ["count(name) as total"] }, base) }),
-				frappe.call({ method: "frappe.client.get_list", args: Object.assign({
-					fields: ["name", "item_name", "item_group", "stock_uom", "image"],
-					order_by: `${st.sort} ${st.dir}`, limit_start: (st.page - 1) * PAGE, limit_page_length: PAGE }, base) }),
-			]);
-			st.total = ((cnt.message || [])[0] || {}).total || 0;
-			st.rows = rows.message || [];
+			const r = await frappe.call({
+				method: "construction_boq.utils.item_picker.search_items",
+				args: { search: d.get_value("search") || "", item_group: d.get_value("item_group") || "",
+					sort: st.sort, direction: st.dir, start: (st.page - 1) * PAGE, page_length: PAGE },
+			});
+			const m = r.message || {};
+			st.total = m.total || 0;
+			st.rows = m.rows || [];
 			paint();
 		};
 		const go = (p) => { st.page = Math.min(pages(), Math.max(1, cint(p) || 1)); load(); };
