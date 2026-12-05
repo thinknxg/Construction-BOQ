@@ -1,0 +1,114 @@
+"""Engineering core + formula safety. Rules below are TEST DATA, not real manufacturer data.
+	python -m unittest construction_boq.tests.test_engineering"""
+import unittest
+
+from construction_boq.utils import engineering_core as ec
+from construction_boq.utils import formula as fm
+from construction_boq.utils import product_geometry as g
+
+PARAMS = {"OV": 20, "SD": 30}
+RULES = [
+	{"scope": "Product", "component_type": "Outer Frame", "piece": "Frame top/bottom", "profile": "FR-1", "qty_formula": "2", "length_formula": "W", "angle_1": 45, "angle_2": 45, "joint_type": "Mitre"},
+	{"scope": "Product", "component_type": "Outer Frame", "piece": "Frame sides", "profile": "FR-1", "qty_formula": "2", "length_formula": "H", "angle_1": 45, "angle_2": 45, "joint_type": "Mitre"},
+	{"scope": "Mullion", "component_type": "Mullion", "piece": "Mullion", "profile": "MU-1", "qty_formula": "1", "length_formula": "IH", "joint_type": "Butt"},
+	{"scope": "Transom", "component_type": "Transom", "piece": "Transom", "profile": "MU-1", "qty_formula": "1", "length_formula": "CW", "joint_type": "Butt"},
+	{"scope": "Panel", "opening_type": "Sliding", "component_type": "Sash", "piece": "Sash top/bottom", "profile": "SA-1", "qty_formula": "2", "length_formula": "PW + 2*OV", "angle_1": 90, "angle_2": 90, "joint_type": "Butt"},
+	{"scope": "Panel", "opening_type": "Sliding", "component_type": "Sash", "piece": "Sash sides", "profile": "SA-2", "qty_formula": "2", "length_formula": "PH - SD", "joint_type": "Butt"},
+]
+
+
+def layout():
+	return g.build_layout(200, 150, 5, 5, [
+		{"width": None, "cells": [{"height": None, "opening_type": "Sliding", "glass_type": "G6"}]},
+		{"width": None, "cells": [{"height": 50, "opening_type": "Fixed", "glass_type": "G6"}, {"height": None, "opening_type": "Sliding", "glass_type": "G6"}]}])
+
+
+class TestFormula(unittest.TestCase):
+	def test_arithmetic(self):
+		self.assertEqual(fm.evaluate("(W - 2*F) / 2 + max(1, 2)", {"W": 1000, "F": 50}), 452)
+
+	def test_rejects_code(self):
+		for bad in ("__import__('os').system('x')", "W.__class__", "open('f')", "[1,2]", "'a'*3", "W if 1 else 2", "lambda: 1", "W; W", "(1).real", "True"):
+			with self.assertRaises(fm.FormulaError, msg=bad):
+				fm.evaluate(bad, {"W": 1})
+
+	def test_unknown_and_empty_and_huge(self):
+		self.assertRaises(fm.FormulaError, fm.evaluate, "X + 1", {"W": 1})
+		self.assertRaises(fm.FormulaError, fm.evaluate, "", {})
+		self.assertRaises(fm.FormulaError, fm.evaluate, "9**99", {})
+		self.assertRaises(fm.FormulaError, fm.evaluate, "1/0", {})
+
+	def test_validate(self):
+		fm.validate("W - 2*F", {"W", "F"})
+		self.assertRaises(fm.FormulaError, fm.validate, "W - Z", {"W"})
+
+
+class TestCuttingList(unittest.TestCase):
+	def rows(self):
+		return {(r["profile"], r["piece"]): r for r in ec.cutting_list(layout(), RULES, PARAMS)}
+
+	def test_frame_pieces_use_system_rules(self):
+		r = self.rows()
+		self.assertEqual((r[("FR-1", "Frame top/bottom")]["length_mm"], r[("FR-1", "Frame top/bottom")]["qty"]), (2000, 2))
+		self.assertEqual((r[("FR-1", "Frame sides")]["length_mm"], r[("FR-1", "Frame sides")]["qty"]), (1500, 2))
+		self.assertEqual((r[("FR-1", "Frame sides")]["angle_1"], r[("FR-1", "Frame sides")]["joint_type"]), (45, "Mitre"))
+
+	def test_mullion_and_transom(self):
+		rows = ec.cutting_list(layout(), RULES, PARAMS)
+		mu = [r for r in rows if r["profile"] == "MU-1"]
+		self.assertEqual(sorted((r["piece"], r["length_mm"], r["qty"]) for r in mu), [("Mullion", 1400.0, 1), ("Transom", 925.0, 1)])
+
+	def test_panel_rules_follow_opening_type_and_group(self):
+		r = self.rows()
+		# sliding panels: C1R1 (925 x 1400) and C2R2 (925 x 850): top/bottom 925+40 for both -> qty 4
+		self.assertEqual((r[("SA-1", "Sash top/bottom")]["length_mm"], r[("SA-1", "Sash top/bottom")]["qty"]), (965.0, 4))
+		sides = sorted((x["length_mm"], x["qty"]) for x in ec.cutting_list(layout(), RULES, PARAMS) if x["profile"] == "SA-2")
+		self.assertEqual(sides, [(820.0, 2), (1370.0, 2)])  # 850-30, 1400-30
+
+	def test_non_positive_length_and_fractional_qty_rejected(self):
+		bad = [dict(RULES[0], length_formula="W - 5000")]
+		self.assertRaises(ec.EngineeringError, ec.cutting_list, layout(), bad, PARAMS)
+		self.assertRaises(ec.EngineeringError, ec.cutting_list, layout(), [dict(RULES[0], qty_formula="1.5")], PARAMS)
+
+	def test_zero_qty_rows_skipped(self):
+		self.assertEqual(ec.cutting_list(layout(), [dict(RULES[0], qty_formula="0")], PARAMS), [])
+
+	def test_different_systems_give_different_lengths(self):
+		other = [dict(RULES[1], length_formula="H - 2*F")]
+		a = ec.cutting_list(layout(), [RULES[1]], PARAMS)[0]["length_mm"]
+		b = ec.cutting_list(layout(), other, PARAMS)[0]["length_mm"]
+		self.assertEqual((a, b), (1500, 1400))
+
+
+class TestGlassHardwareConsumption(unittest.TestCase):
+	def test_glass_per_panel_with_system_formula(self):
+		gl = ec.glass_list(layout(), "PW - 2*SD", "PH - 2*SD", PARAMS)
+		self.assertEqual(len(gl), 3)
+		first = gl[0]
+		self.assertEqual((first["ref"], first["width_mm"], first["height_mm"]), ("C1R1", 865.0, 1340.0))
+		self.assertAlmostEqual(first["area_m2"], 1.1591, places=4)
+
+	def test_glass_default_is_clear_opening(self):
+		self.assertEqual(ec.glass_list(layout(), None, None)[0]["width_mm"], 925.0)
+
+	def test_glass_too_small_rejected(self):
+		self.assertRaises(ec.EngineeringError, ec.glass_list, layout(), "PW - 2000", "PH", PARAMS)
+
+	def test_hardware_by_opening(self):
+		sets = [{"opening_type": "Sliding", "items": [{"item_code": "ROLLER", "qty_formula": "2"}, {"item_code": "LOCK", "qty_formula": "1"}]},
+			{"opening_type": "Fixed", "items": [{"item_code": "CLIP", "qty_formula": "NP"}]}]
+		rows = {r["item_code"]: r["qty"] for r in ec.hardware_list(layout(), sets)}
+		self.assertEqual(rows, {"ROLLER": 4, "LOCK": 2, "CLIP": 3})
+
+	def test_consumption(self):
+		cut = [{"profile": "P", "qty": 2, "length_mm": 2000}, {"profile": "P", "qty": 2, "length_mm": 1500}]
+		c = ec.consumption(cut, {"P": {"stock_length": 6, "saw_kerf_mm": 3, "cutting_allowance_mm": 2, "waste_factor_percent": 5}})[0]
+		self.assertEqual((c["pieces"], c["cut_length_m"], c["kerf_allowance_m"]), (4, 7.0, 0.02))
+		self.assertEqual((c["required_m"], c["bars"]), (7.371, 2))  # 7.02 * 1.05
+
+	def test_scale(self):
+		self.assertEqual(ec.scale([{"qty": 2}], 5), [{"qty": 10}])
+
+
+if __name__ == "__main__":
+	unittest.main()

@@ -1,0 +1,78 @@
+"""Engineering calculations on saved documents (database glue around engineering_core)."""
+import frappe
+from frappe import _
+from frappe.utils import cint, flt
+
+from construction_boq.utils import engineering_core as ec
+from construction_boq.utils import product_design as pd
+
+
+def _system_rules(profile_system):
+	s = frappe.get_doc("Profile System", profile_system)
+	params = {p.param_name: flt(p.value) for p in s.parameters}
+	rules = [{"scope": r.scope, "opening_type": r.opening_type, "component_type": r.component_type, "piece": r.piece, "profile": r.profile,
+		"qty_formula": r.qty_formula, "length_formula": r.length_formula, "angle_1": flt(r.angle_1), "angle_2": flt(r.angle_2), "joint_type": r.joint_type}
+		for r in s.cutting_rules]
+	return s, params, rules
+
+
+def _hardware_sets(profile_system):
+	out = []
+	for name in frappe.get_all("Hardware Set", filters={"profile_system": profile_system, "disabled": 0}, pluck="name"):
+		hs = frappe.get_doc("Hardware Set", name)
+		out.append({"opening_type": hs.opening_type, "items": [{"item_code": i.item_code, "qty_formula": i.qty_formula} for i in hs.items]})
+	return out
+
+
+def _profiles(codes):
+	rows = frappe.get_all("Profile", filters={"name": ["in", [c for c in codes if c] or [""]]},
+		fields=["name", "stock_length", "saw_kerf_mm", "cutting_allowance_mm", "waste_factor_percent"])
+	return {r.name: r for r in rows}
+
+
+def design_engineering(design):
+	"""Cutting list, glass list, hardware list and profile consumption for ONE unit of a Product Design."""
+	doc = frappe.get_doc("Product Design", design) if isinstance(design, str) else design
+	layout = pd.compute_layout(doc)
+	system, params, rules = _system_rules(doc.profile_system)
+	try:
+		cut = ec.cutting_list(layout, rules, params)
+		glass = ec.glass_list(layout, system.glass_width_formula, system.glass_height_formula, params)
+		hardware = ec.hardware_list(layout, _hardware_sets(doc.profile_system), params)
+	except ec.EngineeringError as e:
+		frappe.throw(_("{0} ({1})").format(str(e), doc.name))
+	return {"design": doc.name, "design_title": doc.design_title, "cutting": cut, "glass": glass, "hardware": hardware}
+
+
+def estimate_engineering(estimate):
+	"""Aggregate engineering output of every Work linked to a Product Design, multiplied by the Work quantity."""
+	est = frappe.get_doc("Estimate", estimate) if isinstance(estimate, str) else estimate
+	cache, cut, glass, hw = {}, [], [], []
+	for w in est.works:
+		if not w.get("product_design"):
+			continue
+		qty = cint(round(flt(w.qty))) or 0
+		if qty <= 0:
+			continue
+		eng = cache.get(w.product_design) or cache.setdefault(w.product_design, design_engineering(w.product_design))
+		cut += [dict(r, qty=r["qty"] * qty, work_title=w.work_title, design=w.product_design) for r in eng["cutting"]]
+		glass += [dict(r, qty=r["qty"] * qty, area_m2=round(r["area_m2"] * qty, 4), work_title=w.work_title, design=w.product_design) for r in eng["glass"]]
+		hw += [dict(r, qty=r["qty"] * qty, work_title=w.work_title, design=w.product_design) for r in eng["hardware"]]
+	return {"estimate": est.name, "cutting": cut, "glass": glass, "hardware": hw}
+
+
+def with_consumption(eng):
+	profiles = {k: dict(v) for k, v in _profiles({r["profile"] for r in eng["cutting"]}).items()}
+	eng["consumption"] = ec.consumption(eng["cutting"], profiles)
+	return eng
+
+
+@frappe.whitelist()
+def get_engineering(product_design=None, estimate=None):
+	if bool(product_design) == bool(estimate):
+		frappe.throw(_("Give either a Product Design or an Estimate"))
+	if product_design:
+		frappe.has_permission("Product Design", "read", product_design, throw=True)
+		return with_consumption(design_engineering(product_design))
+	frappe.has_permission("Estimate", "read", estimate, throw=True)
+	return with_consumption(estimate_engineering(estimate))

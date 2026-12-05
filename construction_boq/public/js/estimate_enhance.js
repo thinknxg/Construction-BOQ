@@ -406,6 +406,11 @@ frappe.provide("construction_boq.estimate");
 				const gr = works.grid_rows_by_docname && works.grid_rows_by_docname[$(this).attr("data-name")];
 				if (gr && gr.doc && gr.doc.work_title) E.set_active(frm, gr.doc.work_title);
 			});
+			if (!frm.is_new() && (frm.doc.works || []).some((w) => w.product_design)) {
+				["Profile Cutting List", "Glass Cutting List", "Hardware Schedule", "Profile Consumption"].forEach((r) => {
+					frm.add_custom_button(__(r), () => frappe.set_route("query-report", r, { estimate: frm.doc.name }), __("Engineering"));
+				});
+			}
 			if (frm.doc.docstatus === 0 && !frm.is_new()) {
 				frm.add_custom_button(__("Save as Works Profile Template"), () => {
 					frappe.prompt({ fieldname: "n", fieldtype: "Data", label: __("Template Name"), reqd: 1 }, (v) => {

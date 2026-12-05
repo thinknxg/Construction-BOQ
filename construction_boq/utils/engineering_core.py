@@ -1,0 +1,168 @@
+"""Engineering calculations (pure): cutting list, glass list, hardware list, profile consumption.
+
+Input is a layout from product_geometry.build_layout (cm) plus rule dicts loaded from the Profile System.
+All engineering lengths are millimetres. Nothing here knows about prices.
+
+Formula variables
+	every scope : W, H (overall mm), F (frame face mm), M (mullion face), T (transom face), IW, IH (inner area mm),
+	              NC (columns), NP (panels), plus the Profile System parameters (by name)
+	Transom     : CW (column clear width mm)
+	Panel       : PW, PH (clear panel size mm), CW, CI (column no), RI (row no)
+Rule scopes: Product (once), Mullion (per mullion), Transom (per transom), Panel (per panel, optional opening filter).
+"""
+import math
+
+from construction_boq.utils import formula
+
+BASE_VARS = ("W", "H", "F", "M", "T", "IW", "IH", "NC", "NP")
+SCOPE_VARS = {"Product": (), "Mullion": (), "Transom": ("CW",), "Panel": ("PW", "PH", "CW", "CI", "RI")}
+
+
+class EngineeringError(ValueError):
+	pass
+
+
+def allowed_names(scope, params):
+	return set(BASE_VARS) | set(SCOPE_VARS.get(scope, ())) | set(params or {})
+
+
+def base_env(layout, params):
+	env = {"W": layout["width"] * 10, "H": layout["height"] * 10, "F": layout["frame"] * 10,
+		"M": layout.get("mullion_w", 0) * 10, "T": layout.get("transom_w", 0) * 10,
+		"IW": layout["inner"]["w"] * 10, "IH": layout["inner"]["h"] * 10,
+		"NC": len(layout["columns"]), "NP": len(layout["panels"])}
+	env.update({k: float(v) for k, v in (params or {}).items()})
+	return env
+
+
+def _panel_env(env, p):
+	e = dict(env)
+	e.update({"PW": p["width"] * 10, "PH": p["height"] * 10, "CW": p["width"] * 10, "CI": p["column_no"], "RI": p["row_no"]})
+	return e
+
+
+def _eval(rule, expr_key, env, what):
+	try:
+		return formula.evaluate(rule.get(expr_key) or ("1" if expr_key == "qty_formula" else ""), env)
+	except formula.FormulaError as e:
+		raise EngineeringError("Rule '{0}' ({1}): {2}".format(rule.get("piece") or rule.get("profile"), what, e))
+
+
+def _instances(rule, layout, env):
+	scope = rule.get("scope") or "Product"
+	if scope == "Product":
+		yield env, "Product"
+	elif scope == "Mullion":
+		for i, _m in enumerate(layout["mullions"], 1):
+			yield env, "Mullion {0}".format(i)
+	elif scope == "Transom":
+		for i, t in enumerate(layout["transoms"], 1):
+			e = dict(env)
+			e["CW"] = t["w"] * 10
+			yield e, "Transom {0}".format(i)
+	elif scope == "Panel":
+		for p in layout["panels"]:
+			if rule.get("opening_type") and rule["opening_type"] != p.get("opening_type"):
+				continue
+			yield _panel_env(env, p), "C{0}R{1}".format(p["column_no"], p["row_no"])
+	else:
+		raise EngineeringError("Unknown rule scope {0}".format(scope))
+
+
+def _round(v, n=1):
+	return round(v + 0.0, n)
+
+
+def cutting_list(layout, rules, params=None):
+	"""One row per distinct (profile, piece, length, angles); qty summed over all instances."""
+	env = base_env(layout, params)
+	grouped = {}
+	for rule in rules:
+		for e, ref in _instances(rule, layout, env):
+			qty = _eval(rule, "qty_formula", e, "qty")
+			length = _eval(rule, "length_formula", e, "length")
+			if qty < 0 or qty != int(qty):
+				raise EngineeringError("Rule '{0}': quantity {1:g} must be a whole number >= 0".format(rule.get("piece"), qty))
+			if qty == 0:
+				continue
+			if length <= 0:
+				raise EngineeringError("Rule '{0}' gives a cutting length of {1:g} mm for {2}".format(rule.get("piece"), length, ref))
+			key = (rule.get("profile"), rule.get("piece"), rule.get("component_type"), _round(length), rule.get("angle_1") or 0, rule.get("angle_2") or 0, rule.get("joint_type") or "")
+			row = grouped.setdefault(key, {"profile": key[0], "piece": key[1], "component_type": key[2], "length_mm": key[3],
+				"angle_1": key[4], "angle_2": key[5], "joint_type": key[6], "qty": 0, "refs": []})
+			row["qty"] += int(qty)
+			row["refs"].append(ref)
+	out = list(grouped.values())
+	for r in out:
+		r["refs"] = ", ".join(r["refs"])
+	return sorted(out, key=lambda r: (r["profile"] or "", r["piece"] or "", -r["length_mm"]))
+
+
+def glass_list(layout, width_formula, height_formula, params=None):
+	"""Glass size per panel from the Profile System's own formulas. Sizes in mm, area in m2."""
+	env = base_env(layout, params)
+	out = []
+	for p in layout["panels"]:
+		e = _panel_env(env, p)
+		try:
+			gw, gh = formula.evaluate(width_formula or "PW", e), formula.evaluate(height_formula or "PH", e)
+		except formula.FormulaError as ex:
+			raise EngineeringError("Glass formula: {0}".format(ex))
+		if gw <= 0 or gh <= 0:
+			raise EngineeringError("Glass size for C{0}R{1} is {2:g} x {3:g} mm; check the system's glass formulas".format(p["column_no"], p["row_no"], gw, gh))
+		out.append({"ref": "C{0}R{1}".format(p["column_no"], p["row_no"]), "glass_type": p.get("glass_type"), "opening_type": p.get("opening_type"),
+			"width_mm": _round(gw), "height_mm": _round(gh), "qty": 1, "area_m2": round(gw * gh / 1e6, 4)})
+	return out
+
+
+def hardware_list(layout, hardware_sets, params=None):
+	"""hardware_sets: [{"opening_type", "items": [{"item_code", "qty_formula"}]}] -> grouped item quantities."""
+	env = base_env(layout, params)
+	grouped = {}
+	for p in layout["panels"]:
+		e = _panel_env(env, p)
+		for hs in hardware_sets:
+			if hs.get("opening_type") != p.get("opening_type"):
+				continue
+			for it in hs.get("items") or []:
+				try:
+					q = formula.evaluate(it.get("qty_formula") or "1", e)
+				except formula.FormulaError as ex:
+					raise EngineeringError("Hardware set item {0}: {1}".format(it.get("item_code"), ex))
+				if q < 0 or q != int(q):
+					raise EngineeringError("Hardware item {0}: quantity {1:g} must be a whole number >= 0".format(it.get("item_code"), q))
+				g = grouped.setdefault(it["item_code"], {"item_code": it["item_code"], "qty": 0, "refs": []})
+				g["qty"] += int(q)
+				g["refs"].append("C{0}R{1}".format(p["column_no"], p["row_no"]))
+	out = [dict(v, refs=", ".join(v["refs"])) for v in grouped.values() if v["qty"]]
+	return sorted(out, key=lambda r: r["item_code"])
+
+
+def consumption(cut_rows, profiles):
+	"""Indicative profile consumption per profile code.
+	profiles: {code: {"stock_length", "saw_kerf_mm", "cutting_allowance_mm", "waste_factor_percent"}}.
+	Every piece consumes length + kerf + allowance; the waste factor is added on top; bars = ceil(required / stock length).
+	(Bar-by-bar nesting is the cutting optimizer's job.)"""
+	acc = {}
+	for r in cut_rows:
+		a = acc.setdefault(r["profile"], {"pieces": 0, "cut_mm": 0.0, "kerf_mm": 0.0})
+		pr = profiles.get(r["profile"]) or {}
+		a["pieces"] += r["qty"]
+		a["cut_mm"] += r["qty"] * r["length_mm"]
+		a["kerf_mm"] += r["qty"] * ((pr.get("saw_kerf_mm") or 0) + (pr.get("cutting_allowance_mm") or 0))
+	out = []
+	for code, a in sorted(acc.items(), key=lambda kv: kv[0] or ""):
+		pr = profiles.get(code) or {}
+		waste = pr.get("waste_factor_percent") or 0
+		base = (a["cut_mm"] + a["kerf_mm"]) / 1000.0
+		required = base * (1 + waste / 100.0)
+		stock = pr.get("stock_length") or 0
+		out.append({"profile": code, "pieces": a["pieces"], "cut_length_m": round(a["cut_mm"] / 1000.0, 3), "kerf_allowance_m": round(a["kerf_mm"] / 1000.0, 3),
+			"waste_percent": waste, "required_m": round(required, 3), "stock_length_m": stock,
+			"bars": int(math.ceil(required / stock - 1e-9)) if stock else None})
+	return out
+
+
+def scale(rows, factor, keys=("qty",)):
+	"""Multiply quantities (e.g. by the number of units ordered)."""
+	return [dict(r, **{k: r[k] * factor for k in keys if k in r}) for r in rows]

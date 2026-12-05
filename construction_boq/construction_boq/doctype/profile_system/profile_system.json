@@ -15,7 +15,14 @@
   "effective_from",
   "effective_to",
   "description",
-  "disabled"
+  "disabled",
+  "glass_section",
+  "glass_width_formula",
+  "glass_height_formula",
+  "params_section",
+  "parameters",
+  "rules_section",
+  "cutting_rules"
  ],
  "fields": [
   {
@@ -89,10 +96,50 @@
    "fieldtype": "Float",
    "label": "Mullion / Transom Face Width (mm)",
    "default": "50"
+  },
+  {
+   "fieldname": "glass_section",
+   "fieldtype": "Section Break",
+   "label": "Glass Sizing (system-specific)"
+  },
+  {
+   "fieldname": "glass_width_formula",
+   "fieldtype": "Data",
+   "label": "Glass Width Formula (mm)",
+   "default": "PW",
+   "description": "Variables: PW, PH (clear opening mm), W, H, F, M, T, NC, NP and the parameters below. Default = clear opening."
+  },
+  {
+   "fieldname": "glass_height_formula",
+   "fieldtype": "Data",
+   "label": "Glass Height Formula (mm)",
+   "default": "PH"
+  },
+  {
+   "fieldname": "params_section",
+   "fieldtype": "Section Break",
+   "label": "Engineering Parameters"
+  },
+  {
+   "fieldname": "parameters",
+   "fieldtype": "Table",
+   "options": "Profile System Parameter",
+   "label": "Parameters"
+  },
+  {
+   "fieldname": "rules_section",
+   "fieldtype": "Section Break",
+   "label": "Cutting Rules"
+  },
+  {
+   "fieldname": "cutting_rules",
+   "fieldtype": "Table",
+   "options": "Profile System Cutting Rule",
+   "label": "Cutting Rules"
   }
  ],
  "links": [],
- "modified": "2026-12-05 22:00:00.000000",
+ "modified": "2026-12-06 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Profile System",

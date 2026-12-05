@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "scope",
+  "opening_type",
+  "component_type",
+  "piece",
+  "profile",
+  "qty_formula",
+  "length_formula",
+  "angle_1",
+  "angle_2",
+  "joint_type"
+ ],
+ "fields": [
+  {
+   "fieldname": "scope",
+   "fieldtype": "Select",
+   "label": "Applies Per",
+   "options": "Product\nMullion\nTransom\nPanel",
+   "default": "Product",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "opening_type",
+   "fieldtype": "Link",
+   "options": "Opening Type",
+   "label": "Only for Opening",
+   "description": "Panel scope only; blank = every panel"
+  },
+  {
+   "fieldname": "component_type",
+   "fieldtype": "Select",
+   "label": "Component",
+   "options": "Outer Frame\nSash\nMullion\nTransom\nInterlock\nMeeting Stile\nBeading\nCoupler\nReinforcement\nThreshold\nTrack\nOther",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "piece",
+   "fieldtype": "Data",
+   "label": "Piece",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "options": "Profile",
+   "label": "Profile",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "qty_formula",
+   "fieldtype": "Data",
+   "label": "Qty Formula",
+   "default": "1",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "length_formula",
+   "fieldtype": "Data",
+   "label": "Length Formula (mm)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "angle_1",
+   "fieldtype": "Float",
+   "label": "Angle 1 (deg)",
+   "default": "90"
+  },
+  {
+   "fieldname": "angle_2",
+   "fieldtype": "Float",
+   "label": "Angle 2 (deg)",
+   "default": "90"
+  },
+  {
+   "fieldname": "joint_type",
+   "fieldtype": "Select",
+   "label": "Joint",
+   "options": "\nMitre\nButt\nMechanical\nWelded"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Profile System Cutting Rule",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

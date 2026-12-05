@@ -56,7 +56,7 @@ def build_layout(width, height, frame, mullion, columns, transom=None):
 	n = len(columns)
 	widths = distribute(iw - (n - 1) * mullion, [c.get("width") for c in columns])
 	out = {"width": _r(width), "height": _r(height), "frame": _r(frame), "inner": {"x": _r(frame), "y": _r(frame), "w": _r(iw), "h": _r(ih)},
-		"mullions": [], "transoms": [], "columns": [], "panels": []}
+		"mullion_w": _r(mullion), "transom_w": _r(transom), "mullions": [], "transoms": [], "columns": [], "panels": []}
 	x = frame
 	for ci, col in enumerate(columns):
 		cells = col.get("cells") or []

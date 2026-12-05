@@ -1,0 +1,10 @@
+{
+ "doctype": "Report",
+ "name": "Profile Consumption",
+ "report_name": "Profile Consumption",
+ "ref_doctype": "Product Design",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Construction BOQ",
+ "roles": []
+}

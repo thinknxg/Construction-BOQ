@@ -69,6 +69,15 @@ BOQ Settings ─< Estimate Quantity Rule (item group, basis, divisor, multiplier
 `Total LM`, `Perimeter` (per item), `Area` (m² × qty) or `Quantity`, then `/ divisor × multiplier`.
 Defaults seeded by migration: Fasteners & Gaskets → Total LM; Silicone → Perimeter / 4. New rules need no code.
 
+### Engineering (Phase 4)
+```
+Profile System ─< Parameter (name, value)   ─< Cutting Rule (scope, opening filter, profile, qty/length formula, angles, joint)
+               glass_width_formula / glass_height_formula
+Hardware Set (system + opening type) ─< item, qty formula per panel
+utils/formula.py (safe evaluator) → utils/engineering_core.py (pure) → utils/engineering.py (DB glue) → reports / API get_engineering
+```
+Rules are data, never code: nothing assumes one manufacturer's dimensions, and formulas are validated on save.
+
 ## 4. ERPNext integration policy
 Use standard BOM, Work Order, Job Card, Stock Entry, Material Request, Purchase Order, Sales Order. Extend them with
 custom fields / child data (cutting instructions, drawing revision, work title) rather than parallel doctypes.

@@ -1,0 +1,10 @@
+{
+ "doctype": "Report",
+ "name": "Profile Cutting List",
+ "report_name": "Profile Cutting List",
+ "ref_doctype": "Product Design",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Construction BOQ",
+ "roles": []
+}

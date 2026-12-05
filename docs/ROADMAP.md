@@ -46,9 +46,24 @@ Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not starte
 | Glass / hardware / colour selection per product, handle & lock configuration | ⬜ glass type per panel only |
 | System-specific glass deductions in the drawing | ⬜ Phase 4 |
 
-## Phase 4 – Engineering and material calculation ⬜
-`Cutting Rule` per profile system (formula expressions evaluated in a restricted evaluator, not hardcoded), cutting list,
-glass sizes, hardware sets, consumption and wastage.
+## Phase 4 – Engineering and material calculation 🟡
+| Item | Status |
+|---|---|
+| Safe formula evaluator (arithmetic + min/max/abs/round/ceil/floor only; code, attributes, strings rejected) | ✅ verified (unit tests incl. injection attempts) |
+| Per-Profile-System **cutting rules**: scope (Product / Mullion / Transom / Panel + opening filter), profile, qty & length formulas, angles, joint (mitre, butt, mechanical, welded) | ✅ logic verified; doctypes unverified on site |
+| Per-system **parameters** usable in formulas; formulas validated on save | ✅ unverified on site |
+| Cutting list generation from a Product Design (grouped by profile/piece/length/angle) | ✅ verified in core |
+| **Glass sizes** per panel from system-specific width/height formulas, area, glass type | ✅ verified in core |
+| **Hardware Sets** per system + opening type, qty formulas per panel, grouped hardware list | ✅ verified in core |
+| Indicative profile **consumption**: cut length + kerf + allowance, waste factor, bars (ceil) | ✅ verified in core |
+| Estimate aggregation (work quantity × per-unit result) | ✅ unverified on site |
+| Reports: Profile Cutting List, Glass Cutting List, Hardware Schedule, Profile Consumption (by Product Design or Estimate) | ✅ unverified on site |
+| Rule data for any real manufacturer system (none shipped: every system must be configured by its owner) | ⬜ by design |
+| Edge processing, glass spacers/IGU build-up, beading/gasket length rules as separate rule types | ⬜ (beading/gasket pieces can be modelled as ordinary cutting rules) |
+| Feeding computed quantities back into Estimate components / costing | ⬜ |
+| Nesting onto stock bars, remnants, optimisation | ⬜ Phase 6 (consumption here is only indicative) |
+
+Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom adds `CW`; Panel adds `PW PH CW CI RI`.
 
 ## Phase 5 – Production ⬜  (BOM / Work Order / Job Card extensions, QC checklists)
 ## Phase 6 – Cutting optimization and CNC ⬜  (modular 1-D optimiser: FFD first; adapter-based machine exports)
