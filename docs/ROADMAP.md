@@ -65,7 +65,20 @@ Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not starte
 
 Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom adds `CW`; Panel adds `PW PH CW CI RI`.
 
-## Phase 5 – Production ⬜  (BOM / Work Order / Job Card extensions, QC checklists)
+## Phase 5 – Production 🟡  (BOM / Work Order / Job Card extensions, QC checklists)
+| Item | Status |
+|---|---|
+| BOM from an Approved Product Design (profiles, glass, hardware; UOM-converted, errors listed instead of guessed); Estimate ▸ Production ▸ Create BOMs | ✅ unverified on site |
+| Fabrication Route (material type / category → Operation + Workstation + time) copied into the BOM operations | ✅ unverified on site |
+| Custom fields on BOM, Work Order, Job Card (design link) and Operation (`instruction_type`) | ✅ unverified on site |
+| Job Card shop-floor instructions (cutting / glass / hardware list, scaled by card quantity) | ✅ unverified on site |
+| QC Checklist Template + Fabrication Inspection (measurement tolerance and pass/fail, Job Card ▸ Quality ▸ Create Inspection) | ✅ unverified on site |
+| Production Status report (Work Orders with a design, Job Card progress, failed QC, delayed) | ✅ unverified on site |
+| Seeded: 16 fabrication-stage Operations and a standard QC checklist (tolerances are starting values, review them) | ✅ |
+| Workstations and Fabrication Routes | ⬜ plant-specific, configure per site (BOM is created without operations if no route exists) |
+| Glass Type and Profile need a Stock Item link; glass/profile UOM must be metre, square-metre or Nos type | note |
+| Work Order creation, Job Card generation, stock transactions | standard ERPNext (not re-implemented) |
+| Scrap/remnant return to stock, per-operation time tracking dashboards | ⬜ Phase 6 / 8 |
 ## Phase 6 – Cutting optimization and CNC ⬜  (modular 1-D optimiser: FFD first; adapter-based machine exports)
 ## Phase 7 – Procurement, inventory, quotation, dispatch, installation ⬜
 ## Phase 8 – Reports, dashboards, permissions, multi-company, release ⬜
@@ -77,4 +90,4 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 
 ## Upgrade notes
 `bench get-app <repo> --branch <branch> && bench --site <site> migrate` runs the two post-model-sync patches
-(`estimate_works_profile`, `estimate_quantity_rules`). Both are idempotent.
+(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`). All are idempotent.

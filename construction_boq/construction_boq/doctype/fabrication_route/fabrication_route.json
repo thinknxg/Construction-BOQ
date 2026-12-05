@@ -1,0 +1,96 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "route_name",
+  "material_type",
+  "product_category",
+  "disabled",
+  "operations"
+ ],
+ "fields": [
+  {
+   "fieldname": "route_name",
+   "fieldtype": "Data",
+   "label": "Route Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "material_type",
+   "fieldtype": "Link",
+   "options": "Material Type",
+   "label": "Material Type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Link",
+   "options": "Product Category",
+   "label": "Product Category",
+   "description": "Blank = every category of this material (a category-specific route wins)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "operations",
+   "fieldtype": "Table",
+   "options": "Fabrication Route Operation",
+   "label": "Operation Sequence"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Fabrication Route",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "field:route_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ]
+}

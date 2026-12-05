@@ -410,6 +410,15 @@ frappe.provide("construction_boq.estimate");
 				["Profile Cutting List", "Glass Cutting List", "Hardware Schedule", "Profile Consumption"].forEach((r) => {
 					frm.add_custom_button(__(r), () => frappe.set_route("query-report", r, { estimate: frm.doc.name }), __("Engineering"));
 				});
+				frm.add_custom_button(__("Create BOMs"), () => {
+					frappe.call({
+						method: "construction_boq.utils.production.make_boms_for_estimate",
+						args: { estimate: frm.doc.name }, freeze: true,
+						callback: (r) => frappe.msgprint((r.message || []).map((x) =>
+							`${frappe.utils.escape_html(x.work_title)}: <a href="/app/bom/${encodeURIComponent(x.bom)}">${frappe.utils.escape_html(x.bom)}</a>`).join("<br>"), __("BOMs")),
+					});
+				}, __("Production"));
+				frm.add_custom_button(__("Production Status"), () => frappe.set_route("query-report", "Production Status"), __("Production"));
 			}
 			if (frm.doc.docstatus === 0 && !frm.is_new()) {
 				frm.add_custom_button(__("Save as Works Profile Template"), () => {

@@ -310,3 +310,10 @@ _lead_ev["on_update"] = list(_lead_cur) + ["construction_boq.utils.lead_flow.app
 
 # --- Product Designer: drawing helper for print formats ---
 jinja = {"methods": ["construction_boq.utils.product_design.product_design_svg"]}
+
+
+# --- Phase 5: production (custom fields on BOM / Work Order / Job Card / Operation, Job Card instructions) ---
+after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.production.setup"]
+doc_events.setdefault("Job Card", {})["before_validate"] = "construction_boq.utils.production.job_card_fill"
+doctype_js["Job Card"] = "public/js/job_card_production.js"
+doctype_js["Fabrication Inspection"] = "public/js/fabrication_inspection.js"

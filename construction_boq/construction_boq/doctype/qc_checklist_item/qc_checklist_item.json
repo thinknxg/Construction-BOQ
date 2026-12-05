@@ -1,0 +1,55 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "check_name",
+  "check_type",
+  "expected_basis",
+  "tolerance_mm"
+ ],
+ "fields": [
+  {
+   "fieldname": "check_name",
+   "fieldtype": "Data",
+   "label": "Check",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "check_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Pass/Fail\nMeasurement",
+   "default": "Pass/Fail",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "expected_basis",
+   "fieldtype": "Select",
+   "label": "Expected Value From",
+   "options": "\nOverall Width\nOverall Height\nDiagonal Difference",
+   "in_list_view": 1,
+   "description": "Measurement checks only: filled in mm from the Product Design (diagonal difference expects 0)"
+  },
+  {
+   "fieldname": "tolerance_mm",
+   "fieldtype": "Float",
+   "label": "Tolerance (\u00b1 mm)",
+   "in_list_view": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "QC Checklist Item",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

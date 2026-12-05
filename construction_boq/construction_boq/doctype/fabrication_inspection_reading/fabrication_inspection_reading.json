@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "check_name",
+  "check_type",
+  "expected",
+  "tolerance_mm",
+  "actual",
+  "result",
+  "corrective_action"
+ ],
+ "fields": [
+  {
+   "fieldname": "check_name",
+   "fieldtype": "Data",
+   "label": "Check",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "check_type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Pass/Fail\nMeasurement",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected",
+   "fieldtype": "Float",
+   "label": "Expected (mm)",
+   "in_list_view": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "tolerance_mm",
+   "fieldtype": "Float",
+   "label": "Tolerance (\u00b1 mm)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "actual",
+   "fieldtype": "Float",
+   "label": "Actual (mm)",
+   "in_list_view": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Result",
+   "options": "\nPass\nFail\nNot Applicable",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "corrective_action",
+   "fieldtype": "Small Text",
+   "label": "Corrective Action"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Fabrication Inspection Reading",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

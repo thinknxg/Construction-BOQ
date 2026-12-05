@@ -83,6 +83,11 @@ Use standard BOM, Work Order, Job Card, Stock Entry, Material Request, Purchase 
 custom fields / child data (cutting instructions, drawing revision, work title) rather than parallel doctypes.
 ERPNext core is not modified. The existing `ConstructionBOM` override is kept.
 
+Production (Phase 5): `utils/bom_builder.py` (pure) converts engineering output to BOM rows in each Item's stock UOM;
+`utils/production.py` creates the BOM (one unit per Work Title item), picks a Fabrication Route for operations, fills Job Card
+instructions from the linked Product Design, and creates Fabrication Inspections. Custom fields are added on BOM, Work Order,
+Job Card and Operation by `production.setup()` (after_migrate). Work Orders and Job Cards are created with standard ERPNext.
+
 ## 5. Branding
 `app_title`, logo and apps-screen entry are thinkNXG ERP. The module/workspace keys remain `Construction BOQ` on purpose:
 renaming a module changes DocType ownership paths and would break upgrades; a controlled rename belongs to a dedicated migration.

@@ -12,6 +12,7 @@
   "wastage_percent",
   "processing_charge_per_sqm",
   "supplier",
+  "item",
   "disabled"
  ],
  "fields": [
@@ -67,10 +68,17 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Stock Item",
+   "description": "ERPNext Item used for stock, purchasing and BOMs"
   }
  ],
  "links": [],
- "modified": "2026-12-05 21:00:00.000000",
+ "modified": "2026-12-06 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Glass Type",
