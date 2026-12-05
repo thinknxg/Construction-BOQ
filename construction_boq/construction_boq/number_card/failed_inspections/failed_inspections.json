@@ -1,0 +1,18 @@
+{
+ "doctype": "Number Card",
+ "name": "Failed Inspections",
+ "label": "Failed Inspections",
+ "document_type": "Fabrication Inspection",
+ "function": "Count",
+ "type": "Document Type",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Construction BOQ",
+ "show_percentage_stats": 0,
+ "filters_json": "[[\"Fabrication Inspection\", \"status\", \"=\", \"Failed\"]]",
+ "dynamic_filters_json": "[]",
+ "creation": "2026-12-06 18:00:00.000000",
+ "modified": "2026-12-06 18:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator"
+}

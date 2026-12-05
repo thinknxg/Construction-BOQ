@@ -136,3 +136,6 @@ See INSTALLATION.md for setup steps.
 - **Components by Work Title** view with an active-section highlight; the classic grid remains under "Components (grid view)".
 - Tests: `python -m unittest construction_boq.tests.test_estimate_calc` (no site needed) and
   `bench --site <site> run-tests --app construction_boq` for the integration tests.
+
+## Deployment
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for installation, configuration order, roles and the acceptance walk-through, and [docs/ROADMAP.md](docs/ROADMAP.md) for status by phase.

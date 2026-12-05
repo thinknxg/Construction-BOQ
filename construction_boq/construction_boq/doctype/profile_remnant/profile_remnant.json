@@ -8,6 +8,7 @@
   "length_mm",
   "status",
   "warehouse",
+  "company",
   "source_plan",
   "used_in_plan"
  ],
@@ -42,6 +43,14 @@
    "fieldtype": "Link",
    "options": "Warehouse",
    "label": "Location"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "in_standard_filter": 1,
+   "description": "Blank remnants are shared by every company"
   },
   {
    "fieldname": "source_plan",

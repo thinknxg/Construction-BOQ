@@ -32,13 +32,16 @@ def generate(doc):
 	missing = [c for c in codes if not flt((profiles.get(c) or {}).get("stock_length"))]
 	if missing:
 		frappe.throw(_("Set a Stock Length on Profile: {0}").format(", ".join(missing)))
+	if not doc.company:
+		doc.company = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults", "default_company")
 	doc.set("bars", [])
 	totals = {"stock_bars": 0, "remnant_bars": 0, "piece_mm": 0.0, "bar_mm": 0.0, "reusable_mm": 0.0, "scrap_mm": 0.0}
 	for code in codes:
 		p = profiles[code]
 		rem = []
 		if doc.use_remnants:
-			rem = frappe.get_all("Profile Remnant", filters={"profile": code, "status": "Available"}, fields=["name", "length_mm"], order_by="length_mm asc")
+			rem = [r for r in frappe.get_all("Profile Remnant", filters={"profile": code, "status": "Available"}, fields=["name", "length_mm", "company"], order_by="length_mm asc")
+				if not r.company or r.company == doc.company]  # a blank company means shared
 		try:
 			res = co.optimise(co.expand([r for r in rows if r["profile"] == code]), flt(p.stock_length) * 1000, kerf=flt(p.saw_kerf_mm),
 				allowance=flt(p.cutting_allowance_mm), end_trim=flt(doc.end_trim_mm), remnants=[r.length_mm for r in rem], min_remnant_mm=flt(doc.min_remnant_mm))
@@ -76,7 +79,7 @@ def release(doc):
 		frappe.db.set_value("Profile Remnant", name, {"status": "Used", "used_in_plan": doc.name})
 	for b in doc.bars:
 		if b.reusable:
-			r = frappe.get_doc({"doctype": "Profile Remnant", "profile": b.profile, "length_mm": b.offcut_mm, "source_plan": doc.name}).insert()
+			r = frappe.get_doc({"doctype": "Profile Remnant", "profile": b.profile, "length_mm": b.offcut_mm, "source_plan": doc.name, "company": doc.company}).insert()
 			b.new_remnant = r.name
 	doc.status = "Released"
 	doc.save()

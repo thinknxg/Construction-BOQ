@@ -12,7 +12,7 @@
  "modified": "2026-09-28 00:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "content": "[{\"id\": \"hdr_sc\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ\", \"col\": 3}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Budget\", \"col\": 3}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tender\", \"col\": 3}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Document\", \"col\": 3}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ vs Actual\", \"col\": 3}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Budget Variance\", \"col\": 3}}, {\"id\": \"sp1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hdr_cards\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Modules</b></span>\", \"col\": 12}}, {\"id\": \"card0\", \"type\": \"card\", \"data\": {\"card_name\": \"BOQ\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Estimation\", \"col\": 4}}, {\"id\": \"card2\", \"type\": \"card\", \"data\": {\"card_name\": \"Budgeting & Cost Control\", \"col\": 4}}, {\"id\": \"card3\", \"type\": \"card\", \"data\": {\"card_name\": \"Tendering\", \"col\": 4}}, {\"id\": \"card4\", \"type\": \"card\", \"data\": {\"card_name\": \"Engineering Documents\", \"col\": 4}}, {\"id\": \"card5\", \"type\": \"card\", \"data\": {\"card_name\": \"Procurement & Progress\", \"col\": 4}}, {\"id\": \"card6\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"card_wd\", \"type\": \"card\", \"data\": {\"card_name\": \"Windows & Doors Masters\", \"col\": 4}}, {\"id\": \"card_eng\", \"type\": \"card\", \"data\": {\"card_name\": \"Engineering Reports\", \"col\": 4}}, {\"id\": \"card_prod\", \"type\": \"card\", \"data\": {\"card_name\": \"Production & QC\", \"col\": 4}}, {\"id\": \"card_cut\", \"type\": \"card\", \"data\": {\"card_name\": \"Cutting Optimisation\", \"col\": 4}}]",
+ "content": "[{\"id\": \"hdr_dash\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Production Dashboard</b></span>\", \"col\": 12}}, {\"id\": \"nc0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Draft Cutting Plans\", \"col\": 4}}, {\"id\": \"nc1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Failed Inspections\", \"col\": 4}}, {\"id\": \"nc2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Open Inspections\", \"col\": 4}}, {\"id\": \"nc3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Available Remnants\", \"col\": 4}}, {\"id\": \"nc4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Approved Product Designs\", \"col\": 4}}, {\"id\": \"ch0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Product Designs by Status\", \"col\": 4}}, {\"id\": \"ch1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Inspections by Status\", \"col\": 4}}, {\"id\": \"ch2\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Cutting Plans by Status\", \"col\": 4}}, {\"id\": \"hdr_sc\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ\", \"col\": 3}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Budget\", \"col\": 3}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tender\", \"col\": 3}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Document\", \"col\": 3}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ vs Actual\", \"col\": 3}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Budget Variance\", \"col\": 3}}, {\"id\": \"sp1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hdr_cards\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Modules</b></span>\", \"col\": 12}}, {\"id\": \"card0\", \"type\": \"card\", \"data\": {\"card_name\": \"BOQ\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Estimation\", \"col\": 4}}, {\"id\": \"card2\", \"type\": \"card\", \"data\": {\"card_name\": \"Budgeting & Cost Control\", \"col\": 4}}, {\"id\": \"card3\", \"type\": \"card\", \"data\": {\"card_name\": \"Tendering\", \"col\": 4}}, {\"id\": \"card4\", \"type\": \"card\", \"data\": {\"card_name\": \"Engineering Documents\", \"col\": 4}}, {\"id\": \"card5\", \"type\": \"card\", \"data\": {\"card_name\": \"Procurement & Progress\", \"col\": 4}}, {\"id\": \"card6\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"card_wd\", \"type\": \"card\", \"data\": {\"card_name\": \"Windows & Doors Masters\", \"col\": 4}}, {\"id\": \"card_eng\", \"type\": \"card\", \"data\": {\"card_name\": \"Engineering Reports\", \"col\": 4}}, {\"id\": \"card_prod\", \"type\": \"card\", \"data\": {\"card_name\": \"Production & QC\", \"col\": 4}}, {\"id\": \"card_cut\", \"type\": \"card\", \"data\": {\"card_name\": \"Cutting Optimisation\", \"col\": 4}}, {\"id\": \"card_prep\", \"type\": \"card\", \"data\": {\"card_name\": \"Production Reports\", \"col\": 4}}]",
  "links": [
   {
    "type": "Card Break",
@@ -340,7 +340,7 @@
   {
    "type": "Card Break",
    "label": "Windows & Doors Masters",
-   "link_count": 9,
+   "link_count": 10,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -566,6 +566,33 @@
    "is_query_report": 0,
    "hidden": 0,
    "onboard": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Production Reports",
+   "link_count": 2,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "Report"
+  },
+  {
+   "type": "Link",
+   "label": "Fabrication Quality Summary",
+   "link_type": "Report",
+   "link_to": "Fabrication Quality Summary",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Estimate Pipeline",
+   "link_type": "Report",
+   "link_to": "Estimate Pipeline",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0
   }
  ],
  "shortcuts": [
@@ -610,8 +637,42 @@
    "color": "Red"
   }
  ],
- "charts": [],
- "number_cards": [],
+ "charts": [
+  {
+   "chart_name": "Product Designs by Status",
+   "label": "Product Designs by Status"
+  },
+  {
+   "chart_name": "Inspections by Status",
+   "label": "Inspections by Status"
+  },
+  {
+   "chart_name": "Cutting Plans by Status",
+   "label": "Cutting Plans by Status"
+  }
+ ],
+ "number_cards": [
+  {
+   "number_card_name": "Draft Cutting Plans",
+   "label": "Draft Cutting Plans"
+  },
+  {
+   "number_card_name": "Failed Inspections",
+   "label": "Failed Inspections"
+  },
+  {
+   "number_card_name": "Open Inspections",
+   "label": "Open Inspections"
+  },
+  {
+   "number_card_name": "Available Remnants",
+   "label": "Available Remnants"
+  },
+  {
+   "number_card_name": "Approved Product Designs",
+   "label": "Approved Product Designs"
+  }
+ ],
  "custom_blocks": [],
  "quick_lists": [],
  "roles": []

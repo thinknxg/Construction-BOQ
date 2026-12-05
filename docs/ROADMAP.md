@@ -102,7 +102,19 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Reorder levels / MRP runs, supplier selection, RFQ, landed cost | ⬜ standard ERPNext (Item reorder, Material Request Plan, RFQ) is not re-implemented |
 | Availability ignores stock reserved for other orders; quantities are not reservations | note |
 | Existing Quotation rate is the Work's material price (`mat_price`), not `net_amount` incl. overhead and profit: confirm this is intended | ⚠ pre-existing, unchanged |
-## Phase 8 – Reports, dashboards, permissions, multi-company, release ⬜
+## Phase 8 – Reports, dashboards, permissions, multi-company, release 🟡
+| Item | Status |
+|---|---|
+| Reports: Fabrication Quality Summary (per design, rejection %), Estimate Pipeline (estimate → quotations → sales orders → work orders → delivery notes) | ✅ summary logic unit-tested; reports unverified on site |
+| Workspace dashboard: 5 number cards + 3 charts (designs, inspections, cutting plans, remnants) | ✅ unverified on site |
+| Multi-company: Company on Cutting Plan and Profile Remnant (blank = shared); Material Request uses the Sales Order's company | ✅ unverified on site |
+| Permissions: managers delete, estimators create/write; Approved designs locked; enforced by a static test | ✅ |
+| Login page splash image and app logo (thinkNXG) | ✅ unverified on site |
+| Repository integrity tests (JSON, links, patches, hook targets, reports, workspace) run without a site; found and fixed a wrong card link count and two controller-less doctypes | ✅ |
+| Deployment and acceptance guide: `docs/DEPLOYMENT.md` | ✅ |
+| Version `0.8.0` (not 1.0: no live-site verification yet) | note |
+| Print formats beyond the Product Design drawing, e-mail templates, portal pages | ⬜ |
+| Leftovers from Phase 2: costing engine / price lists, catalogue import, further masters | ⬜ |
 
 ## Known limitations
 * Nothing here has been run on a Frappe v16 site; DocType JSON, patches and form scripts are unverified there.

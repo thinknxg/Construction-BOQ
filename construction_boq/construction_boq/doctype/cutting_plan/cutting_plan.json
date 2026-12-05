@@ -7,6 +7,7 @@
   "estimate",
   "product_design",
   "units",
+  "company",
   "cb",
   "status",
   "use_remnants",
@@ -42,6 +43,15 @@
    "fieldtype": "Int",
    "label": "Units (Product Design only)",
    "default": "1"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "in_standard_filter": 1,
+   "description": "",
+   "default": ""
   },
   {
    "fieldname": "cb",

@@ -1,0 +1,10 @@
+{
+ "doctype": "Report",
+ "name": "Fabrication Quality Summary",
+ "report_name": "Fabrication Quality Summary",
+ "ref_doctype": "Fabrication Inspection",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Construction BOQ",
+ "roles": []
+}

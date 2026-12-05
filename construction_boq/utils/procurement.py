@@ -86,8 +86,10 @@ def make_material_request(source, name, net_of_stock=1, required_by=None):
 	res = shortage_report(source, name, net_of_stock)
 	if not res["rows"]:
 		frappe.throw(_("Nothing to order: stock covers the requirement"))
+	company = frappe.db.get_value("Sales Order", name, "company") if source == "Sales Order" else \
+		frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults", "default_company")
 	mr = frappe.get_doc({
-		"doctype": "Material Request", "material_request_type": "Purchase", "company": frappe.db.get_single_value("Global Defaults", "default_company"),
+		"doctype": "Material Request", "material_request_type": "Purchase", "company": company,
 		"schedule_date": required_by or add_days(nowdate(), 7),
 		"items": [{"item_code": r["item_code"], "qty": r["to_order"], "uom": r["uom"], "schedule_date": required_by or add_days(nowdate(), 7)} for r in res["rows"]],
 	})

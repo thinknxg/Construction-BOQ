@@ -1,0 +1,18 @@
+{
+ "doctype": "Number Card",
+ "name": "Available Remnants",
+ "label": "Available Remnants",
+ "document_type": "Profile Remnant",
+ "function": "Count",
+ "type": "Document Type",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Construction BOQ",
+ "show_percentage_stats": 0,
+ "filters_json": "[[\"Profile Remnant\", \"status\", \"=\", \"Available\"]]",
+ "dynamic_filters_json": "[]",
+ "creation": "2026-12-06 18:00:00.000000",
+ "modified": "2026-12-06 18:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator"
+}
