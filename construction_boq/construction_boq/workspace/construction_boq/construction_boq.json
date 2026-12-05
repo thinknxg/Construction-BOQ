@@ -12,7 +12,7 @@
  "modified": "2026-09-28 00:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "content": "[{\"id\": \"hdr_sc\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ\", \"col\": 3}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Budget\", \"col\": 3}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tender\", \"col\": 3}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Document\", \"col\": 3}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ vs Actual\", \"col\": 3}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Budget Variance\", \"col\": 3}}, {\"id\": \"sp1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hdr_cards\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Modules</b></span>\", \"col\": 12}}, {\"id\": \"card0\", \"type\": \"card\", \"data\": {\"card_name\": \"BOQ\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Estimation\", \"col\": 4}}, {\"id\": \"card2\", \"type\": \"card\", \"data\": {\"card_name\": \"Budgeting & Cost Control\", \"col\": 4}}, {\"id\": \"card3\", \"type\": \"card\", \"data\": {\"card_name\": \"Tendering\", \"col\": 4}}, {\"id\": \"card4\", \"type\": \"card\", \"data\": {\"card_name\": \"Engineering Documents\", \"col\": 4}}, {\"id\": \"card5\", \"type\": \"card\", \"data\": {\"card_name\": \"Procurement & Progress\", \"col\": 4}}, {\"id\": \"card6\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}]",
+ "content": "[{\"id\": \"hdr_sc\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Quick Access</b></span>\", \"col\": 12}}, {\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ\", \"col\": 3}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Budget\", \"col\": 3}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tender\", \"col\": 3}}, {\"id\": \"sc3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Engineering Document\", \"col\": 3}}, {\"id\": \"sc4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOQ vs Actual\", \"col\": 3}}, {\"id\": \"sc5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Budget Variance\", \"col\": 3}}, {\"id\": \"sp1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"hdr_cards\", \"type\": \"header\", \"data\": {\"text\": \"<span class='h4'><b>Modules</b></span>\", \"col\": 12}}, {\"id\": \"card0\", \"type\": \"card\", \"data\": {\"card_name\": \"BOQ\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"card\", \"data\": {\"card_name\": \"Estimation\", \"col\": 4}}, {\"id\": \"card2\", \"type\": \"card\", \"data\": {\"card_name\": \"Budgeting & Cost Control\", \"col\": 4}}, {\"id\": \"card3\", \"type\": \"card\", \"data\": {\"card_name\": \"Tendering\", \"col\": 4}}, {\"id\": \"card4\", \"type\": \"card\", \"data\": {\"card_name\": \"Engineering Documents\", \"col\": 4}}, {\"id\": \"card5\", \"type\": \"card\", \"data\": {\"card_name\": \"Procurement & Progress\", \"col\": 4}}, {\"id\": \"card6\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"card_wd\", \"type\": \"card\", \"data\": {\"card_name\": \"Windows & Doors Masters\", \"col\": 4}}]",
  "links": [
   {
    "type": "Card Break",
@@ -333,6 +333,85 @@
    "link_type": "Report",
    "link_to": "BOQ Summary",
    "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Card Break",
+   "label": "Windows & Doors Masters",
+   "link_count": 7,
+   "hidden": 0,
+   "onboard": 0,
+   "is_query_report": 0,
+   "link_type": "DocType"
+  },
+  {
+   "type": "Link",
+   "label": "Material Type",
+   "link_type": "DocType",
+   "link_to": "Material Type",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Product Category",
+   "link_type": "DocType",
+   "link_to": "Product Category",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Profile System",
+   "link_type": "DocType",
+   "link_to": "Profile System",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Profile",
+   "link_type": "DocType",
+   "link_to": "Profile",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Glass Type",
+   "link_type": "DocType",
+   "link_to": "Glass Type",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Works Profile Template",
+   "link_type": "DocType",
+   "link_to": "Works Profile Template",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Estimate Variant",
+   "link_type": "DocType",
+   "link_to": "Estimate Variant",
+   "is_query_report": 0,
    "hidden": 0,
    "onboard": 0,
    "link_count": 0

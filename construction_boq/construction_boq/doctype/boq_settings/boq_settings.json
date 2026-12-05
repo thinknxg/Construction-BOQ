@@ -1,6 +1,6 @@
 {
  "creation": "2026-09-26 00:00:00.000000",
- "modified": "2026-12-05 19:30:00.000000",
+ "modified": "2026-12-05 21:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "idx": 0,
@@ -54,24 +54,11 @@
    "label": "Estimate Automatic Quantities"
   },
   {
-   "fieldname": "estimate_lm_item_group",
-   "fieldtype": "Link",
-   "options": "Item Group",
-   "label": "Item Group: Qty = Work Total LM",
-   "description": "Components of this Item Group get Qty = the work title's Total LM (default: Fasteners & Gaskets)"
-  },
-  {
-   "fieldname": "estimate_perimeter_item_group",
-   "fieldtype": "Link",
-   "options": "Item Group",
-   "label": "Item Group: Qty = Perimeter / divisor",
-   "description": "Components of this Item Group get Qty = the work title's Perimeter / divisor (default: Silicone)"
-  },
-  {
-   "fieldname": "estimate_perimeter_divisor",
-   "fieldtype": "Float",
-   "label": "Perimeter Divisor",
-   "default": "4"
+   "fieldname": "estimate_quantity_rules",
+   "fieldtype": "Table",
+   "options": "Estimate Quantity Rule",
+   "label": "Estimate Quantity Rules",
+   "description": "Components of an Item Group get their Qty automatically from their Work Title: basis / divisor x multiplier."
   }
  ],
  "permissions": [

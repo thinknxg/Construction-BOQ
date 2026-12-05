@@ -1,0 +1,79 @@
+# thinkNXG ERP – Architecture (Phase 1)
+
+Status: living document. Facts below come from inspecting this repository; items marked **unverified** could not be
+checked in the authoring environment (no bench / MariaDB / browser was available).
+
+## 1. Repository audit
+
+| Question | Finding |
+|---|---|
+| App type | A proper **Frappe custom app** (`construction_boq`, module "Construction BOQ", `hooks.py`, `patches.txt`, fixtures). `required_apps = frappe, erpnext`. No standalone-app migration is needed. |
+| Packaging | `setup.py` + `MANIFEST.in` were replaced by `pyproject.toml` (flit) so bench v16 recognises the app. |
+| Frontend | No SPA. Native Frappe Desk: form scripts (`doctype/*/*.js`, `public/js/*.js` via `doctype_js`/`app_include_js`), jQuery/Frappe UI. New UI follows the same approach. |
+| Database | MariaDB through the Frappe ORM; schema comes from DocType JSON, data fixes from `patches/`. |
+| Existing Estimate | `Estimate` (autoname `EST-#####`) with child tables `Estimate Work` (one row per Work Title: size, qty, labour, transport, OH %, profit %) and `Estimate Component` (item, qty, rate, variant, amount, work title). Totals are computed in `Estimate.validate`. Quotation is created by `utils/estimate_quotation.make_quotation`, one line per work. Lead → Estimate → Quotation → Project flow in `utils/lead_flow.py`. |
+| Masters already present | `Estimate Variant` (fixture), BOQ Section, Labour/Equipment Rate, Cost Component, Rate Analysis, Budget Head. |
+| ERPNext integration already present | BOM override (`overrides/bom.py`, weight-based amounts), budget checks on Material Request / PO / PR / PI / Stock Entry, Project revision wiring, custom fields on Quotation / Project / Lead. |
+| Reports / print formats | BOQ, budget, tender and procurement reports; Door-Window Schedule report + print formats; Job Order print format. |
+| Tests | Almost none upstream (empty Estimate test). This work adds pure-Python tests that run without a site and Frappe integration tests. |
+| Frappe / ERPNext v16 compatibility | Declared (`>=16.0.0-dev,<17`) and code follows v16 conventions, but **unverified on a running v16 bench**. First action on a real site: `bench migrate` + `bench run-tests --app construction_boq`. |
+
+## 2. Layering
+
+```
+Desk UI (form scripts, grouped components view, later Product Designer page)
+        │  whitelisted methods / doc events
+Controllers (thin)   Estimate, Works Profile Template, Profile, …
+        │
+Services (pure, no DB, unit-testable)         Services (DB aware)
+  utils/estimate_calc.py  ← mirrored 1:1 in JS    utils/works_profile.py  (templates, rates, sync)
+  [planned] engineering/ (cutting, glass, hardware) [planned] pricing/ (costing, price lists)
+        │
+ERPNext standard documents: Item, BOM, Work Order, Job Card, Stock Entry, Material Request, PO, Quotation, Sales Order
+```
+
+Rules: engineering calculations (geometry, quantities) never import pricing code; pricing consumes their output.
+Every formula lives in one Python service and has one JS mirror that is verified against it by an automated parity test.
+The server is authoritative on save.
+
+## 3. Data model (implemented)
+
+```
+Material Type ─┐
+Product Category│
+Profile System ─┴─< Profile (code, category, weight/m, stock length, kerf, allowance, waste, cost/rate per m, Item link)
+Glass Type (category, thickness, cost/m², wastage, processing, supplier)
+
+Works Profile Template ─< Template Work  (title, image, product category, material, system, default W/H/Qty)
+                       ─< Template Component (work title, item, item group, qty, variant, variant amount)
+                       ─< Template Rate (item group → rate)
+        │ copied by value (never linked for pricing)
+Estimate ─< Estimate Work (+ image, total_lm, perimeter, classification)
+         ─< Estimate Component (+ item_group, rate_manual)
+         ─< Estimate Item Group Rate   (project pricing snapshot)
+
+BOQ Settings ─< Estimate Quantity Rule (item group, basis, divisor, multiplier)
+```
+
+### Pricing and snapshot principles
+* Component rate = project Item Group rate copied onto the row; a hand-edited rate is flagged `rate_manual` and never overwritten. Valuation Rate is never read.
+* Variant amount is stored per component row (project value); the Estimate Variant master only supplies the initial default.
+* Templates are copied into estimates; later template edits never alter existing estimates (`on_trash` merely clears the informational link).
+* Existing data is protected by `patches/estimate_works_profile.py` (all legacy rows marked `rate_manual`).
+
+### Automatic quantity rules
+`Estimate Quantity Rule` rows in BOQ Settings map an Item Group to a basis per Work Title:
+`Total LM`, `Perimeter` (per item), `Area` (m² × qty) or `Quantity`, then `/ divisor × multiplier`.
+Defaults seeded by migration: Fasteners & Gaskets → Total LM; Silicone → Perimeter / 4. New rules need no code.
+
+## 4. ERPNext integration policy
+Use standard BOM, Work Order, Job Card, Stock Entry, Material Request, Purchase Order, Sales Order. Extend them with
+custom fields / child data (cutting instructions, drawing revision, work title) rather than parallel doctypes.
+ERPNext core is not modified. The existing `ConstructionBOM` override is kept.
+
+## 5. Branding
+`app_title`, logo and apps-screen entry are thinkNXG ERP. The module/workspace keys remain `Construction BOQ` on purpose:
+renaming a module changes DocType ownership paths and would break upgrades; a controlled rename belongs to a dedicated migration.
+
+## 6. Multi-company
+Not yet implemented; see ROADMAP. Masters will get an optional Company field with permission query conditions.

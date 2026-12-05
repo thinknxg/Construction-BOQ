@@ -10,20 +10,19 @@ from frappe.utils import flt
 
 from construction_boq.utils import estimate_calc as calc
 
-DEFAULT_LM_GROUP = "Fasteners & Gaskets"
-DEFAULT_PERIMETER_GROUP = "Silicone"
 
 
 # --------------------------------------------------------------------------- settings
 @frappe.whitelist()
 def get_auto_qty_settings():
-	"""Item Groups that drive automatic quantities. Configured in BOQ Settings; when unset, fall back
-	to the standard group *names* only if they exist (nothing is matched by id)."""
-	s = frappe.get_cached_doc("BOQ Settings") if frappe.db.exists("DocType", "BOQ Settings") else None
-	lm = (s.get("estimate_lm_item_group") if s else None) or (DEFAULT_LM_GROUP if frappe.db.exists("Item Group", DEFAULT_LM_GROUP) else None)
-	per = (s.get("estimate_perimeter_item_group") if s else None) or (DEFAULT_PERIMETER_GROUP if frappe.db.exists("Item Group", DEFAULT_PERIMETER_GROUP) else None)
-	div = flt(s.get("estimate_perimeter_divisor")) if s else 0
-	return {"lm_group": lm, "perimeter_group": per, "divisor": div or calc.DEFAULT_PERIMETER_DIVISOR}
+	"""Automatic quantity rules per Item Group (BOQ Settings > Estimate Quantity Rules).
+	Nothing is matched by Item Group id; the rule table is the single source for server and browser."""
+	rules = {}
+	if frappe.db.exists("DocType", "BOQ Settings"):
+		for r in frappe.get_cached_doc("BOQ Settings").get("estimate_quantity_rules") or []:
+			if r.item_group and r.basis:
+				rules[r.item_group] = {"basis": r.basis, "divisor": flt(r.divisor) or 1, "multiplier": flt(r.multiplier) or 1}
+	return {"rules": rules}
 
 
 # --------------------------------------------------------------------------- template validation
@@ -73,7 +72,7 @@ def get_template(template):
 	if t.disabled:
 		frappe.throw(_("Works Profile Template {0} is disabled").format(template))
 	return {
-		"works": [{k: w.get(k) for k in ("work_title", "item_name", "profile_image", "width", "height", "qty")} for w in t.works],
+		"works": [{k: w.get(k) for k in ("work_title", "item_name", "profile_image", "product_category", "material_type", "profile_system", "width", "height", "qty")} for w in t.works],
 		"components": [{k: c.get(k) for k in ("work_title", "item_code", "item_name", "item_group", "qty", "variant", "variant_amount")} for c in t.components],
 		"item_group_rates": [{"item_group": r.item_group, "rate": flt(r.rate)} for r in t.item_group_rates],
 	}
@@ -117,6 +116,7 @@ def template_from_estimate(est, template_name):
 		t.append("item_group_rates", {"item_group": r.item_group, "rate": r.rate})
 	for w in est.works:
 		t.append("works", {"work_title": w.work_title, "profile_image": w.get("profile_image"),
+			"product_category": w.get("product_category"), "material_type": w.get("material_type"), "profile_system": w.get("profile_system"),
 			"width": w.width, "height": w.height, "qty": w.qty})
 	for c in est.components:
 		t.append("components", {"work_title": c.work_title, "item_code": c.item_code, "item_group": c.item_group,
@@ -181,9 +181,9 @@ def _apply_work_dimensions(est):
 
 
 def _apply_auto_quantities(est, dims):
-	s = get_auto_qty_settings()
+	rules = get_auto_qty_settings()["rules"]
 	for c in est.components:
-		q = calc.auto_component_qty(c.get("item_group"), c.work_title, dims, s["lm_group"], s["perimeter_group"], s["divisor"])
+		q = calc.auto_component_qty(c.get("item_group"), c.work_title, dims, rules)
 		if q is not None:
 			c.qty = q
 

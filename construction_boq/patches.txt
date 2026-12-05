@@ -2,3 +2,4 @@
 
 [post_model_sync]
 construction_boq.patches.estimate_works_profile
+construction_boq.patches.estimate_quantity_rules

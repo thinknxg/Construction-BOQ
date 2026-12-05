@@ -34,18 +34,32 @@ class TestEstimateCalc(unittest.TestCase):
 			{"work_title": "SW", "width": 120, "height": 100, "qty": 5},
 			{"work_title": "FW", "width": 200, "height": 150, "qty": 2},
 		])
-		self.assertEqual(dims["SW"], {"total_lm": 11.0, "perimeter": 4.4})
-		self.assertEqual(dims["FW"], {"total_lm": 7.0, "perimeter": 7.0})
+		self.assertEqual((dims["SW"]["total_lm"], dims["SW"]["perimeter"]), (11.0, 4.4))
+		self.assertEqual((dims["FW"]["total_lm"], dims["FW"]["perimeter"]), (7.0, 7.0))
 
-	def test_auto_component_qty(self):
-		dims = {"SW": {"total_lm": 11.0, "perimeter": 4.4}, "FW": {"total_lm": 7.0, "perimeter": 7.0}}
-		args = ("FG", "SIL")
-		self.assertEqual(c.auto_component_qty("FG", "SW", dims, *args), 11.0)
-		self.assertEqual(c.auto_component_qty("SIL", "SW", dims, *args), 1.1)
-		self.assertEqual(c.auto_component_qty("FG", "FW", dims, *args), 7.0)
-		self.assertEqual(c.auto_component_qty("SIL", "FW", dims, *args), 1.75)
-		self.assertIsNone(c.auto_component_qty("AL", "SW", dims, *args))
-		self.assertIsNone(c.auto_component_qty("FG", "UNKNOWN", dims, *args))
+	RULES = {
+		"FG": {"basis": "Total LM", "divisor": 1, "multiplier": 1},
+		"SIL": {"basis": "Perimeter", "divisor": 4, "multiplier": 1},
+		"GL": {"basis": "Area", "divisor": 1, "multiplier": 1.05},
+		"HW": {"basis": "Quantity", "divisor": 1, "multiplier": 2},
+	}
+
+	def test_auto_component_qty_rules(self):
+		dims = {"SW": {"total_lm": 11.0, "perimeter": 4.4, "area": 6.0, "qty": 5.0}, "FW": {"total_lm": 7.0, "perimeter": 7.0, "area": 6.0, "qty": 2.0}}
+		q = lambda g, w: c.auto_component_qty(g, w, dims, self.RULES)
+		self.assertEqual(q("FG", "SW"), 11.0)
+		self.assertEqual(q("SIL", "SW"), 1.1)
+		self.assertEqual(q("FG", "FW"), 7.0)
+		self.assertEqual(q("SIL", "FW"), 1.75)
+		self.assertEqual(q("GL", "SW"), 6.3)
+		self.assertEqual(q("HW", "FW"), 4.0)
+		self.assertIsNone(q("AL", "SW"))
+		self.assertIsNone(q("FG", "UNKNOWN"))
+		self.assertIsNone(c.auto_component_qty("FG", "SW", dims, {}))
+
+	def test_work_dimensions_area_and_qty(self):
+		d = c.work_dimensions([{"work_title": "SW", "width": 120, "height": 100, "qty": 5}])["SW"]
+		self.assertEqual((d["area"], d["qty"]), (6.0, 5.0))
 
 	def test_component_amount_matches_existing_rule(self):
 		self.assertEqual(c.component_amount(0, 2, 10, 5), 30)
@@ -64,11 +78,18 @@ class TestJsParity(unittest.TestCase):
 		if not shutil.which("node"):
 			self.skipTest("node not available")
 		random.seed(7)
-		cases = [[120, 100, 5], [200, 150, 2], [0, 0, 0], [33.3, 11.1, 3], [1.005, 1, 1]] + [
-			[round(random.uniform(0, 400), random.choice([0, 1, 2])), round(random.uniform(0, 400), random.choice([0, 1, 2])), random.randint(0, 20)]
-			for _ in range(300)]
+		rules = TestEstimateCalc.RULES
+		works = [{"work_title": "T%d" % (i % 40), "width": round(random.uniform(0, 400), random.choice([0, 1, 2])),
+			"height": round(random.uniform(0, 400), random.choice([0, 1, 2])), "qty": random.randint(0, 20)} for i in range(300)]
+		works += [{"work_title": "X", "width": 120, "height": 100, "qty": 5}, {"work_title": "X", "width": 33.3, "height": 11.1, "qty": 3},
+			{"work_title": "Y", "width": 1.005, "height": 1, "qty": 1}]
 		script = os.path.join(os.path.dirname(__file__), "js_parity_check.js")
-		out = subprocess.run(["node", script], input=json.dumps(cases), capture_output=True, text=True, check=True).stdout
-		for (w, h, q), (lm, per, sil, fast) in zip(cases, json.loads(out)):
-			p = c.perimeter(w, h)
-			self.assertEqual((lm, per, sil, fast), (c.total_lm(w, h, q), p, c.perimeter_qty(p), c.lm_qty(c.total_lm(w, h, q))), (w, h, q))
+		out = json.loads(subprocess.run(["node", script], input=json.dumps({"works": works, "rules": rules}),
+			capture_output=True, text=True, check=True).stdout)
+		dims = c.work_dimensions(works)
+		self.assertEqual(out["dims"], dims)
+		for title in dims:
+			for g in rules:
+				self.assertEqual(out["qty"][title][g], c.auto_component_qty(g, title, dims, rules), (title, g))
+		for w in works[:50]:
+			self.assertEqual(out["row"][works.index(w)], [c.total_lm(w["width"], w["height"], w["qty"]), c.perimeter(w["width"], w["height"])])

@@ -1,7 +1,16 @@
 from . import __version__ as app_version
 
 app_name = "construction_boq"
-app_title = "Construction BOQ"
+app_title = "thinkNXG ERP"
+app_logo_url = "/assets/construction_boq/images/thinknxg-logo.svg"
+add_to_apps_screen = [
+	{
+		"name": "construction_boq",
+		"logo": "/assets/construction_boq/images/thinknxg-logo.svg",
+		"title": "thinkNXG ERP",
+		"route": "/app/construction-boq",
+	}
+]
 app_publisher = "Kreatao"
 app_description = "BOQ, budgeting, tendering and engineering document control for construction on Frappe/ERPNext v16"
 app_email = "info@kreatao.com"

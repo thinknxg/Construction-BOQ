@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 21:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "glass_type_name",
+  "glass_category",
+  "thickness_mm",
+  "cost_per_sqm",
+  "selling_rate_per_sqm",
+  "wastage_percent",
+  "processing_charge_per_sqm",
+  "supplier",
+  "disabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "glass_type_name",
+   "fieldtype": "Data",
+   "label": "Glass Type",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "glass_category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "in_list_view": 1,
+   "options": "\nFloat\nToughened\nLaminated\nDouble Glazed (IGU)\nReflective\nLow-E\nFrosted\nTinted\nDecorative"
+  },
+  {
+   "fieldname": "thickness_mm",
+   "fieldtype": "Float",
+   "label": "Thickness (mm)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cost_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Cost per m2",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "selling_rate_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Selling Rate per m2"
+  },
+  {
+   "fieldname": "wastage_percent",
+   "fieldtype": "Percent",
+   "label": "Wastage %"
+  },
+  {
+   "fieldname": "processing_charge_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Processing Charge per m2"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "options": "Supplier",
+   "label": "Supplier"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-05 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Glass Type",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "field:glass_type_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "quick_entry": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ]
+}

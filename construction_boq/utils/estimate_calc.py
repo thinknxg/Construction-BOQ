@@ -55,28 +55,39 @@ def component_amount(weight, qty, rate, variant_amount):
 	return (_num(weight) * _num(qty) * unit) if _num(weight) else (_num(qty) * unit)
 
 
+BASES = ("Total LM", "Perimeter", "Area", "Quantity")
+
+
 def work_dimensions(works):
 	"""works: iterable of dict-likes with work_title/width/height/qty.
-	Returns {work_title: {"total_lm": x, "perimeter": y}}. Rows sharing a work title are summed
-	so quantities are never mixed between different work titles."""
+	Returns {work_title: {"total_lm", "perimeter", "area", "qty"}}. Rows sharing a work title are summed
+	so quantities are never mixed between different work titles. Area is total m2 (W x H x Qty)."""
 	out = {}
 	for w in works:
 		title = w.get("work_title")
 		if not title:
 			continue
-		d = out.setdefault(title, {"total_lm": 0.0, "perimeter": 0.0})
+		d = out.setdefault(title, {"total_lm": 0.0, "perimeter": 0.0, "area": 0.0, "qty": 0.0})
 		d["total_lm"] = round_half_up(d["total_lm"] + total_lm(w.get("width"), w.get("height"), w.get("qty")), LM_PRECISION)
 		d["perimeter"] = round_half_up(d["perimeter"] + perimeter(w.get("width"), w.get("height")), PERIMETER_PRECISION)
+		d["area"] = round_half_up(d["area"] + _num(w.get("width")) * _num(w.get("height")) * _num(w.get("qty")) / 10000, 3)
+		d["qty"] = round_half_up(d["qty"] + _num(w.get("qty")), QTY_PRECISION)
 	return out
 
 
-def auto_component_qty(item_group, work_title, dims, lm_group, perimeter_group, divisor=DEFAULT_PERIMETER_DIVISOR):
-	"""Return the automatic qty for a component, or None when the component is not auto-driven."""
-	d = dims.get(work_title)
-	if d is None or not item_group:
+def rule_qty(basis, dim, divisor=1, multiplier=1):
+	"""Qty = basis value / divisor x multiplier. dim is one entry of work_dimensions()."""
+	key = {"Total LM": "total_lm", "Perimeter": "perimeter", "Area": "area", "Quantity": "qty"}.get(basis)
+	if key is None:
 		return None
-	if lm_group and item_group == lm_group:
-		return lm_qty(d["total_lm"])
-	if perimeter_group and item_group == perimeter_group:
-		return perimeter_qty(d["perimeter"], divisor)
-	return None
+	return round_half_up(_num(dim.get(key)) / (_num(divisor) or 1) * (_num(multiplier) or 1), QTY_PRECISION)
+
+
+def auto_component_qty(item_group, work_title, dims, rules):
+	"""rules: {item_group: {"basis", "divisor", "multiplier"}} (Estimate Quantity Rule rows from BOQ Settings).
+	Returns the automatic qty for a component, or None when its Item Group has no rule."""
+	d = dims.get(work_title)
+	r = (rules or {}).get(item_group)
+	if d is None or not item_group or not r:
+		return None
+	return rule_qty(r.get("basis"), d, r.get("divisor"), r.get("multiplier"))

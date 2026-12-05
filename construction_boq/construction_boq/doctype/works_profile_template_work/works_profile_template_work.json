@@ -6,6 +6,9 @@
  "field_order": [
   "work_title",
   "item_name",
+  "product_category",
+  "material_type",
+  "profile_system",
   "profile_image",
   "width",
   "height",
@@ -51,10 +54,28 @@
    "label": "Default Quantity",
    "default": "1",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Link",
+   "options": "Product Category",
+   "label": "Product Category"
+  },
+  {
+   "fieldname": "material_type",
+   "fieldtype": "Link",
+   "options": "Material Type",
+   "label": "Material Type"
+  },
+  {
+   "fieldname": "profile_system",
+   "fieldtype": "Link",
+   "options": "Profile System",
+   "label": "Profile System"
   }
  ],
  "links": [],
- "modified": "2026-12-05 19:30:00.000000",
+ "modified": "2026-12-05 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Works Profile Template Work",

@@ -24,19 +24,27 @@ frappe.provide("construction_boq.estimate");
 		const out = {};
 		(works || []).forEach((w) => {
 			if (!w.work_title) return;
-			const d = out[w.work_title] || (out[w.work_title] = { total_lm: 0, perimeter: 0 });
+			const d = out[w.work_title] || (out[w.work_title] = { total_lm: 0, perimeter: 0, area: 0, qty: 0 });
 			d.total_lm = E.round(d.total_lm + E.total_lm(w.width, w.height, w.qty), 2);
 			d.perimeter = E.round(d.perimeter + E.perimeter(w.width, w.height), 2);
+			d.area = E.round(d.area + flt(w.width) * flt(w.height) * flt(w.qty) / 10000, 3);
+			d.qty = E.round(d.qty + flt(w.qty), 3);
 		});
 		return out;
 	};
 
+	E.rule_qty = function (basis, dim, divisor, multiplier) {
+		const key = { "Total LM": "total_lm", "Perimeter": "perimeter", "Area": "area", "Quantity": "qty" }[basis];
+		if (!key) return null;
+		return E.round(flt(dim[key]) / (flt(divisor) || 1) * (flt(multiplier) || 1), 3);
+	};
+
+	// rules: {item_group: {basis, divisor, multiplier}} from BOQ Settings > Estimate Quantity Rules
 	E.auto_qty = function (row, dims, s) {
 		const d = dims[row.work_title];
-		if (!d || !row.item_group || !s) return null;
-		if (s.lm_group && row.item_group === s.lm_group) return E.lm_qty(d.total_lm);
-		if (s.perimeter_group && row.item_group === s.perimeter_group) return E.perimeter_qty(d.perimeter, s.divisor);
-		return null;
+		const r = s && s.rules && s.rules[row.item_group];
+		if (!d || !row.item_group || !r) return null;
+		return E.rule_qty(r.basis, d, r.divisor, r.multiplier);
 	};
 
 	E.group_rates = function (frm) {

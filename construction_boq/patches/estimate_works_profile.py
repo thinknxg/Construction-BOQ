@@ -4,7 +4,6 @@
   historical pricing; item_group is back-filled from the Item.
 * Total LM / Perimeter are back-filled on existing works (display only; totals are unaffected because
   existing prices do not use them).
-* BOQ Settings get the default auto-quantity Item Groups when those groups exist.
 Idempotent: safe to re-run.
 """
 import frappe
@@ -27,16 +26,3 @@ def execute():
 			"total_lm": calc.total_lm(w.width, w.height, w.qty),
 			"perimeter": calc.perimeter(w.width, w.height),
 		}, update_modified=False)
-
-	if frappe.db.exists("DocType", "BOQ Settings"):
-		frappe.reload_doc("Construction BOQ", "doctype", "boq_settings")
-		s = frappe.get_doc("BOQ Settings")
-		changed = False
-		if not s.get("estimate_lm_item_group") and frappe.db.exists("Item Group", "Fasteners & Gaskets"):
-			s.estimate_lm_item_group, changed = "Fasteners & Gaskets", True
-		if not s.get("estimate_perimeter_item_group") and frappe.db.exists("Item Group", "Silicone"):
-			s.estimate_perimeter_item_group, changed = "Silicone", True
-		if not s.get("estimate_perimeter_divisor"):
-			s.estimate_perimeter_divisor, changed = 4, True
-		if changed:
-			s.save(ignore_permissions=True)

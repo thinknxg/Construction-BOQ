@@ -14,9 +14,12 @@ def setup_catalog():
 	items = {"SW": make_item("T-SLIDING-WINDOW", "Finished Goods"), "FW": make_item("T-FIXED-WINDOW", "Finished Goods")}
 	for k, g in GROUPS.items():
 		items[k] = make_item("T-" + k, g)
-	frappe.db.set_single_value("BOQ Settings", "estimate_lm_item_group", GROUPS["FG"])
-	frappe.db.set_single_value("BOQ Settings", "estimate_perimeter_item_group", GROUPS["SI"])
-	frappe.db.set_single_value("BOQ Settings", "estimate_perimeter_divisor", 4)
+	s = frappe.get_doc("BOQ Settings")
+	s.set("estimate_quantity_rules", [
+		{"item_group": GROUPS["FG"], "basis": "Total LM", "divisor": 1, "multiplier": 1},
+		{"item_group": GROUPS["SI"], "basis": "Perimeter", "divisor": 4, "multiplier": 1},
+	])
+	s.save()
 	return items
 
 
@@ -112,6 +115,14 @@ class IntegrationTestEstimate(IntegrationTestCase):
 		self.assertEqual(c.variant_amount, 3)  # master change does not touch the project value
 		amount = flt(c.qty) * (flt(c.rate) + 3)
 		self.assertEqual(flt(c.amount), flt(amount))
+
+	def test_new_rule_by_item_group_needs_no_code_change(self):
+		s = frappe.get_doc("BOQ Settings")
+		s.append("estimate_quantity_rules", {"item_group": GROUPS["GL"], "basis": "Area", "divisor": 1, "multiplier": 1})
+		s.save()
+		self.est.save()
+		self.assertEqual(self.comp("SW", "GL").qty, 6.0)  # 1.2 x 1.0 x 5
+		self.assertEqual(self.comp("FW", "GL").qty, 6.0)  # 2.0 x 1.5 x 2
 
 	def test_legacy_estimate_without_template_still_saves(self):
 		est = frappe.get_doc({"doctype": "Estimate", "project_title": "legacy",
