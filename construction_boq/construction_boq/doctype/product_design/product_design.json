@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "design_title",
+  "status",
+  "revision",
+  "previous_revision",
+  "cb0",
+  "product_category",
+  "material_type",
+  "profile_system",
+  "colour",
+  "size_section",
+  "width",
+  "height",
+  "layout_section",
+  "columns",
+  "cells",
+  "drawing_section",
+  "drawing_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "design_title",
+   "fieldtype": "Data",
+   "label": "Design Title",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nApproved\nObsolete",
+   "default": "Draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Revision",
+   "default": "1",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "previous_revision",
+   "fieldtype": "Link",
+   "options": "Product Design",
+   "label": "Previous Revision",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb0",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Link",
+   "options": "Product Category",
+   "label": "Product Category",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "material_type",
+   "fieldtype": "Link",
+   "options": "Material Type",
+   "label": "Material Type",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "profile_system",
+   "fieldtype": "Link",
+   "options": "Profile System",
+   "label": "Profile System",
+   "reqd": 1
+  },
+  {
+   "fieldname": "colour",
+   "fieldtype": "Data",
+   "label": "Colour / Finish"
+  },
+  {
+   "fieldname": "size_section",
+   "fieldtype": "Section Break",
+   "label": "Overall Size"
+  },
+  {
+   "fieldname": "width",
+   "fieldtype": "Float",
+   "label": "Width (cm)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height",
+   "fieldtype": "Float",
+   "label": "Height (cm)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "layout_section",
+   "fieldtype": "Section Break",
+   "label": "Panel Layout"
+  },
+  {
+   "fieldname": "columns",
+   "fieldtype": "Table",
+   "options": "Product Design Column",
+   "label": "Columns (separated by mullions)"
+  },
+  {
+   "fieldname": "cells",
+   "fieldtype": "Table",
+   "options": "Product Design Cell",
+   "label": "Panels (separated by transoms within a column)"
+  },
+  {
+   "fieldname": "drawing_section",
+   "fieldtype": "Section Break",
+   "label": "Elevation Drawing"
+  },
+  {
+   "fieldname": "drawing_html",
+   "fieldtype": "HTML",
+   "label": "Drawing"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-05 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Product Design",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "format:PD-{#####}",
+ "naming_rule": "Expression (old style)",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "title_field": "design_title",
+ "search_fields": "design_title,profile_system"
+}

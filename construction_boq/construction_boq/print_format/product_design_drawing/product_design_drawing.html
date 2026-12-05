@@ -1,0 +1,21 @@
+<style>
+.pd { font-family: Arial, Helvetica, sans-serif; color: #0f2a43; }
+.pd h2 { margin: 0 0 4px 0; } .pd table { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
+.pd td, .pd th { border: 1px solid #9aa5b1; padding: 3px 6px; font-size: 12px; text-align: left; }
+.pd svg { width: 100%; height: auto; max-height: 620px; }
+</style>
+<div class="pd">
+  <h2>thinkNXG ERP &mdash; Product Drawing</h2>
+  <table>
+    <tr><td><b>Design</b></td><td>{{ doc.name }} &mdash; {{ doc.design_title }}</td><td><b>Revision</b></td><td>{{ doc.revision }} ({{ doc.status }})</td></tr>
+    <tr><td><b>Material / System</b></td><td>{{ doc.material_type }} / {{ doc.profile_system }}</td><td><b>Size (cm)</b></td><td>{{ doc.width }} x {{ doc.height }}</td></tr>
+    <tr><td><b>Category</b></td><td>{{ doc.product_category or "" }}</td><td><b>Colour</b></td><td>{{ doc.colour or "" }}</td></tr>
+  </table>
+  {{ product_design_svg(doc) }}
+  <table>
+    <tr><th>Col</th><th>Row</th><th>Opening</th><th>Direction</th><th>Glass</th><th>Width (cm)</th><th>Height (cm)</th></tr>
+    {%- for c in doc.cells %}
+    <tr><td>{{ c.column_no }}</td><td>{{ c.row_no }}</td><td>{{ c.opening_type }}</td><td>{{ c.direction or "" }}</td><td>{{ c.glass_type or "" }}</td><td>{{ c.panel_width }}</td><td>{{ c.panel_height }}</td></tr>
+    {%- endfor %}
+  </table>
+</div>

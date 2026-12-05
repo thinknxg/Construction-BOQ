@@ -3,3 +3,4 @@
 [post_model_sync]
 construction_boq.patches.estimate_works_profile
 construction_boq.patches.estimate_quantity_rules
+construction_boq.patches.product_designer_masters

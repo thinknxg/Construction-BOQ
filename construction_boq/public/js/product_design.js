@@ -1,0 +1,100 @@
+// Product Designer form: quick layout, live elevation preview, approval and revisions.
+frappe.ui.form.on("Product Design", {
+	setup: function (frm) {
+		frm.set_query("profile_system", () => ({
+			filters: Object.assign({ disabled: 0 }, frm.doc.material_type ? { material_type: frm.doc.material_type } : {}),
+		}));
+		frm.set_query("opening_type", "cells", () => ({ filters: { disabled: 0 } }));
+	},
+
+	refresh: function (frm) {
+		const editable = frm.doc.status !== "Approved" && frm.doc.status !== "Obsolete";
+		frm.toggle_enable(["width", "height", "material_type", "profile_system", "columns", "cells"], editable);
+		frm.set_intro("");
+		if (frm.doc.status === "Approved") {
+			frm.set_intro(__("Approved: the layout is locked. Use Create New Revision to change it."), "blue");
+		} else if (frm.doc.status === "Obsolete") {
+			frm.set_intro(__("Obsolete: superseded by a newer revision."), "orange");
+		}
+
+		if (editable) {
+			frm.add_custom_button(__("Quick Layout"), () => quick_layout(frm));
+		}
+		frm.add_custom_button(__("Refresh Drawing"), () => draw(frm));
+		if (!frm.is_new() && frm.doc.status === "Draft" && !frm.is_dirty()) {
+			frm.add_custom_button(__("Approve"), () => {
+				frm.call({ doc: frm.doc, method: "approve", freeze: true }).then(() => frm.reload_doc());
+			}, __("Status"));
+		}
+		if (!frm.is_new() && frm.doc.status === "Approved") {
+			frm.add_custom_button(__("Create New Revision"), () => {
+				frm.call({ doc: frm.doc, method: "new_revision", freeze: true }).then((r) => {
+					if (r.message) frappe.set_route("Form", "Product Design", r.message);
+				});
+			});
+		}
+		if (frm.doc.cells && frm.doc.cells.length && frm.doc.width && frm.doc.height) draw(frm);
+		else render_hint(frm);
+	},
+});
+
+// Any layout edit invalidates the old drawing; redraw (debounced) once the values are consistent.
+let timer;
+function redraw_soon(frm) {
+	clearTimeout(timer);
+	timer = setTimeout(() => draw(frm, true), 400);
+}
+["width", "height", "profile_system"].forEach((f) => {
+	frappe.ui.form.on("Product Design", { [f]: (frm) => redraw_soon(frm) });
+});
+frappe.ui.form.on("Product Design Column", { width: (frm) => redraw_soon(frm), columns_remove: (frm) => redraw_soon(frm) });
+frappe.ui.form.on("Product Design Cell", {
+	height: (frm) => redraw_soon(frm),
+	opening_type: (frm) => redraw_soon(frm),
+	direction: (frm) => redraw_soon(frm),
+	cells_remove: (frm) => redraw_soon(frm),
+});
+
+function render_hint(frm) {
+	const w = frm.fields_dict.drawing_html && frm.fields_dict.drawing_html.$wrapper;
+	if (w) w.html(`<div class="text-muted">${__("Enter the overall size, then use Quick Layout to create the panels.")}</div>`);
+}
+
+function draw(frm, silent) {
+	const w = frm.fields_dict.drawing_html && frm.fields_dict.drawing_html.$wrapper;
+	if (!w) return;
+	if (!frm.doc.width || !frm.doc.height || !(frm.doc.cells || []).length) return render_hint(frm);
+	frm.call({ doc: frm.doc, method: "preview", freeze: false, silent: !!silent })
+		.then((r) => {
+			if (!r || !r.message) return;
+			w.html(`<div style="max-width:720px">${r.message}</div>`);
+			// preview() resolves panel sizes on the server copy; show them in the grids too
+			frm.refresh_field("cells");
+			frm.refresh_field("columns");
+		})
+		.catch(() => {
+			w.html(`<div class="text-danger">${__("The layout is not valid yet. Check the dimensions.")}</div>`);
+		});
+}
+
+function quick_layout(frm) {
+	const d = new frappe.ui.Dialog({
+		title: __("Quick Layout"),
+		fields: [
+			{ fieldname: "columns", fieldtype: "Int", label: __("Columns (vertical mullions between)"), default: 2, reqd: 1 },
+			{ fieldname: "rows", fieldtype: "Int", label: __("Rows (transoms within each column)"), default: 1, reqd: 1 },
+			{ fieldname: "opening_type", fieldtype: "Link", options: "Opening Type", label: __("Opening for all panels"), default: "Fixed", reqd: 1 },
+		],
+		primary_action_label: __("Create"),
+		primary_action: (v) => {
+			d.hide();
+			if (!frm.doc.width || !frm.doc.height) return frappe.msgprint(__("Enter Width and Height first."));
+			frm.call({ doc: frm.doc, method: "quick_layout", args: v, freeze: true }).then(() => {
+				frm.dirty();
+				frm.refresh_fields();
+				draw(frm);
+			});
+		},
+	});
+	d.show();
+}

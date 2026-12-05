@@ -124,6 +124,16 @@ class IntegrationTestEstimate(IntegrationTestCase):
 		self.assertEqual(self.comp("SW", "GL").qty, 6.0)  # 1.2 x 1.0 x 5
 		self.assertEqual(self.comp("FW", "GL").qty, 6.0)  # 2.0 x 1.5 x 2
 
+	def test_work_linked_to_product_design_takes_its_size(self):
+		from construction_boq.construction_boq.doctype.product_design.test_product_design import make_design
+		d = make_design()
+		d.approve()
+		est = frappe.get_doc({"doctype": "Estimate", "project_title": "pd",
+			"works": [{"work_title": self.items["SW"], "product_design": d.name, "qty": 2}]}).insert()
+		w = est.works[0]
+		self.assertEqual((w.width, w.height), (200, 150))
+		self.assertEqual(w.total_lm, 7.00)  # (200*2 + 150*2) / 100
+
 	def test_legacy_estimate_without_template_still_saves(self):
 		est = frappe.get_doc({"doctype": "Estimate", "project_title": "legacy",
 			"works": [{"work_title": self.items["SW"], "width": 100, "height": 100, "qty": 1}],

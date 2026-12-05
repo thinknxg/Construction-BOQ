@@ -1,0 +1,15 @@
+{
+ "doctype": "Print Format",
+ "name": "Product Design Drawing",
+ "doc_type": "Product Design",
+ "module": "Construction BOQ",
+ "standard": "Yes",
+ "custom_format": 1,
+ "print_format_type": "Jinja",
+ "disabled": 0,
+ "html": "<style>\n.pd { font-family: Arial, Helvetica, sans-serif; color: #0f2a43; }\n.pd h2 { margin: 0 0 4px 0; } .pd table { border-collapse: collapse; width: 100%; margin-bottom: 8px; }\n.pd td, .pd th { border: 1px solid #9aa5b1; padding: 3px 6px; font-size: 12px; text-align: left; }\n.pd svg { width: 100%; height: auto; max-height: 620px; }\n</style>\n<div class=\"pd\">\n  <h2>thinkNXG ERP &mdash; Product Drawing</h2>\n  <table>\n    <tr><td><b>Design</b></td><td>{{ doc.name }} &mdash; {{ doc.design_title }}</td><td><b>Revision</b></td><td>{{ doc.revision }} ({{ doc.status }})</td></tr>\n    <tr><td><b>Material / System</b></td><td>{{ doc.material_type }} / {{ doc.profile_system }}</td><td><b>Size (cm)</b></td><td>{{ doc.width }} x {{ doc.height }}</td></tr>\n    <tr><td><b>Category</b></td><td>{{ doc.product_category or \"\" }}</td><td><b>Colour</b></td><td>{{ doc.colour or \"\" }}</td></tr>\n  </table>\n  {{ product_design_svg(doc) }}\n  <table>\n    <tr><th>Col</th><th>Row</th><th>Opening</th><th>Direction</th><th>Glass</th><th>Width (cm)</th><th>Height (cm)</th></tr>\n    {%- for c in doc.cells %}\n    <tr><td>{{ c.column_no }}</td><td>{{ c.row_no }}</td><td>{{ c.opening_type }}</td><td>{{ c.direction or \"\" }}</td><td>{{ c.glass_type or \"\" }}</td><td>{{ c.panel_width }}</td><td>{{ c.panel_height }}</td></tr>\n    {%- endfor %}\n  </table>\n</div>\n",
+ "margin_top": 10,
+ "margin_bottom": 10,
+ "margin_left": 10,
+ "margin_right": 10
+}

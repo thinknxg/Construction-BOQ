@@ -65,6 +65,7 @@ doctype_js = {
 	"Project": "public/js/project_create_buttons.js",
 	"Estimate": "public/js/estimate_enhance.js",
 	"Works Profile Template": "public/js/works_profile_template.js",
+	"Product Design": "public/js/product_design.js",
 	"Material Request": "public/js/budget_check.js",
 	"Purchase Order": "public/js/budget_check.js",
 }
@@ -305,3 +306,7 @@ _lead_cur = _lead_ev.get("on_update") or []
 if isinstance(_lead_cur, str):
     _lead_cur = [_lead_cur]
 _lead_ev["on_update"] = list(_lead_cur) + ["construction_boq.utils.lead_flow.append_lead_to_customer_prospect"]
+
+
+# --- Product Designer: drawing helper for print formats ---
+jinja = {"methods": ["construction_boq.utils.product_design.product_design_svg"]}

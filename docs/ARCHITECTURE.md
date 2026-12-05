@@ -43,6 +43,9 @@ Material Type ─┐
 Product Category│
 Profile System ─┴─< Profile (code, category, weight/m, stock length, kerf, allowance, waste, cost/rate per m, Item link)
 Glass Type (category, thickness, cost/m², wastage, processing, supplier)
+Opening Type (name → drawing symbol)
+Product Design (revisioned) ─< Column (manual width or auto) ─< Cell (row, height or auto, opening, direction, glass) ; Profile System supplies frame / mullion face widths
+  geometry: utils/product_geometry.py (pure) → drawing: utils/product_drawing.py (pure SVG) → utils/product_design.py (DB glue, jinja helper)
 
 Works Profile Template ─< Template Work  (title, image, product category, material, system, default W/H/Qty)
                        ─< Template Component (work title, item, item group, qty, variant, variant amount)

@@ -340,7 +340,7 @@
   {
    "type": "Card Break",
    "label": "Windows & Doors Masters",
-   "link_count": 7,
+   "link_count": 8,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -411,6 +411,26 @@
    "label": "Estimate Variant",
    "link_type": "DocType",
    "link_to": "Estimate Variant",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Opening Type",
+   "link_type": "DocType",
+   "link_to": "Opening Type",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Product Design",
+   "link_type": "DocType",
+   "link_to": "Product Design",
    "is_query_report": 0,
    "hidden": 0,
    "onboard": 0,

@@ -172,7 +172,29 @@ def _apply_group_rates(est):
 			c.rate = rates[g]
 
 
+def _apply_product_designs(est):
+	"""A Work linked to a Product Design takes its size and classification from the design
+	(manually entered width/height are kept when the design link is only informational, i.e. already set)."""
+	for w in est.works:
+		if not w.get("product_design"):
+			continue
+		d = frappe.db.get_value("Product Design", w.product_design,
+			["width", "height", "product_category", "material_type", "profile_system", "status"], as_dict=True)
+		if not d:
+			continue
+		if d.status == "Obsolete":
+			frappe.msgprint(_("Works row {0}: Product Design {1} is obsolete; use its latest revision").format(w.idx, w.product_design), indicator="orange", alert=True)
+		if not flt(w.width):
+			w.width = d.width
+		if not flt(w.height):
+			w.height = d.height
+		for f in ("product_category", "material_type", "profile_system"):
+			if not w.get(f) and d.get(f):
+				w.set(f, d.get(f))
+
+
 def _apply_work_dimensions(est):
+	_apply_product_designs(est)
 	for w in est.works:
 		w.area = flt(w.width) * flt(w.height) / 10000
 		w.total_lm = calc.total_lm(w.width, w.height, w.qty)

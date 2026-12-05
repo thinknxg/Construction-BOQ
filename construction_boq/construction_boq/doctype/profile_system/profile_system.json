@@ -9,6 +9,9 @@
   "manufacturer",
   "series",
   "image",
+  "geometry_section",
+  "frame_width_mm",
+  "mullion_width_mm",
   "effective_from",
   "effective_to",
   "description",
@@ -69,10 +72,27 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "geometry_section",
+   "fieldtype": "Section Break",
+   "label": "Design Geometry"
+  },
+  {
+   "fieldname": "frame_width_mm",
+   "fieldtype": "Float",
+   "label": "Frame Face Width (mm)",
+   "default": "50"
+  },
+  {
+   "fieldname": "mullion_width_mm",
+   "fieldtype": "Float",
+   "label": "Mullion / Transom Face Width (mm)",
+   "default": "50"
   }
  ],
  "links": [],
- "modified": "2026-12-05 21:00:00.000000",
+ "modified": "2026-12-05 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Profile System",

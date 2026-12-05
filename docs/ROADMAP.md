@@ -30,9 +30,21 @@ Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not starte
 | Hardware Set / Gasket / Accessory / Colour masters, Opening Type, Cutting & Fabrication & Pricing Rules | ⬜ |
 | Glass calculation formulas per system, glass order report | ⬜ |
 
-## Phase 3 – Product Designer ⬜
-Panel/grid model, opening types, 2D elevation canvas, drawing PDF. Next step: `Product Design` doctype (revisioned) with a
-JSON panel tree + server-side geometry service; SVG renderer shared by canvas and PDF.
+## Phase 3 – Product Designer 🟡
+| Item | Status |
+|---|---|
+| Opening Type master (16 seeded: fixed, sliding variants, casement, side/top/bottom hung, tilt & turn, French, bi-fold, folding, lift & slide, pivot) | ✅ unverified on site |
+| Product Design doctype: size, material/system, columns (mullions) × panels (transoms), per-panel opening, direction, glass type | ✅ unverified on site |
+| Geometry service: automatic distribution with manual overrides, frame/mullion widths from the Profile System | ✅ verified (unit tests) |
+| 2D elevation SVG: frame, mullions, transoms, panels, opening symbols, dimensions, title/revision | ✅ verified (valid XML, element counts) |
+| Printable drawing (print format → PDF) | ✅ unverified on site |
+| Revision control: Approve locks the layout, New Revision copies to Draft and marks the old one Obsolete | ✅ unverified on site |
+| Estimate Work ↔ Product Design link (size and classification) | ✅ unverified on site |
+| Quick Layout dialog + live preview in the form | ✅ UI unverified in browser |
+| Drag-and-drop canvas editing (split/merge panels on the drawing) | ⬜ editing is via the Columns/Panels grids |
+| Nested splits (a column split differently inside one panel), arched/shaped frames, combination units | ⬜ model is columns × stacked panels |
+| Glass / hardware / colour selection per product, handle & lock configuration | ⬜ glass type per panel only |
+| System-specific glass deductions in the drawing | ⬜ Phase 4 |
 
 ## Phase 4 – Engineering and material calculation ⬜
 `Cutting Rule` per profile system (formula expressions evaluated in a restricted evaluator, not hardcoded), cutting list,

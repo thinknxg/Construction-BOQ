@@ -380,6 +380,7 @@ frappe.provide("construction_boq.estimate");
 			E.inject_css();
 			E.bind_global();
 			frm.set_query("works_profile_template", () => ({ filters: { disabled: 0 } }));
+			frm.set_query("product_design", "works", () => ({ filters: { status: "Approved" } }));
 			if (window.MutationObserver) {
 				let t;
 				frm._boq_obs = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => E.decorate_images(frm), 80); });
@@ -435,6 +436,16 @@ frappe.provide("construction_boq.estimate");
 		height: (frm) => E.recalc(frm),
 		qty: (frm) => E.recalc(frm),
 		work_title: (frm) => { E.recalc(frm); E.render_view(frm); },
+		product_design: async function (frm, cdt, cdn) {
+			const row = locals[cdt][cdn];
+			if (!row.product_design) return;
+			const r = await frappe.db.get_value("Product Design", row.product_design, ["width", "height", "product_category", "material_type", "profile_system"]);
+			const d = r.message || {};
+			if (!flt(row.width)) row.width = d.width;
+			if (!flt(row.height)) row.height = d.height;
+			["product_category", "material_type", "profile_system"].forEach((f) => { if (!row[f] && d[f]) row[f] = d[f]; });
+			E.recalc(frm);
+		},
 		profile_image: (frm) => { E.decorate_images(frm); E.render_view(frm); },
 		labour_qty: (frm) => E.recalc(frm),
 		labour_rate: (frm) => E.recalc(frm),
