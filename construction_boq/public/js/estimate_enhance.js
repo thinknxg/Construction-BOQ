@@ -53,6 +53,28 @@ frappe.provide("construction_boq.estimate");
 		return m;
 	};
 
+	E.variant_rates = function (frm) {
+		const m = {};
+		(frm.doc.variant_rates || []).forEach((r) => { if (r.variant) m[r.variant] = flt(r.amount); });
+		return m;
+	};
+
+	// Starting amount for a row's variant: this project's Variant Rate, else the Estimate Variant master.
+	E.variant_default = function (frm, variant) {
+		if (!variant) return 0;
+		const pr = E.variant_rates(frm);
+		if (pr[variant] !== undefined) return pr[variant];
+		const v = (frm._boq_variants || []).find((x) => x.name === variant);
+		return flt(v && v.amount);
+	};
+
+	// Programmatic edits must not look like hand-typed ones (those flag a row as manual).
+	E.quietly = function (frm, fn) {
+		const was = frm._boq_busy;
+		frm._boq_busy = true;
+		try { fn(); } finally { frm._boq_busy = was; }
+	};
+
 	// Single client-side pass, same order as works_profile.sync_estimate + Estimate.validate.
 	E.recalc = function (frm) {
 		if (frm._boq_busy) return;
@@ -143,6 +165,9 @@ frappe.provide("construction_boq.estimate");
 		#boq-img-popup img { display: block; max-width: 320px; max-height: 320px; border-radius: 4px; }
 		.boq-cv-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 		.boq-cv-bar select { max-width: 320px; }
+		.boq-cv-bulk { display: none; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; padding: 6px 10px; border-radius: 6px; background: var(--bg-blue, #e8f1fb); }
+		.boq-cv-bulk.boq-on { display: flex; }
+		.boq-cv-table .boq-cv-sel { width: 28px; text-align: center; } .boq-cv-table tr.boq-selected td { background: var(--bg-blue, #eef5fd); }
 		.boq-cv-section { border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
 		.boq-cv-section.boq-active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
 		.boq-cv-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; background: var(--control-bg, #f4f5f6); }
@@ -203,7 +228,9 @@ frappe.provide("construction_boq.estimate");
 			const auto = E.auto_qty(c, E.work_dimensions(frm.doc.works), s) !== null;
 			const vopts = ['<option value=""></option>'].concat(variants.map((v) =>
 				`<option value="${esc(v.name)}" ${v.name === c.variant ? "selected" : ""}>${esc(v.name)}</option>`)).join("");
-			return `<tr data-name="${esc(c.name)}">
+			const sel = frm._boq_sel && frm._boq_sel.has(c.name);
+			return `<tr data-name="${esc(c.name)}" class="${sel ? "boq-selected" : ""}">
+				${editable ? `<td class="boq-cv-sel"><input type="checkbox" class="boq-cv-chk" ${sel ? "checked" : ""}></td>` : ""}
 				<td>${esc(c.item_group)}</td>
 				<td>${esc(c.item_code)}${c.item_name && c.item_name !== c.item_code ? `<div class="text-muted small">${esc(c.item_name)}</div>` : ""}</td>
 				<td class="num"><input type="number" step="any" class="form-control" data-f="qty" value="${flt(c.qty)}" ${auto || !editable ? "readonly" : ""} ${auto ? 'title="' + __("Calculated from the work dimensions") + '"' : ""}></td>
@@ -227,6 +254,7 @@ frappe.provide("construction_boq.estimate");
 					<span class="boq-cv-toggle text-muted">&#9662;</span>
 				</div>
 				${rows.length ? `<table class="boq-cv-table"><thead><tr>
+					${editable ? `<th class="boq-cv-sel"><input type="checkbox" class="boq-cv-chk-all" title="${__("Select all in this Work Title")}"></th>` : ""}
 					<th>${__("Item Group")}</th><th>${__("Item")}</th><th class="num">${__("Qty")}</th><th class="num">${__("Rate")}</th>
 					<th>${__("Variant")}</th><th class="num">${__("Variant Amount")}</th><th class="num">${__("Amount")}</th><th></th>
 					</tr></thead><tbody>${rows.map(row_html).join("")}</tbody></table>`
@@ -240,6 +268,17 @@ frappe.provide("construction_boq.estimate");
 				`<option value="${esc(t)}" ${t === frm._boq_active ? "selected" : ""}>${esc(E.work_label(frm, t))}</option>`).join("")}</select>
 			${editable ? `<button class="btn btn-xs btn-primary boq-cv-add" ${frm._boq_active ? "" : "disabled"}>${__("Add Component")}</button>` : ""}
 			<span class="text-muted small">${__("New components are added only under the active Work Title.")}</span></div>`;
+		if (editable && comps.length) {
+			html += `<div class="boq-cv-bulk">
+				<label style="margin:0"><input type="checkbox" class="boq-cv-all"> ${__("Select all")}</label>
+				<b class="boq-cv-count"></b>
+				<button class="btn btn-xs btn-default" data-bulk="variant">${__("Set Variant")}</button>
+				<button class="btn btn-xs btn-default" data-bulk="qty">${__("Set Qty")}</button>
+				<button class="btn btn-xs btn-default" data-bulk="move">${__("Move to Work Title")}</button>
+				<button class="btn btn-xs btn-default" data-bulk="reset">${__("Reset to Project Rates")}</button>
+				<button class="btn btn-xs btn-danger" data-bulk="delete">${__("Delete")}</button>
+				<button class="btn btn-xs btn-link" data-bulk="clear">${__("Clear selection")}</button></div>`;
+		}
 		if (!titles.length) html += `<div class="boq-cv-empty">${__("Add Work Titles in the Works table (or pick a Works Profile Template) first.")}</div>`;
 		titles.forEach((t) => {
 			html += section(t, E.work_label(frm, t), comps.filter((c) => c.work_title === t), (frm.doc.works || []).find((w) => w.work_title === t));
@@ -248,6 +287,7 @@ frappe.provide("construction_boq.estimate");
 		fld.$wrapper.html(html);
 		frm._boq_structure = E.structure(frm);
 		E.bind_view(frm);
+		E.update_bulk(frm);
 	};
 
 	// Cheap update: refresh computed numbers only, keep focus where the user is typing.
@@ -295,13 +335,37 @@ frappe.provide("construction_boq.estimate");
 			if (!row) return;
 			const f = $el.attr("data-f");
 			let val = f === "variant" ? $el.val() : flt($el.val());
-			if (f === "variant") {
-				const v = (frm._boq_variants || []).find((x) => x.name === val);
-				// default amount from the master once; afterwards the project value is editable.
-				frappe.model.set_value(row.doctype, row.name, "variant_amount", val ? flt(v && v.amount) : 0);
-			}
+			// For "variant" the row's own handler sets the amount (project Variant Rate, else the master) and clears the manual flag.
 			frappe.model.set_value(row.doctype, row.name, f, val);
 		});
+
+		// ---- bulk selection
+		const sel = () => (frm._boq_sel = frm._boq_sel || new Set());
+		$w.on("change.boqcv", ".boq-cv-chk", function () {
+			const $tr = $(this).closest("tr"), name = $tr.attr("data-name");
+			this.checked ? sel().add(name) : sel().delete(name);
+			$tr.toggleClass("boq-selected", this.checked);
+			E.update_bulk(frm);
+		});
+		$w.on("change.boqcv", ".boq-cv-chk-all", function () {
+			const on = this.checked;
+			$(this).closest("table").find("tbody tr[data-name]").each(function () {
+				const n = $(this).attr("data-name");
+				on ? sel().add(n) : sel().delete(n);
+				$(this).toggleClass("boq-selected", on).find(".boq-cv-chk").prop("checked", on);
+			});
+			E.update_bulk(frm);
+		});
+		$w.on("change.boqcv", ".boq-cv-all", function () {
+			const on = this.checked;
+			$w.find("tbody tr[data-name]").each(function () {
+				const n = $(this).attr("data-name");
+				on ? sel().add(n) : sel().delete(n);
+				$(this).toggleClass("boq-selected", on).find(".boq-cv-chk").prop("checked", on);
+			});
+			E.update_bulk(frm);
+		});
+		$w.on("click.boqcv", "[data-bulk]", function () { E.bulk_action(frm, $(this).attr("data-bulk")); });
 
 		$w.on("click.boqcv", ".boq-cv-del", function () {
 			const name = $(this).closest("tr").attr("data-name");
@@ -315,6 +379,86 @@ frappe.provide("construction_boq.estimate");
 			E.recalc(frm);
 			E.render_view(frm);
 		});
+	};
+
+	// ------------------------------------------------------------------ bulk selection
+	E.selected = (frm) => (frm.doc.components || []).filter((c) => frm._boq_sel && frm._boq_sel.has(c.name));
+
+	E.update_bulk = function (frm) {
+		const fld = frm.fields_dict.components_view;
+		if (!fld) return;
+		const names = new Set((frm.doc.components || []).map((c) => c.name));
+		if (frm._boq_sel) frm._boq_sel.forEach((n) => { if (!names.has(n)) frm._boq_sel.delete(n); });
+		const n = frm._boq_sel ? frm._boq_sel.size : 0;
+		const $b = fld.$wrapper.find(".boq-cv-bulk");
+		$b.toggleClass("boq-on", n > 0);
+		$b.find(".boq-cv-count").text(n ? __("{0} selected", [n]) : "");
+		const total = (frm.doc.components || []).length;
+		$b.find(".boq-cv-all").prop("checked", n > 0 && n === total);
+		fld.$wrapper.find(".boq-cv-section").each(function () {
+			const $rows = $(this).find("tbody tr[data-name]");
+			const all = $rows.length && $rows.filter(function () { return frm._boq_sel && frm._boq_sel.has($(this).attr("data-name")); }).length === $rows.length;
+			$(this).find(".boq-cv-chk-all").prop("checked", !!all);
+		});
+	};
+
+	E.bulk_action = function (frm, action) {
+		const rows = E.selected(frm);
+		if (action === "clear") { frm._boq_sel = new Set(); E.render_view(frm); return; }
+		if (!rows.length) return frappe.msgprint(__("Select at least one component."));
+		const done = (msg) => {
+			frm.dirty();
+			E.recalc(frm);
+			E.render_view(frm);
+			if (msg) frappe.show_alert({ message: msg, indicator: "green" });
+		};
+		if (action === "variant") {
+			frappe.prompt([{ fieldname: "variant", fieldtype: "Link", options: "Estimate Variant", label: __("Variant"), description: __("Leave empty to remove the variant"),
+				get_query: () => ({ filters: { disabled: 0 } }) }], (v) => {
+				E.quietly(frm, () => rows.forEach((c) => {
+					c.variant = v.variant || null;
+					c.variant_amount = E.variant_default(frm, v.variant);
+					c.variant_amount_manual = 0;
+				}));
+				done(__("Variant set on {0} component(s)", [rows.length]));
+			}, __("Set Variant on {0} component(s)", [rows.length]));
+		} else if (action === "qty") {
+			frappe.prompt([{ fieldname: "qty", fieldtype: "Float", label: __("Quantity"), reqd: 1 }], (v) => {
+				if (flt(v.qty) < 0) return frappe.msgprint(__("Quantity cannot be negative"));
+				const dims = E.work_dimensions(frm.doc.works), s = frm._boq_settings;
+				const fixed = rows.filter((c) => E.auto_qty(c, dims, s) !== null);
+				rows.filter((c) => !fixed.includes(c)).forEach((c) => { c.qty = flt(v.qty); });
+				done();
+				if (fixed.length) frappe.msgprint(__("{0} component(s) were skipped: their quantity is calculated from the work dimensions.", [fixed.length]));
+			}, __("Set Quantity on {0} component(s)", [rows.length]));
+		} else if (action === "move") {
+			frappe.prompt([{ fieldname: "wt", fieldtype: "Select", label: __("Work Title"), options: E.work_titles(frm).join("\n"), reqd: 1 }], (v) => {
+				rows.forEach((c) => { c.work_title = v.wt; });
+				frm._boq_active = v.wt;
+				done(__("Moved {0} component(s) to {1}", [rows.length, E.work_label(frm, v.wt)]));
+			}, __("Move {0} component(s)", [rows.length]));
+		} else if (action === "reset") {
+			frappe.confirm(__("Reset the rate and variant amount of {0} component(s) to this project's Item Group and Variant rates?", [rows.length]), () => {
+				const gr = E.group_rates(frm);
+				E.quietly(frm, () => rows.forEach((c) => {
+					c.rate_manual = 0;
+					if (gr[c.item_group] !== undefined) c.rate = gr[c.item_group];
+					c.variant_amount_manual = 0;
+					c.variant_amount = E.variant_default(frm, c.variant);
+				}));
+				done(__("Rates reset"));
+			});
+		} else if (action === "delete") {
+			frappe.confirm(__("Delete {0} selected component(s)?", [rows.length]), () => {
+				const gone = new Set(rows.map((c) => c.name));
+				rows.forEach((c) => frappe.model.clear_doc("Estimate Component", c.name));
+				frm.doc.components = (frm.doc.components || []).filter((c) => !gone.has(c.name));
+				frm.doc.components.forEach((c, i) => { c.idx = i + 1; });
+				frm._boq_sel = new Set();
+				frm.refresh_field("components");
+				done(__("Deleted {0} component(s)", [rows.length]));
+			});
+		}
 	};
 
 	E.add_component_dialog = function (frm) {
@@ -350,10 +494,7 @@ frappe.provide("construction_boq.estimate");
 			work_title: wt, item_code: v.item_code, item_name: it.item_name, item_group: group, uom: it.stock_uom,
 			weight: it.weight_per_unit, qty: flt(v.qty) || 1, variant: v.variant || null, variant_amount: 0, rate: rates[group] || 0,
 		});
-		if (v.variant) {
-			const vm = (frm._boq_variants || []).find((x) => x.name === v.variant);
-			row.variant_amount = flt(vm && vm.amount);
-		}
+		if (v.variant) row.variant_amount = E.variant_default(frm, v.variant);
 		if (rates[group] === undefined) {
 			const rr = await frappe.call({ method: "construction_boq.utils.item_rate.get_item_rate", args: { item_code: v.item_code } });
 			if (rr.message && rr.message.rate) row.rate = rr.message.rate;
@@ -361,6 +502,14 @@ frappe.provide("construction_boq.estimate");
 		frm.dirty();
 		E.recalc(frm);
 		E.render_view(frm);
+	};
+
+	E.apply_project_rate = function (frm, field) {
+		if (frm._boq_busy) return;
+		const rate = flt(frm.doc[field]);
+		if (rate < 0) { frappe.msgprint(__("Rate cannot be negative")); return; }
+		(frm.doc.works || []).forEach((w) => { w[field] = rate; });
+		E.recalc(frm);
 	};
 
 	// ------------------------------------------------------------------ template loading
@@ -438,7 +587,12 @@ frappe.provide("construction_boq.estimate");
 		works_profile_template: function (frm) {
 			if (frm.doc.works_profile_template) E.load_template(frm, frm.doc.works_profile_template);
 		},
-		works_add: (frm) => { E.render_view(frm); },
+		works_add: (frm, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+			["labour_rate", "transport_rate"].forEach((f) => { if (row && flt(frm.doc[f])) row[f] = flt(frm.doc[f]); });
+			frm.refresh_field("works");
+			E.render_view(frm);
+		},
 		works_remove: (frm) => { E.recalc(frm); E.render_view(frm); },
 		components_add: (frm, cdt, cdn) => {
 			// A component added from the grid goes under the active Work Title.
@@ -448,6 +602,10 @@ frappe.provide("construction_boq.estimate");
 		},
 		components_remove: (frm) => { E.recalc(frm); E.render_view(frm); },
 		item_group_rates_remove: (frm) => E.recalc(frm),
+		variant_rates_remove: (frm) => E.recalc(frm),
+		// Project-wide Labour / Transport rate: every Works row of THIS estimate takes it.
+		labour_rate: (frm) => E.apply_project_rate(frm, "labour_rate"),
+		transport_rate: (frm) => E.apply_project_rate(frm, "transport_rate"),
 	});
 
 	frappe.ui.form.on("Estimate Work", {
@@ -499,14 +657,31 @@ frappe.provide("construction_boq.estimate");
 		qty: (frm) => E.recalc(frm),
 		variant: function (frm, cdt, cdn) {
 			const row = locals[cdt][cdn];
-			if (!row.variant) { row.variant_amount = 0; return E.recalc(frm); }
-			const v = (frm._boq_variants || []).find((x) => x.name === row.variant);
-			row.variant_amount = flt(v && v.amount);
+			row.variant_amount_manual = 0;
+			row.variant_amount = E.variant_default(frm, row.variant);
 			E.recalc(frm);
 		},
-		variant_amount: (frm) => E.recalc(frm),
+		variant_amount: function (frm, cdt, cdn) {
+			if (frm._boq_busy) return;
+			locals[cdt][cdn].variant_amount_manual = 1; // typed by the user: fixed for this project
+			E.recalc(frm);
+		},
 		work_title: (frm) => { E.recalc(frm); E.render_view(frm); },
 	});
+
+	frappe.ui.form.on("Estimate Variant Rate", {
+		variant: function (frm, cdt, cdn) { E.refresh_variant_rate(frm, locals[cdt][cdn]); },
+		amount: function (frm, cdt, cdn) { E.refresh_variant_rate(frm, locals[cdt][cdn]); },
+	});
+
+	// A project Variant Rate reaches every row of that variant that was not hand-priced.
+	E.refresh_variant_rate = function (frm, r) {
+		if (!r.variant) return;
+		E.quietly(frm, () => (frm.doc.components || []).forEach((c) => {
+			if (c.variant === r.variant && !c.variant_amount_manual) c.variant_amount = flt(r.amount);
+		}));
+		E.recalc(frm);
+	};
 
 	frappe.ui.form.on("Estimate Item Group Rate", {
 		rate: function (frm, cdt, cdn) {

@@ -98,14 +98,16 @@ glass and hardware. Valuation Rate is never used.
 
 ### 4.1 Estimate
 1. **New Estimate**: customer/lead, project title.
-2. Optional: pick a **Works Profile Template** to load works, components and Item Group rates (confirm the replace prompt). A template is copied; changing the Estimate never changes the template.
+2. Optional: pick a **Works Profile Template** to load works, components, Item Group rates, Variant rates and the standard **Labour / Transport rates** (confirm the replace prompt). A template is copied; changing the Estimate never changes the template, and other estimates are never touched.
 3. **Works** table: Work Title, width, height (cm), quantity. The app computes **Total LM** = ((W×Qty)+(H×Qty))÷100 and **Perimeter** = 2×(W+H)÷100 per item (example: W 120, H 100, Qty 5 → Total LM 11.00, Perimeter 4.40). Thumbnails show the profile image; hover to enlarge.
 4. **Components** are shown grouped by Work Title. Click a work row to highlight its section; use **Add Component** inside the section.
 5. **Item Group Rates** table: one rate per Item Group for this project. Components take that rate automatically. If you type a rate on a component yourself it is flagged manual and is never overwritten. Use **Add Missing Item Group Rates** to list groups still without a rate.
-6. **Variant amount** is stored per component row (the variant master only supplies the starting value).
-7. **Auto quantity**: components whose Item Group has a rule (Fasteners & Gaskets, Silicone by default) get their quantity from the work's Total LM / Perimeter and are **recalculated on every save**, so a typed quantity on such a row is overwritten. To change it, change the rule in BOQ Settings or move the item to an Item Group without a rule.
-8. **Save as Works Profile Template** (button) turns a good Estimate into a reusable template.
-9. Totals: material + labour + transport + misc, then overhead % and profit % per work, giving the grand total.
+6. **Variant Rates (this project)** table, the same idea for variants: a rate per Estimate Variant. A component with that variant takes it as its Variant Amount (it beats the Estimate Variant master, which is only the starting value when the project has no rate). Editing a project Variant Rate updates every component of that variant that was not hand-priced; an amount you type on a component is kept.
+   **Project Rates: Labour & Transport**: the two rates under the Works table. A template can supply them as defaults; change them here for *this project only* and every row of the Works table takes the new rate at once. You can still edit a single row afterwards, and that edit stays until you change the project rate again. Rows added later start at the project rate.
+7. **Bulk selection** (Components by Work Title): tick the checkbox of each component, the header checkbox for a whole Work Title, or *Select all*. The bar that appears offers **Set Variant**, **Set Qty** (skips auto-quantity rows), **Move to Work Title**, **Reset to Project Rates** (clears manual flags and re-applies Item Group and Variant rates) and **Delete**.
+8. **Auto quantity**: components whose Item Group has a rule (Fasteners & Gaskets, Silicone by default) get their quantity from the work's Total LM / Perimeter and are **recalculated on every save**, so a typed quantity on such a row is overwritten. To change it, change the rule in BOQ Settings or move the item to an Item Group without a rule.
+9. **Save as Works Profile Template** (button) turns a good Estimate into a reusable template, including its Labour / Transport rates and Variant rates.
+10. Totals: material + labour + transport + misc, then overhead % and profit % per work, giving the grand total.
 
 ### 4.2 Product Design (the drawing)
 1. **New Product Design**: title, Material Type, Profile System, Product Category, **overall width and height in cm**.

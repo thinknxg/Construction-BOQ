@@ -9,6 +9,7 @@ from frappe import _
 from frappe.utils import flt
 
 from construction_boq.utils import estimate_calc as calc
+from construction_boq.utils import project_rates as pr
 
 
 
@@ -40,6 +41,9 @@ def validate_template(doc):
 	for r in doc.item_group_rates:
 		if flt(r.rate) < 0:
 			frappe.throw(_("Row {0}: Rate cannot be negative").format(r.idx))
+	if flt(doc.get("labour_rate")) < 0 or flt(doc.get("transport_rate")) < 0:
+		frappe.throw(_("Labour Rate and Transport Rate cannot be negative"))
+	_check_variant_rates(doc.get("variant_rates") or [])
 	for c in doc.components:
 		if c.work_title not in titles:
 			frappe.throw(_("Row {0}: Work Title {1} is not part of this template").format(c.idx, c.work_title))
@@ -64,6 +68,18 @@ def validate_template(doc):
 			indicator="orange", alert=True)
 
 
+def _check_variant_rates(rows):
+	names = [r.variant for r in rows]
+	dup = {v for v in names if names.count(v) > 1}
+	if dup:
+		frappe.throw(_("Variant {0} has more than one rate").format(", ".join(sorted(dup))))
+	for r in rows:
+		if flt(r.amount) < 0:
+			frappe.throw(_("Row {0}: Variant Amount cannot be negative").format(r.idx))
+		if r.variant and frappe.db.get_value("Estimate Variant", r.variant, "disabled"):
+			frappe.throw(_("Row {0}: Variant {1} is disabled").format(r.idx, r.variant))
+
+
 # --------------------------------------------------------------------------- template -> estimate
 @frappe.whitelist()
 def get_template(template):
@@ -75,6 +91,9 @@ def get_template(template):
 		"works": [{k: w.get(k) for k in ("work_title", "item_name", "profile_image", "product_category", "material_type", "profile_system", "width", "height", "qty")} for w in t.works],
 		"components": [{k: c.get(k) for k in ("work_title", "item_code", "item_name", "item_group", "qty", "variant", "variant_amount")} for c in t.components],
 		"item_group_rates": [{"item_group": r.item_group, "rate": flt(r.rate)} for r in t.item_group_rates],
+		"variant_rates": [{"variant": r.variant, "amount": flt(r.amount)} for r in t.get("variant_rates") or []],
+		"labour_rate": flt(t.get("labour_rate")),
+		"transport_rate": flt(t.get("transport_rate")),
 	}
 
 
@@ -85,12 +104,21 @@ def apply_template(est, template, replace=True):
 		est.set("works", [])
 		est.set("components", [])
 		est.set("item_group_rates", [])
+		est.set("variant_rates", [])
 	have_titles = {w.work_title for w in est.works}
 	rates = {r.item_group: flt(r.rate) for r in est.item_group_rates}
 	for r in data["item_group_rates"]:
 		if r["item_group"] not in rates:
 			est.append("item_group_rates", r)
 			rates[r["item_group"]] = r["rate"]
+	vrates = {r.variant: flt(r.amount) for r in est.get("variant_rates") or []}
+	for r in data["variant_rates"]:
+		if r["variant"] not in vrates:
+			est.append("variant_rates", r)
+			vrates[r["variant"]] = r["amount"]
+	# Copy by value: the Estimate gets its own labour / transport rate (0 in the template = no default).
+	est.labour_rate = pr.template_rate(data["labour_rate"], est.get("labour_rate"), replace)
+	est.transport_rate = pr.template_rate(data["transport_rate"], est.get("transport_rate"), replace)
 	for w in data["works"]:
 		if w["work_title"] in have_titles:
 			continue
@@ -102,7 +130,7 @@ def apply_template(est, template, replace=True):
 			"work_title": c["work_title"], "item_code": c["item_code"], "item_name": item.get("item_name"),
 			"item_group": group, "uom": item.get("stock_uom"), "weight": item.get("weight_per_unit"),
 			"qty": flt(c.get("qty")), "rate": rates.get(group, 0), "variant": c.get("variant"),
-			"variant_amount": flt(c.get("variant_amount")),
+			"variant_amount": vrates.get(c.get("variant"), flt(c.get("variant_amount"))) if c.get("variant") else 0,
 		})
 	est.works_profile_template = template
 	return est
@@ -112,6 +140,9 @@ def template_from_estimate(est, template_name):
 	"""Save an Estimate's structure (not its dimensions/quantities of this project) as a reusable template."""
 	t = frappe.new_doc("Works Profile Template")
 	t.template_name = template_name
+	t.labour_rate, t.transport_rate = flt(est.get("labour_rate")), flt(est.get("transport_rate"))
+	for r in est.get("variant_rates") or []:
+		t.append("variant_rates", {"variant": r.variant, "amount": r.amount})
 	for r in est.item_group_rates:
 		t.append("item_group_rates", {"item_group": r.item_group, "rate": r.rate})
 	for w in est.works:
@@ -134,12 +165,13 @@ def _item_groups(codes):
 
 def sync_estimate(est):
 	"""Single entry point used by Estimate.validate. Order matters:
-	item groups -> project rates -> work dimensions -> automatic quantities -> variant amounts."""
+	item groups -> project rates -> work rates -> work dimensions -> automatic quantities -> variant amounts."""
 	_fill_item_groups(est)
 	_apply_group_rates(est)
+	_apply_work_rates(est)
 	dims = _apply_work_dimensions(est)
 	_apply_auto_quantities(est, dims)
-	_fill_variant_amounts(est)
+	_apply_variant_rates(est)
 	_validate_values(est)
 
 
@@ -160,9 +192,10 @@ def _apply_group_rates(est):
 	old_rows = {c.name: c for c in before.components} if before else {}
 	for c in est.components:
 		old = old_rows.get(c.name) if c.name else None
-		if old is not None and flt(c.rate) != flt(old.rate):
-			c.rate_manual = 1  # the user edited this row's rate: it stays fixed
 		g = c.get("item_group")
+		if old is not None:
+			# Manual = typed by the user. A value that merely equals the project rate was propagated by the form.
+			c.rate_manual = pr.rate_is_manual(c.rate, c.get("rate_manual"), old.rate, rates.get(g))
 		if g not in rates or c.get("rate_manual"):
 			continue
 		if old is None:
@@ -210,14 +243,37 @@ def _apply_auto_quantities(est, dims):
 			c.qty = q
 
 
-def _fill_variant_amounts(est):
-	"""Variant amount is a project value: a brand-new row defaults from the Estimate Variant master once;
-	afterwards the stored (editable) value always wins, including an intentional 0."""
+def _apply_work_rates(est):
+	"""Project Labour / Transport rate -> every Works row (see project_rates.propagate_rate).
+	Only this Estimate is touched; the template and other projects keep their own values."""
+	before = est.get_doc_before_save()
+	old_rows = {w.name for w in before.works} if before else set()
+	for field in ("labour_rate", "transport_rate"):
+		new = est.get(field)
+		old = before.get(field) if before else None
+		if new is None:
+			continue
+		rows = [{"is_new": not (w.name and w.name in old_rows), "value": w.get(field)} for w in est.works]
+		for w, v in zip(est.works, pr.propagate_rate(rows, new, old)):
+			w.set(field, v)
+
+
+def _apply_variant_rates(est):
+	"""Variant amount per row: project Variant Rate > Estimate Variant master (once, for new rows) > stored value.
+	A hand-typed amount is flagged and never overwritten; saved rows keep their stored amount, including an intentional 0."""
+	before = est.get_doc_before_save()
+	rates = {r.variant: flt(r.amount) for r in est.get("variant_rates") or [] if r.variant}
+	old_rates = {r.variant: flt(r.amount) for r in before.get("variant_rates") or []} if before else {}
+	old_rows = {c.name: c for c in before.components} if before else {}
+	masters = {}
 	for c in est.components:
-		if not c.variant:
-			c.variant_amount = 0
-		elif c.is_new() and not flt(c.variant_amount):
-			c.variant_amount = flt(frappe.db.get_value("Estimate Variant", c.variant, "amount"))
+		if c.variant and c.variant not in masters:
+			masters[c.variant] = flt(frappe.db.get_value("Estimate Variant", c.variant, "amount"))
+		old = old_rows.get(c.name) if c.name else None
+		c.variant_amount, c.variant_amount_manual = pr.resolve_variant_amount(
+			c.variant, c.variant_amount, c.get("variant_amount_manual"),
+			{"variant": old.variant, "amount": old.variant_amount} if old is not None else None,
+			rates, old_rates, masters.get(c.variant, 0))
 
 
 def _validate_values(est):
@@ -231,3 +287,6 @@ def _validate_values(est):
 	dup = {g for g in groups if groups.count(g) > 1}
 	if dup:
 		frappe.throw(_("Item Group {0} has more than one project rate").format(", ".join(sorted(dup))))
+	if flt(est.get("labour_rate")) < 0 or flt(est.get("transport_rate")) < 0:
+		frappe.throw(_("Labour Rate and Transport Rate cannot be negative"))
+	_check_variant_rates(est.get("variant_rates") or [])

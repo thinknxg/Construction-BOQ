@@ -9,6 +9,12 @@
   "description",
   "rates_section",
   "item_group_rates",
+  "std_rates_section",
+  "labour_rate",
+  "cb_std",
+  "transport_rate",
+  "variant_rates_section",
+  "variant_rates",
   "works_section",
   "works",
   "components_section",
@@ -67,10 +73,44 @@
    "fieldtype": "Table",
    "options": "Works Profile Template Component",
    "label": "Components"
+  },
+  {
+   "fieldname": "std_rates_section",
+   "fieldtype": "Section Break",
+   "label": "Standard Labour & Transport Rates"
+  },
+  {
+   "fieldname": "labour_rate",
+   "fieldtype": "Currency",
+   "label": "Labour Rate",
+   "default": "125",
+   "description": "Copied into an Estimate when this template is selected. 0 = no default."
+  },
+  {
+   "fieldname": "cb_std",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "transport_rate",
+   "fieldtype": "Currency",
+   "label": "Transport Rate",
+   "default": "125",
+   "description": "Copied into an Estimate when this template is selected. 0 = no default."
+  },
+  {
+   "fieldname": "variant_rates_section",
+   "fieldtype": "Section Break",
+   "label": "Variant-wise Rates"
+  },
+  {
+   "fieldname": "variant_rates",
+   "fieldtype": "Table",
+   "options": "Works Profile Template Variant Rate",
+   "label": "Variant Rates"
   }
  ],
  "links": [],
- "modified": "2026-12-05 19:30:00.000000",
+ "modified": "2026-12-08 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Works Profile Template",

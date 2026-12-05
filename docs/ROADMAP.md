@@ -123,7 +123,7 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 
 ## Upgrade notes
 `bench get-app <repo> --branch <branch> && bench --site <site> migrate` runs the two post-model-sync patches
-(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`, `sales_flow_masters`, `costing_portal_masters`). All are idempotent.
+(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`, `sales_flow_masters`, `costing_portal_masters`, `project_rates_variant`). All are idempotent.
 
 ## Phase 9 – Costing, catalogue import, masters, print formats, e-mail, portal 🟡
 | Item | Status |
@@ -140,3 +140,13 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Catalogue import for glass, hardware, cutting rules; Excel (.xlsx) files; supplier price-list import (use ERPNext Data Import for Item Price) | ⬜ |
 | No colours, hardware or prices are seeded: they are business data | by design |
 | Portal: read-only; no customer approval / sign-off of drawings yet; Installation Note progress uses `Installation Note Item.prevdoc_docname` | ⬜ / unverified |
+
+### Estimate rate controls (Phase 9 addendum)
+| Item | Status |
+|---|---|
+| Bulk selection in "Components by Work Title": select rows / whole Work Title / all; Set Variant, Set Qty, Move to Work Title, Reset to Project Rates, Delete | ✅ unverified on site (browser form script) |
+| Variant-wise rates per project (`Estimate Variant Rate`), copied from / saved to templates; manual amounts flagged and kept | ✅ rule unit-tested; doctypes unverified on site |
+| Standard Labour and Transport rate on the Works Profile Template; project copy on the Estimate; changing it re-prices every Works row of that Estimate only | ✅ rule unit-tested; integration tests written, unrun |
+| Fix: an Item Group rate propagated by the form was wrongly flagged "manual" on the next save, which froze that row against later group-rate edits | ✅ fixed, unit-tested |
+| Patch marks existing Estimate components with a variant as manual, so saved estimates never change | ✅ |
+| A template rate of 0 means "no default" (cannot be used to force a zero rate from a template) | note |
