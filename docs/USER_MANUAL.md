@@ -1,0 +1,226 @@
+# thinkNXG ERP – Windows & Doors Working Manual
+
+For estimators, designers, production planners, QC inspectors and site teams using the Construction-BOQ app
+(module **Construction BOQ**) on Frappe / ERPNext v16.
+
+> **Status note.** The logic behind these screens is unit-tested, but the app has not yet been run on a live site by its
+> author. Treat the first week as an acceptance test (see `docs/DEPLOYMENT.md`, section 4) and report anything that
+> behaves differently from this manual.
+> Numbers in the examples are **illustrative only**. No manufacturer's profile data, prices or tolerances ship with the app.
+
+---
+
+## 1. The flow at a glance
+
+```
+Estimate ──► Product Design ──► Engineering lists ──► Cost Sheet
+   │              (approve)        (cut / glass / hardware)
+   ▼
+Quotation ──► Sales Order ──► Material shortage ──► Material Request (Purchase)
+                   │
+                   ▼
+   BOM ──► Work Order ──► Job Cards (with cutting / glass / hardware lists)
+                              │
+Cutting Plan (optimised bars, remnants) ─┘      Fabrication Inspection (QC)
+                                                        │
+                                  Delivery Note (QC gate) ──► Installation Note (checklist + sign-off)
+```
+Everything after the Product Design uses standard ERPNext documents (Quotation, Sales Order, BOM, Work Order, Job Card,
+Material Request, Delivery Note, Installation Note). The app adds fields, buttons, checks and a few extra doctypes.
+
+Open **Construction BOQ** from the desk. The workspace has a *Production Dashboard* (number cards and charts) and cards
+for Masters, Engineering Reports, Production & QC, Cutting Optimisation and Production Reports.
+
+---
+
+## 2. Roles
+
+| Role | What they can do |
+|---|---|
+| System Manager, BOQ Manager | Everything, including delete |
+| BOQ Estimator | Create and edit, run reports, **cannot delete** |
+| Customer (portal user) | See their own orders at `/window_orders` |
+
+Approved Product Designs are locked for everyone. Shop-floor roles are not predefined: add them in *Role Permission Manager* if needed.
+
+---
+
+## 3. One-time setup (do in this order)
+
+### 3.1 BOQ Settings
+* **Estimate Quantity Rules**: which Item Groups get an automatic quantity. Shipped defaults: *Fasteners & Gaskets* = Total LM, *Silicone* = Perimeter ÷ 4. A rule has a basis (Total LM, Perimeter, Area, Quantity), a divisor and a multiplier.
+* **Default overhead / margin %** are used by Estimates and Cost Sheets.
+* Optional: tick *Require Passed Fabrication Inspection Before Dispatch* to enable the dispatch gate (section 4.11).
+
+### 3.2 Material Types and Product Categories
+*Material Type* (Aluminium, uPVC, Wood…) and *Product Category* (window, door, partition…) are seeded; add your own.
+
+### 3.3 Profile System (the heart of the engineering)
+One Profile System per manufacturer series. Open **Profile System** and fill:
+
+| Field | Meaning |
+|---|---|
+| Material Type, Manufacturer, Series | Identification |
+| Frame width (mm), Mullion width (mm) | Face widths used by the drawing and the formulas (default 50) |
+| Glass width / height formula | Glass size in mm; blank means the clear opening |
+| **Parameters** | Named numbers for your formulas, e.g. `sash_overlap = 25`. Names: letters, digits, underscore; the names `W H F M T IW IH NC NP CW PW PH CI RI` are reserved |
+| **Cutting Rules** | One row per piece to cut (section 5) |
+
+### 3.4 Profiles
+Each aluminium/uPVC/wood section is a **Profile**: code, material type, profile system, **Stock Item** (an ERPNext Item),
+**stock length (m)**, saw kerf (mm), cutting allowance (mm), waste factor %, optional cost per metre.
+
+Bulk load: **Profile list ▸ menu ▸ Download Catalogue Template**, fill the CSV, then **Import Catalogue (CSV)**.
+The import checks first and shows errors by line; it only creates/updates when the whole file is valid.
+Required columns: `profile_code, material_type, profile_system, stock_length` (the profile system must belong to the material type).
+
+### 3.5 Glass Types
+Name, category, thickness, cost and selling rate per m², **wastage %**, and a **Stock Item**.
+
+### 3.6 Hardware Sets
+A Hardware Set belongs to a Profile System and an Opening Type; each row is an Item with a quantity formula
+(for example `2` per panel, or `NC`). Classify hardware, gasket and accessory Items with the Item field
+*Window / Door Component*.
+
+### 3.7 Colours and Price Lists
+*Colour*: name, code, **profile surcharge %**. Price rates come from standard **Price Lists / Item Prices** for profiles,
+glass and hardware. Valuation Rate is never used.
+
+### 3.8 Production masters
+* **Workstation** (standard ERPNext; give it an hour rate, used for labour cost) and **Operation** (the 16 fabrication stages are seeded).
+* **Manufacturing Settings**: default WIP and Finished Goods warehouses (needed to create Work Orders).
+* **Fabrication Route**: for a Material Type (and optionally a Product Category) list the Operations, Workstation and minutes per unit. A category-specific route wins over a general one.
+* **QC Checklist Template**: a standard one is seeded; **review its tolerances** (they are starting values, not a standard).
+
+---
+
+## 4. Everyday work
+
+### 4.1 Estimate
+1. **New Estimate**: customer/lead, project title.
+2. Optional: pick a **Works Profile Template** to load works, components and Item Group rates (confirm the replace prompt). A template is copied; changing the Estimate never changes the template.
+3. **Works** table: Work Title, width, height (cm), quantity. The app computes **Total LM** = ((W×Qty)+(H×Qty))÷100 and **Perimeter** = 2×(W+H)÷100 per item (example: W 120, H 100, Qty 5 → Total LM 11.00, Perimeter 4.40). Thumbnails show the profile image; hover to enlarge.
+4. **Components** are shown grouped by Work Title. Click a work row to highlight its section; use **Add Component** inside the section.
+5. **Item Group Rates** table: one rate per Item Group for this project. Components take that rate automatically. If you type a rate on a component yourself it is flagged manual and is never overwritten. Use **Add Missing Item Group Rates** to list groups still without a rate.
+6. **Variant amount** is stored per component row (the variant master only supplies the starting value).
+7. **Auto quantity**: components whose Item Group has a rule (Fasteners & Gaskets, Silicone by default) get their quantity from the work's Total LM / Perimeter and are **recalculated on every save**, so a typed quantity on such a row is overwritten. To change it, change the rule in BOQ Settings or move the item to an Item Group without a rule.
+8. **Save as Works Profile Template** (button) turns a good Estimate into a reusable template.
+9. Totals: material + labour + transport + misc, then overhead % and profit % per work, giving the grand total.
+
+### 4.2 Product Design (the drawing)
+1. **New Product Design**: title, Material Type, Profile System, Product Category, **overall width and height in cm**.
+2. **Quick Layout**: number of columns (vertical mullions between) and rows (transoms within each column), and one opening type for all panels. Then edit individual panels: opening type (Fixed, Sliding, Casement, Tilt and Turn…), direction, glass type, and (optionally) manual column widths / panel heights. Blank sizes are shared equally.
+3. The drawing refreshes (use **Refresh Drawing**) with opening symbols (the apex points to the hinge side) and dimensions. If the sizes do not add up, a message tells you to check the dimensions.
+4. **Approve** locks the layout. To change it later use **Create New Revision**: a new Draft is created and the old revision becomes Obsolete.
+5. Link the design to an Estimate Work (field *Product Design* on the work row). Print it with the **Product Design Drawing** print format.
+
+### 4.3 Engineering lists
+From a Product Design or an Estimate: **Engineering** menu →
+* *Profile Cutting List*: piece, length (mm), quantity, angles, joint type, panel references.
+* *Glass Cutting List*: panel, glass type, width × height (mm), area.
+* *Hardware Schedule*: items and quantities per opening.
+* *Profile Consumption*: cut length + kerf + allowance, plus waste %, and **indicative** bars. (Real bar nesting is the Cutting Plan.)
+
+For an Estimate the quantities are multiplied by each Work's quantity.
+
+### 4.4 Cost Sheet
+Product Design ▸ **Engineering ▸ New Cost Sheet**: choose the **Price List**, optional **Colour**, units, overhead %, margin %; save, then **Calculate**.
+Material is priced from the Price List (fallback: the Profile's cost per metre). The colour surcharge applies to profile rows only. Labour = route minutes × Workstation hour rate. Result: unit cost, unit selling price, totals. Print with **Product Costing Sheet**.
+If an item has no rate, the message lists exactly which items to price.
+
+### 4.5 BOM
+Estimate ▸ **Production ▸ Create BOMs** creates one **draft BOM per Work** that has an **Approved** design, for one unit, with profiles, glass and hardware converted to each Item's stock UOM and the operations of the matching Fabrication Route.
+Review and **submit** the BOM (Work Orders need a submitted BOM). Profile/glass UOMs must be metre or bar/Nos (profiles), square metre or Nos (glass), Nos (hardware); otherwise the message says which item to fix.
+
+### 4.6 Cutting Plan (bar nesting)
+1. Estimate ▸ **Production ▸ New Cutting Plan** (or create one for a Product Design with a unit count).
+2. Set *End trim per bar* and *Minimum reusable offcut*, keep *Use Available Remnants* ticked, **Save**, then **Generate Plan**.
+3. Read the result: new stock bars, remnant bars used, utilisation %, reusable and scrap metres, and each bar's pieces.
+4. **Actions ▸ Release** consumes the remnants used and records the reusable offcuts as new **Profile Remnants**. **Actions ▸ Cancel Plan** reverses it (not possible if a remnant it created has already been used).
+5. **Export** menu: *Generic CSV*, *Saw List (text)*, *JSON*. Print with **Cutting Plan Sheet**.
+The optimiser is a good heuristic, not a proven optimum.
+
+### 4.7 Quotation and Sales Order
+Quotation is created from the Estimate (one line per work, with its Product Design). Print with **Window Quotation** to include each drawing. Convert to a Sales Order in the normal way; the design carries across. Review the quotation rate logic with your accountant: it uses the work's material price.
+
+### 4.8 Procurement
+On the Estimate or Sales Order: **Production ▸ Material Shortage** shows requirement vs. stock plus open Purchase Orders; **Material Request for Shortage** creates a draft *Purchase* Material Request for what is still missing. If an Estimate has a Cutting Plan, its stock-bar count is used for profiles. Reservations for other orders are not deducted.
+
+### 4.9 Work Orders and Job Cards
+1. Sales Order (submitted) ▸ **Production ▸ Create Work Orders**: one per design-linked line, needing a submitted BOM and the Manufacturing Settings warehouses. Lines it cannot process are listed with the reason.
+2. Submit the Work Order and create Job Cards the standard ERPNext way.
+3. A Job Card for *Profile Cutting* shows the **cutting list**, *Hardware Installation* the **hardware list**, *Glass Installation / Glazing* the **glass list**, scaled to the card quantity (field *Fabrication Instructions*).
+
+### 4.10 Quality inspection
+Job Card ▸ **Quality ▸ Create Inspection**: the checklist is filled from the QC template. For *Measurement* checks the expected size comes from the design (width, height in mm; diagonal difference 0); enter the **actual** and the result (Pass/Fail) is set against the tolerance. Pass/fail checks you tick. A failed check needs a corrective action. Overall status becomes **Passed** or **Failed**. **Reload Checklist** rebuilds readings. Print with **Fabrication Inspection Report**.
+
+### 4.11 Dispatch and installation
+* With the gate switched on, a **Delivery Note** cannot be submitted unless each Work Order of its lines has a Passed inspection and no Failed one.
+* **Installation Note**: the checklist (frame level, fixing, sealant, hardware, glass, drainage, site cleaned) is pre-filled. It cannot be submitted until every check is *Pass* or *Not Applicable* and the **customer sign-off name and date** are entered.
+
+### 4.12 Customer portal
+A customer user (a Contact of the Customer with a portal User) opens **My Window & Door Orders**: progress for each order (confirmed, in production, ready for dispatch, delivered, installed) and the approved drawings. Read-only.
+
+### 4.13 Reports and dashboard
+* **Production Status**: Work Orders with a design, progress, Job Cards done, failed QC, delayed.
+* **Fabrication Quality Summary**: inspections and rejection % per design.
+* **Estimate Pipeline**: Estimate → quotations → sales orders → work orders → delivery notes.
+* The workspace cards: draft cutting plans, failed/open inspections, available remnants, approved designs.
+
+---
+
+## 5. Writing cutting rules (Profile System ▸ Cutting Rules)
+
+Each rule row: **scope**, **component type** (Outer Frame, Sash, Mullion, Transom, Beading, Reinforcement…), **piece name**, **profile**, **quantity formula**, **length formula** (mm), two **angles** and a **joint type** (Mitre, Butt, Mechanical, Welded). Panel rules can be limited to one **opening type**.
+
+| Scope | Runs | Extra variables |
+|---|---|---|
+| Product | once per product | – |
+| Mullion | once per vertical mullion | – |
+| Transom | once per transom | `CW` (column clear width) |
+| Panel | once per panel (optionally one opening type) | `PW PH` (clear panel size), `CW`, `CI` (column no.), `RI` (row no.) |
+
+Variables available everywhere (mm unless stated): `W H` overall, `F` frame face, `M` mullion face, `T` transom face, `IW IH` inner area, `NC` columns, `NP` panels, plus your Profile System parameters.
+Operators: `+ − × ÷ ( )` written as `+ - * /`, and the functions `min max abs round ceil floor`. No text, no attributes.
+Illustrative rules (adapt to your system):
+
+| Scope | Piece | Qty | Length |
+|---|---|---|---|
+| Product | Frame top / bottom | `2` | `W` (mitre 45/45) |
+| Product | Frame sides | `2` | `H` (mitre 45/45) |
+| Mullion | Mullion | `1` | `IH` |
+| Transom | Transom | `1` | `CW` |
+| Panel (Sliding) | Sash vertical | `2` | `PH - sash_overlap` |
+
+Invalid formulas are rejected when you save the Profile System, with the name of the bad variable.
+
+---
+
+## 6. Messages you may meet
+
+| Message | What to do |
+|---|---|
+| "Cannot create the BOM… Profile X has no Stock Item" | Link the Profile to an ERPNext Item; check the Item's stock UOM |
+| "unsupported UOM" | Use metre or bar/Nos for profiles, m²/Nos for glass, Nos for hardware |
+| "Product Design … must be Approved before production" | Approve it (or create a revision) |
+| "Set a Stock Length on Profile…" | Fill *stock length (m)* on the Profile |
+| "A … mm piece does not fit a … mm stock bar" | Cutting length longer than the bar: check the rule or stock length |
+| "No rate in Price List… for: items" | Add Item Prices (or Profile cost per metre) |
+| "No Fabrication Route…" (warning) | BOM / cost sheet continue without operations / labour; create a route |
+| "no submitted BOM for design…" | Submit the BOM created from the Estimate |
+| "Set the default WIP and Finished Goods warehouses" | Manufacturing Settings |
+| "Dispatch blocked by quality checks" | Pass the listed Work Orders' inspections (or switch the gate off in BOQ Settings) |
+| "Installation cannot be submitted" | Complete every check and the sign-off name/date |
+| Layout "not valid yet" | Panel sizes exceed the overall size; fix columns/rows |
+
+---
+
+## 7. Good habits
+* Approve a design only when it is final; use revisions for changes.
+* Keep Item Group rates up to date per project before quoting.
+* Generate and release a Cutting Plan **before** raising the Material Request, so purchases match real bars.
+* Review seeded QC tolerances and e-mail templates before first use.
+* Back up before every `bench migrate`.
+
+## 8. Glossary
+**LM** linear metres of frame. **Perimeter** 2×(W+H) in metres. **Mullion / Transom** vertical / horizontal divider. **Panel** one glazed or sliding cell. **Remnant** reusable offcut kept for later plans. **Kerf** material lost to the saw cut. **Route** the ordered operations and workstations for a material type. **Revision** a numbered version of a Product Design.
