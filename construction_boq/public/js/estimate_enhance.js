@@ -120,6 +120,29 @@ frappe.provide("construction_boq.estimate");
 	// ------------------------------------------------------------------ images (thumbnail + hover preview)
 	E.img_html = (url, cls) => url ? `<img class="${cls || "boq-thumb"}" src="${frappe.utils.escape_html(url)}" data-full="${frappe.utils.escape_html(url)}" alt="">` : "";
 
+	// A work row shows its Product Design drawing when it has one, otherwise its profile image.
+	E.row_image = function (frm, w) {
+		if (!w) return "";
+		const d = w.product_design && frm._boq_draw && frm._boq_draw[w.product_design];
+		return d || w.profile_image || "";
+	};
+
+	// Load the drawings of every design used in the works table (one call per design, cached per form load).
+	E.load_drawings = async function (frm) {
+		frm._boq_draw = frm._boq_draw || {};
+		const need = [...new Set((frm.doc.works || []).map((w) => w.product_design).filter((d) => d && frm._boq_draw[d] === undefined))];
+		if (!need.length) return;
+		await Promise.all(need.map(async (name) => {
+			frm._boq_draw[name] = "";
+			try {
+				const r = await frappe.call({ method: "construction_boq.utils.product_design.drawing_svg", args: { design: name }, silent: true });
+				if (r.message) frm._boq_draw[name] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.message);
+			} catch (e) { /* keep the profile image as fallback */ }
+		}));
+		E.decorate_images(frm);
+		E.render_view(frm);
+	};
+
 	E.decorate_images = function (frm) {
 		const grid = frm.fields_dict.works && frm.fields_dict.works.grid;
 		if (!grid) return;
@@ -127,7 +150,7 @@ frappe.provide("construction_boq.estimate");
 		(grid.grid_rows || []).forEach((gr) => {
 			const cell = gr.wrapper && gr.wrapper.find('.grid-static-col[data-fieldname="profile_image"] .static-area');
 			if (!cell || !cell.length) return;
-			const url = gr.doc && gr.doc.profile_image;
+			const url = E.row_image(frm, gr.doc);
 			const cur = cell.find("img.boq-thumb").attr("src");
 			if ((url || "") === (cur || "")) return;
 			cell.html(E.img_html(url));
@@ -162,7 +185,7 @@ frappe.provide("construction_boq.estimate");
 		const css = `
 		img.boq-thumb { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-color); cursor: zoom-in; }
 		#boq-img-popup { position: fixed; z-index: 2000; background: var(--card-bg, #fff); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px; box-shadow: var(--shadow-lg, 0 8px 24px rgba(0,0,0,.2)); pointer-events: none; }
-		#boq-img-popup img { display: block; max-width: 320px; max-height: 320px; border-radius: 4px; }
+		#boq-img-popup img { display: block; width: 320px; max-width: 320px; max-height: 320px; object-fit: contain; border-radius: 4px; background: #fff; }
 		.boq-cv-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
 		.boq-cv-bar select { max-width: 320px; }
 		.boq-cv-bulk { display: none; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; padding: 6px 10px; border-radius: 6px; background: var(--bg-blue, #e8f1fb); }
@@ -249,7 +272,7 @@ frappe.provide("construction_boq.estimate");
 			const dim = work ? `${flt(work.width)} × ${flt(work.height)} cm · ${__("Qty")} ${flt(work.qty)} · ${__("LM")} ${flt(work.total_lm).toFixed(2)} · ${__("Perimeter")} ${flt(work.perimeter).toFixed(2)} m` : "";
 			return `<div class="boq-cv-section ${code === frm._boq_active ? "boq-active" : ""}" data-wt="${esc(code)}">
 				<div class="boq-cv-head">
-					${work && work.profile_image ? E.img_html(work.profile_image) : ""}
+					${work && E.row_image(frm, work) ? E.img_html(E.row_image(frm, work)) : ""}
 					<span class="boq-cv-title">${esc(label)}</span>
 					<span class="text-muted small">${esc(dim)}</span>
 					<span class="boq-cv-badge" data-c="total">${fmt(total)}</span>
@@ -523,7 +546,7 @@ frappe.provide("construction_boq.estimate");
 	E.load_template = function (frm, template) {
 		const run = () => frm.call({
 			doc: frm.doc, method: "apply_template", args: { template: template, replace: 1 }, freeze: true,
-			callback: () => { frm.dirty(); frm._boq_active = null; E.recalc(frm); E.render_view(frm); frappe.show_alert({ message: __("Template loaded. It is copied into this estimate; the template itself is unchanged."), indicator: "green" }); },
+			callback: () => { frm.dirty(); frm._boq_active = null; E.recalc(frm); E.render_view(frm); E.load_drawings(frm); frappe.show_alert({ message: __("Template loaded. It is copied into this estimate; the template itself is unchanged."), indicator: "green" }); },
 		});
 		if ((frm.doc.works || []).length || (frm.doc.components || []).length) {
 			frappe.confirm(__("Replace the current works, components and rates with the template?"), run, () => frm.set_value("works_profile_template", frm._boq_loaded_template || ""));
@@ -553,6 +576,8 @@ frappe.provide("construction_boq.estimate");
 			});
 		},
 		refresh: function (frm) {
+			frm._boq_draw = {};
+			E.load_drawings(frm);
 			frm._boq_loaded_template = frm.doc.works_profile_template;
 			frm._boq_structure = null;
 			E.render_view(frm);
@@ -622,7 +647,8 @@ frappe.provide("construction_boq.estimate");
 		work_title: (frm) => { E.recalc(frm); E.render_view(frm); },
 		product_design: async function (frm, cdt, cdn) {
 			const row = locals[cdt][cdn];
-			if (!row.product_design) return;
+			if (!row.product_design) { E.decorate_images(frm); E.render_view(frm); return; }
+			E.load_drawings(frm);
 			const r = await frappe.db.get_value("Product Design", row.product_design, ["width", "height", "product_category", "material_type", "profile_system"]);
 			const d = r.message || {};
 			if (!flt(row.width)) row.width = d.width;

@@ -85,3 +85,10 @@ def geometry_signature(doc):
 	return (flt(doc.width), flt(doc.height), doc.profile_system, doc.material_type,
 		tuple((c.column_no, flt(c.width)) for c in doc.columns),
 		tuple((c.column_no, c.row_no, flt(c.height), c.opening_type, c.direction or "", c.glass_type or "") for c in doc.cells))
+
+
+@frappe.whitelist()
+def drawing_svg(design):
+	"""SVG drawing of a Product Design, for thumbnails and hover previews on the Estimate Works grid."""
+	frappe.has_permission("Product Design", "read", doc=design, throw=True)
+	return svg_for(frappe.get_doc("Product Design", design))
