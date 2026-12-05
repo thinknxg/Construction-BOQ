@@ -1,4 +1,4 @@
-# thinkNXG ERP (Construction-BOQ) – deployment and acceptance guide
+# thinkNXG Estimate (Construction-BOQ) – deployment and acceptance guide
 
 Target: Frappe / ERPNext **v16**, MariaDB. The app is `construction_boq` (module "Construction BOQ").
 **Nothing in this repository has been run on a live site by its author.** Treat the first install as an acceptance

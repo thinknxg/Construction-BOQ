@@ -1,4 +1,4 @@
-# thinkNXG ERP – Roadmap and implementation status
+# thinkNXG Estimate – Roadmap and implementation status
 
 Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not started.
 "Verified" below means unit tests actually executed. Anything needing a Frappe site is **unverified** until

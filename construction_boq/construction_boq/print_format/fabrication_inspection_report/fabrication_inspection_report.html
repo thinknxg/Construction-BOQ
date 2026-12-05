@@ -5,7 +5,7 @@
 .tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }
 </style>
 <div class="tx">
-  <h2>thinkNXG ERP &mdash; Inspection {{ doc.name }}</h2>
+  <h2>thinkNXG Estimate &mdash; Inspection {{ doc.name }}</h2>
   <table><tr><td><b>Work Order</b></td><td>{{ doc.work_order or "" }}</td><td><b>Job Card</b></td><td>{{ doc.job_card or "" }}</td></tr>
   <tr><td><b>Product Design</b></td><td>{{ doc.product_design or "" }}</td><td><b>Date</b></td><td>{{ frappe.format(doc.inspection_date, {"fieldtype": "Date"}) }}</td></tr>
   <tr><td><b>Inspected / Rejected</b></td><td>{{ doc.inspected_qty }} / {{ doc.rejected_qty }}</td><td><b>Result</b></td><td class="{% if doc.status == 'Failed' %}fail{% endif %}">{{ doc.status }}</td></tr></table>

@@ -1,13 +1,13 @@
 from . import __version__ as app_version
 
 app_name = "construction_boq"
-app_title = "thinkNXG ERP"
+app_title = "thinkNXG Estimate"
 app_logo_url = "/assets/construction_boq/images/thinknxg-logo.svg"
 add_to_apps_screen = [
 	{
 		"name": "construction_boq",
 		"logo": "/assets/construction_boq/images/thinknxg-logo.svg",
-		"title": "thinkNXG ERP",
+		"title": "thinkNXG Estimate",
 		"route": "/app/construction-boq",
 	}
 ]

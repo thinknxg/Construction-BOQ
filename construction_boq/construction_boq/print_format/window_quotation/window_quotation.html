@@ -5,7 +5,7 @@
 .tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }
 </style>
 <div class="tx">
-  <h2>thinkNXG ERP &mdash; Quotation {{ doc.name }}</h2>
+  <h2>thinkNXG Estimate &mdash; Quotation {{ doc.name }}</h2>
   <table><tr><td><b>Customer</b></td><td>{{ doc.party_name }}</td><td><b>Date</b></td><td>{{ frappe.format(doc.transaction_date, {"fieldtype": "Date"}) }}</td></tr></table>
   {%- for i in doc.items %}
   <table><tr><th colspan="4">{{ loop.index }}. {{ i.item_name or i.item_code }}{% if i.product_design %} &mdash; {{ i.product_design }}{% endif %}</th></tr>

@@ -1,4 +1,4 @@
-# thinkNXG ERP – Architecture (Phase 1)
+# thinkNXG Estimate – Architecture (Phase 1)
 
 Status: living document. Facts below come from inspecting this repository; items marked **unverified** could not be
 checked in the authoring environment (no bench / MariaDB / browser was available).
@@ -93,7 +93,7 @@ A piece occupies length + allowance + kerf (same footprint as `engineering_core.
 below-estimate surprises relative to the indicative figures.
 
 ## 5. Branding
-`app_title`, logo and apps-screen entry are thinkNXG ERP. The module/workspace keys remain `Construction BOQ` on purpose:
+`app_title`, logo and apps-screen entry are thinkNXG Estimate. The module/workspace keys remain `Construction BOQ` on purpose:
 renaming a module changes DocType ownership paths and would break upgrades; a controlled rename belongs to a dedicated migration.
 
 ## 6. Multi-company

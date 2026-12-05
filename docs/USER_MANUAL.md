@@ -1,4 +1,4 @@
-# thinkNXG ERP – Windows & Doors Working Manual
+# thinkNXG Estimate – Windows & Doors Working Manual
 
 For estimators, designers, production planners, QC inspectors and site teams using the Construction-BOQ app
 (module **Construction BOQ**) on Frappe / ERPNext v16.

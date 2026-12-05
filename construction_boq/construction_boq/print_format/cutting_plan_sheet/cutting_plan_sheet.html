@@ -5,7 +5,7 @@
 .tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }
 </style>
 <div class="tx">
-  <h2>thinkNXG ERP &mdash; Cutting Plan {{ doc.name }}</h2>
+  <h2>thinkNXG Estimate &mdash; Cutting Plan {{ doc.name }}</h2>
   <table><tr><td><b>Source</b></td><td>{{ doc.estimate or doc.product_design }}</td><td><b>Status</b></td><td>{{ doc.status }}</td></tr>
   <tr><td><b>New stock bars</b></td><td>{{ doc.stock_bars }}</td><td><b>Utilisation</b></td><td>{{ "%.2f"|format(doc.utilisation_percent or 0) }} %</td></tr>
   <tr><td><b>Reusable offcuts (m)</b></td><td>{{ doc.reusable_m }}</td><td><b>Scrap (m)</b></td><td>{{ doc.scrap_m }}</td></tr></table>

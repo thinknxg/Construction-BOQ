@@ -1,4 +1,4 @@
-# Construction BOQ
+# thinkNXG Estimate
 
 A complete Bill of Quantities (BOQ) app for construction, built for ERPNext / Frappe v16.
 It complements ERPNext's Project, Buying and Stock modules rather than duplicating them —
