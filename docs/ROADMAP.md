@@ -89,7 +89,19 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Vendor machine formats (Elumatec, Schirmer, Emmegi ...) | ⬜ need the machine's format specification; add with `@adapter` |
 | Optimality: heuristic, not a proven optimum; no exact (ILP) solver, no 2-D sheet nesting for glass | ⬜ |
 | Remnants are not Stock Ledger entries (tracked in Profile Remnant only) | note |
-## Phase 7 – Procurement, inventory, quotation, dispatch, installation ⬜
+## Phase 7 – Procurement, inventory, quotation, dispatch, installation 🟡
+| Item | Status |
+|---|---|
+| Quotation from Estimate carries each Work's Product Design (Quotation Item / Sales Order Item / Delivery Note Item field `product_design`) | ✅ unverified on site |
+| Material shortage for an Estimate or Sales Order: requirement (profiles by stock bars, glass area, hardware) minus stock and open POs; uses the latest Cutting Plan's bar count when one exists | ✅ unverified on site |
+| Material Request (Purchase, draft) for the shortage | ✅ unverified on site |
+| Sales Order ▸ Production ▸ Create Work Orders (needs a submitted BOM per item + design, and WIP / FG warehouses in Manufacturing Settings) | ✅ unverified on site |
+| Dispatch gate: Delivery Note submit blocked unless each Work Order has a Passed inspection and no Failed one (BOQ Settings switch, off by default) | ✅ unverified on site |
+| Installation: checklist + customer sign-off enforced on Installation Note submit (fields added only if the Installation Note doctype exists on the site) | ✅ unverified on site |
+| Requirement maths, dispatch and sign-off rules | ✅ unit-tested |
+| Reorder levels / MRP runs, supplier selection, RFQ, landed cost | ⬜ standard ERPNext (Item reorder, Material Request Plan, RFQ) is not re-implemented |
+| Availability ignores stock reserved for other orders; quantities are not reservations | note |
+| Existing Quotation rate is the Work's material price (`mat_price`), not `net_amount` incl. overhead and profit: confirm this is intended | ⚠ pre-existing, unchanged |
 ## Phase 8 – Reports, dashboards, permissions, multi-company, release ⬜
 
 ## Known limitations
@@ -99,4 +111,4 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 
 ## Upgrade notes
 `bench get-app <repo> --branch <branch> && bench --site <site> migrate` runs the two post-model-sync patches
-(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`). All are idempotent.
+(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`, `sales_flow_masters`). All are idempotent.

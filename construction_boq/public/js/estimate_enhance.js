@@ -418,6 +418,10 @@ frappe.provide("construction_boq.estimate");
 							`${frappe.utils.escape_html(x.work_title)}: <a href="/app/bom/${encodeURIComponent(x.bom)}">${frappe.utils.escape_html(x.bom)}</a>`).join("<br>"), __("BOMs")),
 					});
 				}, __("Production"));
+				frm.add_custom_button(__("Material Request for Shortage"), () => {
+					frappe.call({ method: "construction_boq.utils.procurement.make_material_request", args: { source: "Estimate", name: frm.doc.name }, freeze: true })
+						.then((r) => r.message && frappe.set_route("Form", "Material Request", r.message));
+				}, __("Production"));
 				frm.add_custom_button(__("New Cutting Plan"), () => frappe.new_doc("Cutting Plan", { estimate: frm.doc.name }), __("Production"));
 				frm.add_custom_button(__("Production Status"), () => frappe.set_route("query-report", "Production Status"), __("Production"));
 			}

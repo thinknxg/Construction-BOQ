@@ -71,6 +71,7 @@ def make_quotation(source_name, target_doc=None):
             "qty": qty, "uom": (info.stock_uom if info else "Nos"),
             "price_list_rate": rate, "rate": rate, "work_type": label,
             "size_width": flt(w.get("width")), "size_height": flt(w.get("height")),
+            "product_design": w.get("product_design"),
         })
     return q
 

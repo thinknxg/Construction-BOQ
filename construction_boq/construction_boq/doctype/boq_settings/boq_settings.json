@@ -59,6 +59,17 @@
    "options": "Estimate Quantity Rule",
    "label": "Estimate Quantity Rules",
    "description": "Components of an Item Group get their Qty automatically from their Work Title: basis / divisor x multiplier."
+  },
+  {
+   "fieldname": "production_section",
+   "fieldtype": "Section Break",
+   "label": "Production & Dispatch"
+  },
+  {
+   "fieldname": "require_qc_before_dispatch",
+   "fieldtype": "Check",
+   "label": "Require Passed Fabrication Inspection Before Dispatch",
+   "description": "A Delivery Note line from a Sales Order item with a Work Order can be submitted only when that Work Order has a Passed inspection and no Failed one."
   }
  ],
  "permissions": [

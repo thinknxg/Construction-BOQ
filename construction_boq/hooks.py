@@ -317,3 +317,11 @@ after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.
 doc_events.setdefault("Job Card", {})["before_validate"] = "construction_boq.utils.production.job_card_fill"
 doctype_js["Job Card"] = "public/js/job_card_production.js"
 doctype_js["Fabrication Inspection"] = "public/js/fabrication_inspection.js"
+
+
+# --- Phase 7: sales -> production -> dispatch -> installation ---
+after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.sales_flow.setup"]
+doc_events.setdefault("Delivery Note", {})["before_submit"] = "construction_boq.utils.sales_flow.delivery_note_gate"
+doc_events.setdefault("Installation Note", {})["before_validate"] = "construction_boq.utils.sales_flow.installation_prefill"
+doc_events["Installation Note"]["before_submit"] = "construction_boq.utils.sales_flow.installation_gate"
+doctype_js["Sales Order"] = "public/js/sales_order_production.js"
