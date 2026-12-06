@@ -20,6 +20,8 @@
   "glass_section",
   "glass_width_formula",
   "glass_height_formula",
+  "glass_formulas_section",
+  "glass_formulas",
   "params_section",
   "parameters",
   "rules_section",
@@ -122,6 +124,18 @@
    "fieldtype": "Data",
    "label": "Glass Height Formula (mm)",
    "default": "PH"
+  },
+  {
+   "fieldname": "glass_formulas_section",
+   "fieldtype": "Section Break",
+   "label": "Glass Formulas by Opening / Glass Type"
+  },
+  {
+   "fieldname": "glass_formulas",
+   "fieldtype": "Table",
+   "options": "Profile System Glass Formula",
+   "label": "Glass Formulas",
+   "description": "Overrides for specific opening types or glass types; the two formulas above apply to everything else"
   },
   {
    "fieldname": "params_section",

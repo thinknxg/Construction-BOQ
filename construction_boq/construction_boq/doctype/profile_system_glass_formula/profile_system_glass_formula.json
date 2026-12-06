@@ -1,0 +1,56 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "opening_type",
+  "glass_type",
+  "width_formula",
+  "height_formula"
+ ],
+ "fields": [
+  {
+   "fieldname": "opening_type",
+   "fieldtype": "Link",
+   "options": "Opening Type",
+   "label": "Opening Type",
+   "in_list_view": 1,
+   "description": "Blank = any opening"
+  },
+  {
+   "fieldname": "glass_type",
+   "fieldtype": "Link",
+   "options": "Glass Type",
+   "label": "Glass Type",
+   "in_list_view": 1,
+   "description": "Blank = any glass"
+  },
+  {
+   "fieldname": "width_formula",
+   "fieldtype": "Data",
+   "label": "Glass Width Formula",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "height_formula",
+   "fieldtype": "Data",
+   "label": "Glass Height Formula",
+   "in_list_view": 1,
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Profile System Glass Formula",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "permissions": []
+}

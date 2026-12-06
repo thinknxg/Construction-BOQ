@@ -1,0 +1,14 @@
+{
+ "doctype": "Report",
+ "name": "Glass Order",
+ "report_name": "Glass Order",
+ "ref_doctype": "Estimate",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Construction BOQ",
+ "roles": [
+  {"role": "System Manager"},
+  {"role": "BOQ Manager"},
+  {"role": "BOQ Estimator"}
+ ]
+}

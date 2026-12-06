@@ -98,14 +98,32 @@ def cutting_list(layout, rules, params=None):
 	return sorted(out, key=lambda r: (r["profile"] or "", r["piece"] or "", -r["length_mm"]))
 
 
-def glass_list(layout, width_formula, height_formula, params=None):
-	"""Glass size per panel from the Profile System's own formulas. Sizes in mm, area in m2."""
+def pick_glass_formula(overrides, opening_type, glass_type, width_formula, height_formula):
+	"""overrides: [{"opening_type","glass_type","width_formula","height_formula"}] (blank = any).
+	Most specific wins: opening + glass > opening only > glass only > the system's own formulas."""
+	best, best_score = None, -1
+	for o in overrides or []:
+		ot, gt = o.get("opening_type") or None, o.get("glass_type") or None
+		if ot and ot != opening_type or gt and gt != glass_type:
+			continue
+		score = (2 if ot else 0) + (1 if gt else 0)
+		if score > best_score:
+			best, best_score = o, score
+	if best:
+		return best["width_formula"], best["height_formula"]
+	return width_formula, height_formula
+
+
+def glass_list(layout, width_formula, height_formula, params=None, overrides=None):
+	"""Glass size per panel from the Profile System's own formulas (optionally overridden per opening / glass type).
+	Sizes in mm, area in m2."""
 	env = base_env(layout, params)
 	out = []
 	for p in layout["panels"]:
 		e = _panel_env(env, p)
+		wf, hf = pick_glass_formula(overrides, p.get("opening_type"), p.get("glass_type"), width_formula, height_formula)
 		try:
-			gw, gh = formula.evaluate(width_formula or "PW", e), formula.evaluate(height_formula or "PH", e)
+			gw, gh = formula.evaluate(wf or "PW", e), formula.evaluate(hf or "PH", e)
 		except formula.FormulaError as ex:
 			raise EngineeringError("Glass formula: {0}".format(ex))
 		if gw <= 0 or gh <= 0:

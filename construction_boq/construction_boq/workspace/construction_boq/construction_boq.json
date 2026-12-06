@@ -479,7 +479,7 @@
   {
    "type": "Card Break",
    "label": "Engineering Reports",
-   "link_count": 4,
+   "link_count": 5,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -520,6 +520,16 @@
    "label": "Profile Consumption",
    "link_type": "Report",
    "link_to": "Profile Consumption",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Glass Order",
+   "link_type": "Report",
+   "link_to": "Glass Order",
    "is_query_report": 1,
    "hidden": 0,
    "onboard": 0,

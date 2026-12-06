@@ -123,7 +123,7 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 
 ## Upgrade notes
 `bench get-app <repo> --branch <branch> && bench --site <site> migrate` runs the two post-model-sync patches
-(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`, `sales_flow_masters`, `costing_portal_masters`, `project_rates_variant`). All are idempotent.
+(`estimate_works_profile`, `estimate_quantity_rules`, `product_designer_masters`, `production_masters`, `cutting_masters`, `sales_flow_masters`, `costing_portal_masters`, `project_rates_variant`, `works_amounts_masters`). All are idempotent.
 
 ## Phase 9 – Costing, catalogue import, masters, print formats, e-mail, portal 🟡
 | Item | Status |
@@ -150,3 +150,15 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Fix: an Item Group rate propagated by the form was wrongly flagged "manual" on the next save, which froze that row against later group-rate edits | ✅ fixed, unit-tested |
 | Patch marks existing Estimate components with a variant as manual, so saved estimates never change | ✅ |
 | A template rate of 0 means "no default" (cannot be used to force a zero rate from a template) | note |
+
+## Phase 2 leftovers (branch `feature/thinknxg-erp-phase2b-estimation-masters`)
+| Item | Status |
+|---|---|
+| Works table: Unit Rate (Net Amount / Qty), Amount, Status columns; server, browser and parity-tested calculation; patch backfills old estimates | ✅ unit-tested, unverified on site |
+| Components restricted by the work's Product Category / Material Type / Profile System (item picker tick box and components-grid Item query); Profile System gets a Product Category | ✅ rule unit-tested; UI unverified |
+| Costing split: material, wastage, coating, labour, fabrication, installation, overhead, margin, discount, tax; hand-checked unit tests | ✅ unit-tested |
+| Price tiers Dealer / Contractor / Retail via Window Pricing Rule (Price List + percentages + installation) | ✅ unverified on site |
+| Fabrication Rule master (per unit / m² / perimeter / panel) feeding the cost sheet; Cutting Rule Template master with Apply to Profile System | ✅ unverified on site |
+| Catalogue import: Excel (.xlsx) and CSV, duplicate detection (exact, similar spelling, in-file) with update / skip / error policy; Glass Types added | ✅ pure parts unit-tested incl. real xlsx; DB step unverified |
+| Glass formulas per Opening Type and/or Glass Type on a Profile System; Glass Order report (by type and size, wastage, processing, supplier) | ✅ unit-tested; report unverified on site |
+| Still open from Phase 2: catalogue import for hardware, gaskets, accessories, cutting rules; Excel import of supplier prices; costing is still not fed back into Estimate / Quotation rates; Opening Type has no further attributes | ⬜ |

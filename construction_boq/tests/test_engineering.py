@@ -88,6 +88,28 @@ class TestGlassHardwareConsumption(unittest.TestCase):
 		self.assertEqual((first["ref"], first["width_mm"], first["height_mm"]), ("C1R1", 865.0, 1340.0))
 		self.assertAlmostEqual(first["area_m2"], 1.1591, places=4)
 
+	def test_glass_overrides_per_opening_and_glass_type(self):
+		base = ec.glass_list(layout(), "PW", "PH", PARAMS)
+		ov = [{"opening_type": "Sliding", "glass_type": None, "width_formula": "PW - 10", "height_formula": "PH - 20"},
+			{"opening_type": None, "glass_type": "G6", "width_formula": "PW - 4", "height_formula": "PH - 4"}]
+		gl = ec.glass_list(layout(), "PW", "PH", PARAMS, ov)
+		for b, g in zip(base, gl):
+			if g["opening_type"] == "Sliding":     # opening-only row (score 2) beats the glass-only row (score 1)
+				self.assertEqual((g["width_mm"], g["height_mm"]), (b["width_mm"] - 10, b["height_mm"] - 20))
+			else:                                   # Fixed panel: only the G6 row applies
+				self.assertEqual((g["width_mm"], g["height_mm"]), (b["width_mm"] - 4, b["height_mm"] - 4))
+
+	def test_pick_glass_formula_specificity(self):
+		ov = [{"opening_type": "Slide", "glass_type": "IGU", "width_formula": "a", "height_formula": "b"},
+			{"opening_type": "Slide", "glass_type": None, "width_formula": "c", "height_formula": "d"},
+			{"opening_type": None, "glass_type": "IGU", "width_formula": "e", "height_formula": "f"}]
+		pick = lambda o, g: ec.pick_glass_formula(ov, o, g, "dw", "dh")
+		self.assertEqual(pick("Slide", "IGU"), ("a", "b"))
+		self.assertEqual(pick("Slide", "6mm"), ("c", "d"))
+		self.assertEqual(pick("Fixed", "IGU"), ("e", "f"))
+		self.assertEqual(pick("Fixed", "6mm"), ("dw", "dh"))
+		self.assertEqual(ec.pick_glass_formula(None, "Slide", None, "dw", "dh"), ("dw", "dh"))
+
 	def test_glass_default_is_clear_opening(self):
 		self.assertEqual(ec.glass_list(layout(), None, None)[0]["width_mm"], 925.0)
 

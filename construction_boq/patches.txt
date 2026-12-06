@@ -9,3 +9,4 @@ construction_boq.patches.cutting_masters
 construction_boq.patches.sales_flow_masters
 construction_boq.patches.costing_portal_masters
 construction_boq.patches.project_rates_variant
+construction_boq.patches.works_amounts_masters

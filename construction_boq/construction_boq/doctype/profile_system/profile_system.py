@@ -39,6 +39,15 @@ class ProfileSystem(Document):
 		for f in ("glass_width_formula", "glass_height_formula"):
 			if self.get(f):
 				self._check(self.get(f), "Panel", self.meta.get_label(f))
+		seen = set()
+		for g in self.glass_formulas:
+			label = _("Glass formula row {0}").format(g.idx)
+			key = (g.opening_type or "", g.glass_type or "")
+			if key in seen:
+				frappe.throw(_("{0}: another row already covers the same opening type and glass type").format(label))
+			seen.add(key)
+			self._check(g.width_formula, "Panel", label + " (width)")
+			self._check(g.height_formula, "Panel", label + " (height)")
 		for r in self.cutting_rules:
 			label = _("Cutting rule row {0}").format(r.idx)
 			self._check(r.qty_formula or "1", r.scope, label + " (qty)")

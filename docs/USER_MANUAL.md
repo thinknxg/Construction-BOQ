@@ -62,7 +62,9 @@ One Profile System per manufacturer series. Open **Profile System** and fill:
 |---|---|
 | Material Type, Manufacturer, Series | Identification |
 | Frame width (mm), Mullion width (mm) | Face widths used by the drawing and the formulas (default 50) |
+| Product Category | Optional. Leave blank if the system suits every category; otherwise Estimate works of other categories do not offer this system's profiles and hardware |
 | Glass width / height formula | Glass size in mm; blank means the clear opening |
+| **Glass Formulas** | Optional overrides of the two formulas above for one **Opening Type** and/or one **Glass Type** (e.g. a bigger glass bite for sliding sashes, or for double-glazed units). The most specific row wins: opening + glass, then opening only, then glass only, then the system formulas. Two rows cannot cover the same pair |
 | **Parameters** | Named numbers for your formulas, e.g. `sash_overlap = 25`. Names: letters, digits, underscore; the names `W H F M T IW IH NC NP CW PW PH CI RI` are reserved |
 | **Cutting Rules** | One row per piece to cut (section 5) |
 
@@ -70,12 +72,12 @@ One Profile System per manufacturer series. Open **Profile System** and fill:
 Each aluminium/uPVC/wood section is a **Profile**: code, material type, profile system, **Stock Item** (a thinkNXG ERP Item),
 **stock length (m)**, saw kerf (mm), cutting allowance (mm), waste factor %, optional cost per metre.
 
-Bulk load: **Profile list ▸ menu ▸ Download Catalogue Template**, fill the CSV, then **Import Catalogue (CSV)**.
-The import checks first and shows errors by line; it only creates/updates when the whole file is valid.
+Bulk load: **Profile list ▸ menu ▸ Download Catalogue Template**, fill it (CSV, or the same columns in an Excel `.xlsx` sheet; the first sheet is read), then **Import Catalogue (CSV / Excel)**.
+The import checks first and shows errors by line; it only creates/updates when the whole file is valid. Choose what happens when a code already exists: **Update it**, **Skip it** or **Stop with an error**. A code that differs from an existing or earlier one only by case, spaces or punctuation (`FR-1` / `fr 1` / `FR_1`) is always rejected as a duplicate, as are repeats inside the file.
 Required columns: `profile_code, material_type, profile_system, stock_length` (the profile system must belong to the material type).
 
 ### 3.5 Glass Types
-Name, category, thickness, cost and selling rate per m², **wastage %**, and a **Stock Item**.
+Name, category, thickness, cost and selling rate per m², **wastage %**, processing charge per m², and a **Stock Item**. Glass Types can be bulk loaded the same way as Profiles (**Glass Type list ▸ menu ▸ Import Catalogue**; required columns `glass_type_name, thickness_mm`).
 
 ### 3.6 Hardware Sets
 A Hardware Set belongs to a Profile System and an Opening Type; each row is an Item with a quantity formula
@@ -86,7 +88,12 @@ A Hardware Set belongs to a Profile System and an Opening Type; each row is an I
 *Colour*: name, code, **profile surcharge %**. Price rates come from standard **Price Lists / Item Prices** for profiles,
 glass and hardware. Valuation Rate is never used.
 
-### 3.8 Production masters
+### 3.8 Pricing, fabrication and cutting-rule masters
+* **Window Pricing Rule**: one per price tier (**Dealer, Contractor, Retail**). It names the **Price List** for that tier, optionally a Material Type and Product Category it applies to (the most specific rule wins), and the percentages: extra wastage, overhead, margin, discount, tax/VAT, plus installation (rate per m² and/or a fixed amount per unit). Nothing is pre-filled: enter your own values.
+* **Fabrication Rule**: extra shop cost per unit on a basis of **Per Unit**, **Per m² Area**, **Per m Perimeter** or **Per Panel** (optionally only the panels of one Opening Type), for a Material Type / Product Category or for all.
+* **Cutting Rule Template**: a reusable set of cutting rules. **Apply to Profile System** copies the rules into a system (optionally replacing its own); the system checks the formulas and that each profile belongs to it.
+
+### 3.9 Production masters
 * **Workstation** (standard thinkNXG ERP; give it an hour rate, used for labour cost) and **Operation** (the 16 fabrication stages are seeded).
 * **Manufacturing Settings**: default WIP and Finished Goods warehouses (needed to create Work Orders).
 * **Fabrication Route**: for a Material Type (and optionally a Product Category) list the Operations, Workstation and minutes per unit. A category-specific route wins over a general one.
@@ -99,8 +106,8 @@ glass and hardware. Valuation Rate is never used.
 ### 4.1 Estimate
 1. **New Estimate**: customer/lead, project title.
 2. Optional: pick a **Works Profile Template** to load works, components, Item Group rates, Variant rates and the standard **Labour / Transport rates** (confirm the replace prompt). A template is copied; changing the Estimate never changes the template, and other estimates are never touched.
-3. **Works** table: Work Title, width, height (cm), quantity. The app computes **Total LM** = ((W×Qty)+(H×Qty))÷100 and **Perimeter** = 2×(W+H)÷100 per item (example: W 120, H 100, Qty 5 → Total LM 11.00, Perimeter 4.40). The image column shows a 32 px thumbnail: the row's **Product Design drawing** when a Product Design is selected, otherwise the Work Title's profile image. Hover for a larger popup; it closes when the cursor leaves.
-4. **Components** are shown grouped by Work Title. Click a work row to highlight its section; use **Add Component** inside the section. It opens a paged, searchable item list (use % as wildcard, click a column header to sort): tick any number of items or set a Qty, optionally pick one Variant for all of them, then **Add Selected**. Selections are kept while you change page or search. The same **Bulk Selection** picker is on the Works Profile Template components table (choose the Work Title, tick the items, **Add Selected**).
+3. **Works** table: Work Title, width, height (cm), quantity. The app computes **Total LM** = ((W×Qty)+(H×Qty))÷100 and **Perimeter** = 2×(W+H)÷100 per item (example: W 120, H 100, Qty 5 → Total LM 11.00, Perimeter 4.40). Each row also shows **Unit Rate** (Net Amount ÷ Qty), **Amount** (the work's Net Amount) and a **Status** you set (Draft, Quoted, Approved, In Production, Completed, Cancelled). The image column shows a 32 px thumbnail: the row's **Product Design drawing** when a Product Design is selected, otherwise the Work Title's profile image. Hover for a larger popup; it closes when the cursor leaves.
+4. **Components** are shown grouped by Work Title. Click a work row to highlight its section; use **Add Component** inside the section. It opens a paged, searchable item list (use % as wildcard, click a column header to sort): tick any number of items or set a Qty, optionally pick one Variant for all of them, then **Add Selected**. Selections are kept while you change page or search. If the work has a Product Category, Material Type or Profile System, a tick box **Only items suitable for this work** (on by default) hides profiles and hardware that belong to other materials, systems or categories; glass, gaskets, silicone, fasteners and other items are always offered. The same restriction applies to the Item field of the components grid. The same **Bulk Selection** picker is on the Works Profile Template components table (choose the Work Title, tick the items, **Add Selected**).
 5. **Item Group Rates** table: one rate per Item Group for this project. Components take that rate automatically. If you type a rate on a component yourself it is flagged manual and is never overwritten. Use **Add Missing Item Group Rates** to list groups still without a rate.
 6. **Variant Rates (this project)** table, the same idea for variants: a rate per Estimate Variant. A component with that variant takes it as its Variant Amount (it beats the Estimate Variant master, which is only the starting value when the project has no rate). Editing a project Variant Rate updates every component of that variant that was not hand-priced; an amount you type on a component is kept.
    **Project Rates: Labour & Transport**: the two rates under the Works table. A template can supply them as defaults; change them here for *this project only* and every row of the Works table takes the new rate at once. You can still edit a single row afterwards, and that edit stays until you change the project rate again. Rows added later start at the project rate.
@@ -123,11 +130,28 @@ From a Product Design or an Estimate: **Engineering** menu →
 * *Hardware Schedule*: items and quantities per opening.
 * *Profile Consumption*: cut length + kerf + allowance, plus waste %, and **indicative** bars. (Real bar nesting is the Cutting Plan.)
 
+The **Glass Order** report (workspace ▸ Engineering Reports) lists panes grouped by Glass Type and size for an Estimate, a Sales Order or one Product Design. Each type has a total row: net area, the Glass Type's wastage %, the **order area**, the processing charge (net area × processing charge per m²) and the supplier. Panels with no Glass Type are listed last so they can be fixed before ordering.
+
 For an Estimate the quantities are multiplied by each Work's quantity.
 
 ### 4.4 Cost Sheet
-Product Design ▸ **Engineering ▸ New Cost Sheet**: choose the **Price List**, optional **Colour**, units, overhead %, margin %; save, then **Calculate**.
-Material is priced from the Price List (fallback: the Profile's cost per metre). The colour surcharge applies to profile rows only. Labour = route minutes × Workstation hour rate. Result: unit cost, unit selling price, totals. Print with **Product Costing Sheet**.
+Product Design ▸ **Engineering ▸ New Cost Sheet**: choose a **Price Tier** (or a **Pricing Rule**) and optional **Colour** and units; the rule fills the Price List, wastage, overhead, margin, discount, tax and installation values, which you can still edit. Save, then **Calculate**.
+Material is priced from the Price List (fallback: the Profile's cost per metre). The colour surcharge applies to profile rows only. Labour = route minutes × Workstation hour rate. The sheet is split into **material, wastage, coating, labour, fabrication, installation, overhead, margin, discount and tax**:
+
+| Part | How it is worked out |
+|---|---|
+| Material | Price List rate (or Profile cost per metre) × BOM quantity |
+| Wastage | Extra wastage % × material (keep 0 if Profile / Glass wastage is already in the quantities) |
+| Coating | Colour surcharge % × profile rows |
+| Labour | Route minutes × Workstation hour rate |
+| Fabrication | Sum of the matching Fabrication Rules |
+| Installation | Area (m²) × rate per m² + fixed amount per unit |
+| Overhead | % of everything above |
+| Margin | % of the cost (after overhead) |
+| Discount | % of the price before discount |
+| Tax | % of the discounted price; the unit selling price includes it |
+
+Print with **Product Costing Sheet**.
 If an item has no rate, the message lists exactly which items to price.
 
 ### 4.5 BOM

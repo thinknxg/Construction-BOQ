@@ -37,7 +37,8 @@ def design_engineering(design):
 	system, params, rules = _system_rules(doc.profile_system)
 	try:
 		cut = ec.cutting_list(layout, rules, params)
-		glass = ec.glass_list(layout, system.glass_width_formula, system.glass_height_formula, params)
+		glass = ec.glass_list(layout, system.glass_width_formula, system.glass_height_formula, params,
+			[{"opening_type": g.opening_type, "glass_type": g.glass_type, "width_formula": g.width_formula, "height_formula": g.height_formula} for g in system.glass_formulas])
 		hardware = ec.hardware_list(layout, _hardware_sets(doc.profile_system), params)
 	except ec.EngineeringError as e:
 		frappe.throw(_("{0} ({1})").format(str(e), doc.name))

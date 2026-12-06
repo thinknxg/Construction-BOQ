@@ -18,3 +18,23 @@ class TestCosting(IntegrationTestCase):
 
 	def test_catalogue_template_header(self):
 		self.assertTrue(catalogue_importer.template().startswith("profile_code,material_type,profile_system,stock_length"))
+
+
+class TestCostingMasters(IntegrationTestCase):
+	def test_pricing_rule_rejects_bad_percentages(self):
+		for kw in ({"discount_percent": 120}, {"tax_percent": -1}, {"installation_fixed": -5}):
+			r = frappe.get_doc(dict({"doctype": "Window Pricing Rule", "rule_name": "_T bad", "price_tier": "Dealer", "price_list": "Standard Selling"}, **kw))
+			self.assertRaises(frappe.ValidationError, r.insert)
+
+	def test_fabrication_rule_negative_rate_and_opening_reset(self):
+		r = frappe.get_doc({"doctype": "Fabrication Rule", "rule_name": "_T neg", "basis": "Per Unit", "rate": -1})
+		self.assertRaises(frappe.ValidationError, r.insert)
+		ok = frappe.get_doc({"doctype": "Fabrication Rule", "rule_name": "_T ok", "basis": "Per Unit", "rate": 1, "opening_type": "Fixed"}).insert()
+		self.assertFalse(ok.opening_type)       # opening type only applies to Per Panel
+		ok.delete()
+
+	def test_item_picker_search_pages_and_sort_whitelist(self):
+		from construction_boq.utils import item_picker
+		r = item_picker.search_items(page_length=5, sort="drop table", direction="sideways")
+		self.assertLessEqual(len(r["rows"]), 5)
+		self.assertGreaterEqual(r["total"], len(r["rows"]))
