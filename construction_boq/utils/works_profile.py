@@ -238,6 +238,8 @@ def _apply_work_dimensions(est):
 def _apply_auto_quantities(est, dims):
 	rules = get_auto_qty_settings()["rules"]
 	for c in est.components:
+		if c.get("engineering_qty"):                 # the quantity came from the Product Design's engineering
+			continue
 		q = calc.auto_component_qty(c.get("item_group"), c.work_title, dims, rules)
 		if q is not None:
 			c.qty = q

@@ -62,8 +62,9 @@ Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not starte
 | Estimate aggregation (work quantity × per-unit result) | ✅ unverified on site |
 | Reports: Profile Cutting List, Glass Cutting List, Hardware Schedule, Profile Consumption (by Product Design or Estimate) | ✅ unverified on site |
 | Rule data for any real manufacturer system (none shipped: every system must be configured by its owner) | ⬜ by design |
-| Edge processing, glass spacers/IGU build-up, beading/gasket length rules as separate rule types | ⬜ (beading/gasket pieces can be modelled as ordinary cutting rules) |
-| Feeding computed quantities back into Estimate components / costing | ⬜ |
+| Glass build-up (IGU / laminated: panes, spacer, interlayer), edge processing (Glass Edge Process, rate and optional service Item), Glazing Schedule report; glass ordered as its panes | ✅ pure logic unit-tested; doctypes unverified on site. Curved glass is on the bounding rectangle (marked approximate) |
+| Beading and gasket rules as their own rule types (glass size variables GW / GH, sides, adjust, multiplier, waste); GW / GH also in panel cutting rules and hardware sets | ✅ unit-tested; skip curved / sloping panels (use cutting rules with ARCL / SLOPE / ELLI) |
+| Feeding computed quantities back into Estimate components (Apply Engineering Quantities, marked rows, update / remove on rerun, typed rows protected) and costing (spacers, film, gaskets and edge Items join the BOM and the cost sheet) | ✅ plan logic unit-tested; DB step unverified on site |
 | Nesting onto stock bars, remnants, optimisation | ⬜ Phase 6 (consumption here is only indicative) |
 
 Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom adds `CW`; Panel adds `PW PH CW CI RI`.

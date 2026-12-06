@@ -56,3 +56,69 @@ class IntegrationTestEngineering(IntegrationTestCase):
 		e = engineering.estimate_engineering(est)
 		top = next(r for r in e["cutting"] if r["piece"] == "Frame top/bottom")
 		self.assertEqual(top["qty"], 6)  # 2 pieces x 3 units
+
+
+def _item(code, uom):
+	if not frappe.db.exists("Item", code):
+		frappe.get_doc({"doctype": "Item", "item_code": code, "item_name": code, "item_group": "All Item Groups", "stock_uom": uom, "is_stock_item": 0}).insert()
+	return code
+
+
+class IntegrationTestGlazing(IntegrationTestCase):
+	"""Glass build-up, edge processing, beading and gasket rules on a saved Profile System (test data, not a manufacturer's)."""
+
+	def setUp(self):
+		self.design = system_with_rules()
+		for code in ("T-GL6", "T-IGU"):
+			if not frappe.db.exists("Glass Type", code):
+				frappe.get_doc({"doctype": "Glass Type", "glass_type_name": code, "thickness_mm": 6, "item": _item("T-ITEM-" + code, "Square Meter")}).insert()
+		if not frappe.db.exists("Glass Edge Process", "T-Seam"):
+			frappe.get_doc({"doctype": "Glass Edge Process", "process_name": "T-Seam", "rate_per_m": 1.5, "item": _item("T-EDGE", "Meter")}).insert()
+		igu = frappe.get_doc("Glass Type", "T-IGU")
+		igu.edge_process = "T-Seam"
+		igu.set("layers", [{"layer_type": "Pane", "glass_type": "T-GL6"}, {"layer_type": "Spacer", "item": _item("T-SPACER", "Meter"), "thickness_mm": 12, "inset_mm": 4},
+			{"layer_type": "Pane", "glass_type": "T-GL6"}])
+		igu.save()
+		self.igu = igu
+
+	def test_build_up_thickness_and_validation(self):
+		self.assertEqual(self.igu.build_thickness_mm, 24)                       # panes take the component thickness (6 + 12 + 6)
+		bad = frappe.get_doc("Glass Type", "T-GL6")
+		bad.append("layers", {"layer_type": "Pane", "glass_type": "T-IGU"})
+		bad.append("layers", {"layer_type": "Pane", "glass_type": "T-GL6"})
+		self.assertRaises(frappe.ValidationError, bad.save)                     # a pane cannot itself have a build-up / contain itself
+
+	def test_engineering_expands_the_unit(self):
+		d = self.design
+		d.default_glass_type = "T-IGU"
+		d.save()
+		s = frappe.get_doc("Profile System", "T-DESIGN-SYS")
+		s.set("glazing_rules", [
+			{"rule_type": "Beading", "piece": "Bead", "profile": "T-SA", "sides": "All Sides", "adjust_mm": 2, "multiplier": 1, "angle_1": 45, "angle_2": 45, "joint_type": "Mitre"},
+			{"rule_type": "Gasket", "piece": "Gasket", "item": _item("T-GASKET", "Meter"), "sides": "All Sides", "multiplier": 2, "waste_percent": 5}])
+		s.save()
+		e = engineering.design_engineering(d)
+		self.assertTrue(any(r["component_type"] == "Beading" for r in e["cutting"]))
+		self.assertEqual({p["glass_type"] for p in e["glazing"]["panes"]}, {"T-GL6"})
+		self.assertTrue(e["glazing"]["spacers"] and e["glazing"]["edges"] and e["gaskets"])
+		rows = engineering.with_consumption(e)["glazing_rows"]
+		self.assertTrue({"Pane", "Spacer", "Edge processing", "Gasket"} <= {r["category"] for r in rows})
+
+	def test_glazing_rule_needs_its_profile_or_item(self):
+		s = frappe.get_doc("Profile System", "T-DESIGN-SYS")
+		s.set("glazing_rules", [{"rule_type": "Gasket", "piece": "G", "sides": "All Sides", "multiplier": 1}])
+		self.assertRaises(frappe.ValidationError, s.save)
+
+	def test_apply_engineering_quantities_to_estimate(self):
+		from construction_boq.construction_boq.doctype.estimate.test_estimate import setup_catalog
+		d = self.design
+		d.approve()
+		items = setup_catalog()
+		est = frappe.get_doc({"doctype": "Estimate", "project_title": "feed", "works": [{"work_title": items["SW"], "product_design": d.name, "qty": 2}]}).insert()
+		first = est.apply_engineering()
+		self.assertGreater(first["added"], 0)
+		est.save()
+		fed = [c for c in est.components if c.engineering_qty]
+		self.assertTrue(fed)
+		est.apply_engineering()                                                # a second run updates the same rows
+		self.assertEqual(len([c for c in est.components if c.engineering_qty]), len(fed))

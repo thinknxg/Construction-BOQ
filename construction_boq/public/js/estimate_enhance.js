@@ -154,6 +154,24 @@ frappe.provide("construction_boq.estimate");
 	};
 
 	// Take the selling price (Net Price per unit) of the newest cost sheet of a tier for every work that has a Product Design.
+	E.apply_engineering = function (frm) {
+		frappe.prompt([
+			{ fieldname: "price_list", label: __("Price List for new rows (optional)"), fieldtype: "Link", options: "Price List",
+				description: __("Fills the rate of added rows. Without it, rows take their Item Group rate or stay at 0.") },
+			{ fieldname: "replace", label: __("Remove rows from an earlier run that are no longer needed"), fieldtype: "Check", default: 1 },
+		], (v) => {
+			frm.call({ doc: frm.doc, method: "apply_engineering", args: { price_list: v.price_list, replace: v.replace ? 1 : 0 } }).then((r) => {
+				const m = r.message || {};
+				frm.dirty();
+				frm.refresh_field("components");
+				let html = __("Added {0}, updated {1}, removed {2} component rows. Save to recalculate the amounts.", [m.added, m.updated, m.removed]);
+				if ((m.kept_manual || []).length) html += "<br><br>" + __("Left alone (you typed these):") + "<br>" + m.kept_manual.join("<br>");
+				if ((m.no_rate || []).length) html += "<br><br>" + __("No price in the Price List:") + "<br>" + m.no_rate.join("<br>");
+				frappe.msgprint({ title: __("Engineering Quantities"), message: html, indicator: (m.no_rate || []).length ? "orange" : "green" });
+			});
+		}, __("Apply Engineering Quantities"), __("Apply"));
+	};
+
 	E.costing_prices = function (frm) {
 		const d = new frappe.ui.Dialog({
 			title: __("Costing Prices"),
@@ -670,6 +688,8 @@ frappe.provide("construction_boq.estimate");
 				["Profile Cutting List", "Glass Cutting List", "Hardware Schedule", "Profile Consumption"].forEach((r) => {
 					frm.add_custom_button(__(r), () => frappe.set_route("query-report", r, { estimate: frm.doc.name }), __("Engineering"));
 				});
+				frm.add_custom_button(__("Glazing Schedule"), () => frappe.set_route("query-report", "Glazing Schedule", { estimate: frm.doc.name }), __("Engineering"));
+				frm.add_custom_button(__("Apply Engineering Quantities"), () => E.apply_engineering(frm), __("Engineering"));
 				frm.add_custom_button(__("Create BOMs"), () => {
 					frappe.call({
 						method: "construction_boq.utils.production.make_boms_for_estimate",

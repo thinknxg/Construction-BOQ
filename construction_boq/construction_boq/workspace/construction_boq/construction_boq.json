@@ -340,7 +340,7 @@
   {
    "type": "Card Break",
    "label": "Windows & Doors Masters",
-   "link_count": 13,
+   "link_count": 14,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -391,6 +391,16 @@
    "label": "Glass Type",
    "link_type": "DocType",
    "link_to": "Glass Type",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Glass Edge Process",
+   "link_type": "DocType",
+   "link_to": "Glass Edge Process",
    "is_query_report": 0,
    "hidden": 0,
    "onboard": 0,
@@ -479,7 +489,7 @@
   {
    "type": "Card Break",
    "label": "Engineering Reports",
-   "link_count": 5,
+   "link_count": 6,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -510,6 +520,16 @@
    "label": "Hardware Schedule",
    "link_type": "Report",
    "link_to": "Hardware Schedule",
+   "is_query_report": 1,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Glazing Schedule",
+   "link_type": "Report",
+   "link_to": "Glazing Schedule",
    "is_query_report": 1,
    "hidden": 0,
    "onboard": 0,

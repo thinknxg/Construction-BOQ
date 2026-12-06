@@ -65,8 +65,9 @@ One Profile System per manufacturer series. Open **Profile System** and fill:
 | Product Category | Optional. Leave blank if the system suits every category; otherwise Estimate works of other categories do not offer this system's profiles and hardware |
 | Glass width / height formula | Glass size in mm; blank means the clear opening |
 | **Glass Formulas** | Optional overrides of the two formulas above for one **Opening Type** and/or one **Glass Type** (e.g. a bigger glass bite for sliding sashes, or for double-glazed units). The most specific row wins: opening + glass, then opening only, then glass only, then the system formulas. Two rows cannot cover the same pair |
-| **Parameters** | Named numbers for your formulas, e.g. `sash_overlap = 25`. Names: letters, digits, underscore; the names `W H F M T IW IH NC NP CW PW PH CI RI` are reserved |
+| **Parameters** | Named numbers for your formulas, e.g. `sash_overlap = 25`. Names: letters, digits, underscore; the names `W H F M T IW IH NC NP CW PW PH CI RI GW GH ML` and the shape variables are reserved |
 | **Cutting Rules** | One row per piece to cut (section 5) |
+| **Beading and Gasket Rules** | Rules for glass beads and glazing gaskets that follow the glass size (section 5.1) |
 
 ### 3.4 Profiles
 Each aluminium/uPVC/wood section is a **Profile**: code, material type, profile system, **Stock Item** (a thinkNXG ERP Item),
@@ -78,6 +79,15 @@ Required columns: `profile_code, material_type, profile_system, stock_length` (t
 
 ### 3.5 Glass Types
 Name, category, thickness, cost and selling rate per m², **wastage %**, processing charge per m², and a **Stock Item**. Glass Types can be bulk loaded the same way as Profiles (**Glass Type list ▸ menu ▸ Import Catalogue**; required columns `glass_type_name, thickness_mm`).
+
+**Build-up (double glazed and laminated units).** A plain glass has no layers. For an insulating or laminated unit, list its **Layers** in order, for example *Pane (6 mm clear) / Spacer / Pane (6 mm clear)*, or *Pane / Interlayer / Pane*.
+* A **Pane** layer is a plain Glass Type (it cannot have a build-up itself). Its thickness defaults to that glass's own.
+* A **Spacer** layer is an Item bought by the metre. **Set-back** is the distance of the spacer frame from the glass edge; the spacer length per unit is the perimeter of the set-back rectangle.
+* An **Interlayer** layer is an Item (PVB, SGP film) bought by the m²: one sheet of the unit size.
+* **Build-up Thickness** is filled in for you (sum of the layers); an empty Thickness takes it.
+The unit is then ordered as its panes (the Glass Order report lists the component glass types cut to the unit size), and the spacer and film go into the bill of materials and the cost sheet by their Items. Shaped glass (arch, gable, round) is calculated on its bounding rectangle and marked *approximate*: curved edges and spacers are really longer or shorter.
+
+**Edge processing.** Create **Glass Edge Process** records for your own list (seamed, ground, polished and so on): which edges (all, width only, height only), a rate per metre, and optionally a **Service Item** bought by the metre. Choose one in the Glass Type's *Edge Processing*. Every pane of that glass, or of a unit built from it, is processed; a pane's own Glass Type wins over the unit's. The processed length appears in the **Glazing Schedule** with its cost at the rate per metre; with a Service Item it is also a line of the BOM and cost sheet priced from your Price List (use one of the two, not both, or it is counted twice in your own pricing).
 
 ### 3.6 Hardware Sets
 A Hardware Set belongs to a Profile System and an Opening Type; each row is an Item with a quantity formula
@@ -155,11 +165,14 @@ From a Product Design or an Estimate: **Engineering** menu →
 * *Profile Cutting List*: piece, length (mm), quantity, angles, joint type, panel references.
 * *Glass Cutting List*: panel, glass type, width × height (mm), area.
 * *Hardware Schedule*: items and quantities per opening.
+* *Glazing Schedule*: panes (with the component glass types of a double-glazed or laminated unit), spacer bars, interlayer film, edge processing (length and cost) and gaskets. Rows marked *Approx.* are curved or sloping glass worked out on the bounding rectangle.
 * *Profile Consumption*: cut length + kerf + allowance, plus waste %, and **indicative** bars. (Real bar nesting is the Cutting Plan.)
 
 The **Glass Order** report (workspace ▸ Engineering Reports) lists panes grouped by Glass Type and size for an Estimate, a Sales Order or one Product Design. Each type has a total row: net area, the Glass Type's wastage %, the **order area**, the processing charge (net area × processing charge per m²) and the supplier. Panels with no Glass Type are listed last so they can be fixed before ordering.
 
 For an Estimate the quantities are multiplied by each Work's quantity.
+
+**Apply Engineering Quantities** (Estimate ▸ Engineering). For every Work with a Product Design, the bill of materials of one unit (profiles in metres or bars, glass or its panes, hardware, beading, gaskets, spacers, film, edge Items) times the Work quantity becomes Estimate components. Optionally choose a **Price List** to fill the rate of added rows (items with no price are listed); without one a row takes its Item Group rate. Rows made by this step are marked *From Engineering*: a second run updates them, removes the ones no longer needed (tick box) and the automatic glass and Fasteners / Silicone rules leave their quantity alone. Rows you typed are never changed, even for the same Item; they are listed so you can delete one if it is now a duplicate. The step does not save: check the rows, then Save. The quantities are totals for the Work row (already multiplied by its quantity), the same way the Total LM based rules work. A work title used with two different Product Designs is refused.
 
 ### 4.4 Cost Sheet
 Product Design ▸ **Engineering ▸ New Cost Sheet**: choose a **Price Tier** (or a **Pricing Rule**) and optional **Colour** and units; the rule fills the Price List, wastage, overhead, margin, discount, tax and installation values, which you can still edit. Save, then **Calculate**.
@@ -246,6 +259,23 @@ Illustrative rules (adapt to your system):
 | Panel (Sliding) | Sash vertical | `2` | `PH - sash_overlap` |
 
 Invalid formulas are rejected when you save the Profile System, with the name of the bad variable.
+
+Panel rules (and Hardware Set quantities) also get `GW` and `GH`: the glass size in mm from the system's glass formulas. Beading and gaskets should follow the glass, not the opening, so use these. The glass formulas themselves cannot use `GW` / `GH`.
+
+### 5.1 Beading and gasket rules (Profile System ▸ Beading and Gasket Rules)
+Two rule types of their own, applied to every rectangular panel from its glass size:
+
+| Field | Meaning |
+|---|---|
+| Rule Type | **Beading**: pieces go into the cutting list (component *Beading*, with the angles and joint). **Gasket**: a length in metres per gasket Item |
+| Beading Profile / Gasket Item | The Profile (must belong to this system) or the Item bought by the metre |
+| Sides | All sides = 2 widths + 2 heights; or only the width sides, or only the height sides |
+| Length Adjust (mm) | Added to each side of the glass (negative to shorten; beading usually sits slightly inside or outside the glass edge) |
+| Multiplier | 2 for a gasket on both faces of the glass; a whole number for beading |
+| Gasket Waste % | Added to the gasket length |
+| Frame Shape, Only for Opening | Limit the rule to one shape or one opening type |
+
+Gaskets add to the BOM, the Estimate quantities and the cost sheet by Item. **Curved or sloping panels (arch, gable, raked, round) are skipped** by these rules, because their sides are not straight: the report says which panels were skipped. Model their beading and gasket with ordinary cutting rules using `ARCL`, `SLOPE`, `ELLI`. Beading and gaskets can still be written as ordinary cutting rules if you prefer; the two ways can be mixed. No rule data for any manufacturer ships with the app.
 
 ---
 

@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-06 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "name": "Glass Type Layer",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "layer_type",
+  "glass_type",
+  "item",
+  "thickness_mm",
+  "inset_mm"
+ ],
+ "fields": [
+  {
+   "fieldname": "layer_type",
+   "fieldtype": "Select",
+   "label": "Layer",
+   "options": "Pane\nSpacer\nInterlayer",
+   "default": "Pane",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "glass_type",
+   "fieldtype": "Link",
+   "options": "Glass Type",
+   "label": "Pane Glass Type",
+   "depends_on": "eval:doc.layer_type=='Pane'",
+   "mandatory_depends_on": "eval:doc.layer_type=='Pane'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Item",
+   "depends_on": "eval:doc.layer_type!='Pane'",
+   "mandatory_depends_on": "eval:doc.layer_type!='Pane'",
+   "in_list_view": 1,
+   "description": "Spacer: bought by the metre. Interlayer (PVB / SGP film): bought by the m2."
+  },
+  {
+   "fieldname": "thickness_mm",
+   "fieldtype": "Float",
+   "label": "Thickness (mm)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "inset_mm",
+   "fieldtype": "Float",
+   "label": "Spacer Set-back (mm)",
+   "depends_on": "eval:doc.layer_type=='Spacer'",
+   "description": "Distance of the spacer frame from the glass edge, on every side"
+  }
+ ]
+}

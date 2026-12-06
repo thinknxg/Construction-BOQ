@@ -20,7 +20,8 @@
   "amount",
   "work_title",
   "rate_manual",
-  "variant_amount_manual"
+  "variant_amount_manual",
+  "engineering_qty"
  ],
  "fields": [
   {
@@ -119,13 +120,20 @@
    "label": "Variant Amount Manually Set",
    "hidden": 1,
    "no_copy": 0
+  },
+  {
+   "fieldname": "engineering_qty",
+   "fieldtype": "Check",
+   "label": "From Engineering",
+   "read_only": 1,
+   "description": "Quantity comes from the work's Product Design (Apply Engineering Quantities). It is not recalculated by the automatic quantity rules."
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-08 09:00:00.000000",
+ "modified": "2026-12-06 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Estimate Component",

@@ -18,6 +18,11 @@ COLS = {
 	"hardware": [
 		("work_title", _("Work Title"), "Link", "Item", 140), ("design", _("Design"), "Link", "Product Design", 110),
 		("item_code", _("Item"), "Link", "Item", 160), ("qty", _("Qty"), "Int", None, 70), ("refs", _("Panels"), "Data", None, 180)],
+	"glazing": [
+		("category", _("Category"), "Data", None, 110), ("unit", _("Unit / Glass Type"), "Data", None, 150), ("material", _("Material"), "Data", None, 180),
+		("width_mm", _("Width (mm)"), "Float", None, 90), ("height_mm", _("Height (mm)"), "Float", None, 90), ("qty", _("Qty"), "Int", None, 70),
+		("length_m", _("Length (m)"), "Float", None, 90), ("area_m2", _("Area (m²)"), "Float", None, 90), ("cost", _("Edge Cost"), "Currency", None, 100),
+		("approx", _("Approx. (curved)"), "Check", None, 90)],
 	"consumption": [
 		("profile", _("Profile"), "Link", "Profile", 140), ("pieces", _("Pieces"), "Int", None, 80), ("cut_length_m", _("Cut Length (m)"), "Float", None, 110),
 		("kerf_allowance_m", _("Kerf + Allowance (m)"), "Float", None, 130), ("waste_percent", _("Waste %"), "Percent", None, 80),
@@ -33,7 +38,10 @@ def run(kind, filters):
 	if filters.product_design and filters.estimate:
 		frappe.throw(_("Choose either a Product Design or an Estimate, not both"))
 	data = eng.get_engineering(filters.product_design, filters.estimate)
-	rows = data["consumption" if kind == "consumption" else kind]
+	rows = data["glazing_rows" if kind == "glazing" else "consumption" if kind == "consumption" else kind]
+	if data.get("skipped") and kind in ("glazing", "cutting"):
+		frappe.msgprint(_("Beading and gasket rules skipped curved or sloping panels: {0}. Model those with cutting rules (ARCL, SLOPE, ELLI).").format(", ".join(data["skipped"])),
+			indicator="orange", alert=True)
 	if filters.product_design:
 		rows = [dict(r, design=filters.product_design) for r in rows]
 	return columns, rows

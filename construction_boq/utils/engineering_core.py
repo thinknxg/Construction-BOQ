@@ -13,6 +13,8 @@ Formula variables
 	Mullion     : ML (length of this mullion mm; nested mullions are shorter than IH)
 	Transom     : CW (length of this transom mm: column width, or the width of the nested panel it splits)
 	Panel       : PW, PH (clear panel size mm), CW, CI (column no), RI (row no); the arch panel is "ARCH" (CI = RI = 0)
+	              GW, GH (glass size mm from the system's glass formulas: beading and gaskets follow the glass, not the opening)
+	Glass formulas use the Panel variables without GW, GH.
 A rule may name a Frame Shape (Rectangle / Arch Top / Gable Top / Raked Top / Round); it then only applies to designs of that shape.
 Rule scopes: Product (once), Mullion (per mullion), Transom (per transom), Panel (per panel, optional opening filter).
 """
@@ -21,7 +23,7 @@ import math
 from construction_boq.utils import formula
 
 BASE_VARS = ("W", "H", "F", "M", "T", "IW", "IH", "NC", "NP", "RISE", "ARCL", "ARCO", "SLOPE", "SLOPEO", "SANG", "ELLO", "ELLI")
-SCOPE_VARS = {"Product": (), "Mullion": ("ML",), "Transom": ("CW",), "Panel": ("PW", "PH", "CW", "CI", "RI")}
+SCOPE_VARS = {"Product": (), "Mullion": ("ML",), "Transom": ("CW",), "Glass": ("PW", "PH", "CW", "CI", "RI"), "Panel": ("PW", "PH", "CW", "CI", "RI", "GW", "GH")}
 
 
 class EngineeringError(ValueError):
@@ -52,9 +54,12 @@ def _ref(p):
 	return p.get("ref") or "C{0}R{1}".format(p["column_no"], p["row_no"])
 
 
-def _panel_env(env, p):
+def _panel_env(env, p, glass=None):
 	e = dict(env)
 	e.update({"PW": p["width"] * 10, "PH": p["height"] * 10, "CW": p["width"] * 10, "CI": p["column_no"], "RI": p["row_no"]})
+	g = (glass or {}).get(_ref(p))
+	if g:
+		e.update({"GW": g["width_mm"], "GH": g["height_mm"]})
 	return e
 
 
@@ -65,7 +70,7 @@ def _eval(rule, expr_key, env, what):
 		raise EngineeringError("Rule '{0}' ({1}): {2}".format(rule.get("piece") or rule.get("profile"), what, e))
 
 
-def _instances(rule, layout, env):
+def _instances(rule, layout, env, glass=None):
 	scope = rule.get("scope") or "Product"
 	if scope == "Product":
 		yield env, "Product"
@@ -83,7 +88,7 @@ def _instances(rule, layout, env):
 		for p in layout["panels"]:
 			if rule.get("opening_type") and rule["opening_type"] != p.get("opening_type"):
 				continue
-			yield _panel_env(env, p), _ref(p)
+			yield _panel_env(env, p, glass), _ref(p)
 	else:
 		raise EngineeringError("Unknown rule scope {0}".format(scope))
 
@@ -92,15 +97,20 @@ def _round(v, n=1):
 	return round(v + 0.0, n)
 
 
-def cutting_list(layout, rules, params=None):
-	"""One row per distinct (profile, piece, length, angles); qty summed over all instances."""
+def glass_by_ref(glass_rows):
+	return {r["ref"]: r for r in glass_rows or []}
+
+
+def cutting_list(layout, rules, params=None, glass=None):
+	"""One row per distinct (profile, piece, length, angles); qty summed over all instances.
+	glass: glass_by_ref(glass_list(...)); gives Panel rules the GW / GH variables."""
 	env = base_env(layout, params)
 	grouped = {}
 	shape = layout.get("shape") or "Rectangle"
 	for rule in rules:
 		if rule.get("frame_shape") and rule["frame_shape"] != shape:
 			continue
-		for e, ref in _instances(rule, layout, env):
+		for e, ref in _instances(rule, layout, env, glass):
 			qty = _eval(rule, "qty_formula", e, "qty")
 			length = _eval(rule, "length_formula", e, "length")
 			if qty < 0 or qty != int(qty):
@@ -160,7 +170,7 @@ def glass_list(layout, width_formula, height_formula, params=None, overrides=Non
 	return out
 
 
-def hardware_list(layout, hardware_sets, params=None):
+def hardware_list(layout, hardware_sets, params=None, glass=None):
 	"""hardware_sets: [{"name", "opening_type", "items": [{"item_code", "qty_formula"}]}] -> grouped item quantities.
 	A panel uses the set named in its "hardware_set" when it has one, otherwise the set for its opening type.
 	A panel's own handle_item / lock_item (one each) are added on top of the set."""
@@ -174,7 +184,7 @@ def hardware_list(layout, hardware_sets, params=None):
 
 	by_name = {hs.get("name"): hs for hs in hardware_sets if hs.get("name")}
 	for p in layout["panels"]:
-		e = _panel_env(env, p)
+		e = _panel_env(env, p, glass)
 		ref = _ref(p)
 		if p.get("hardware_set"):
 			chosen = [by_name[p["hardware_set"]]] if p["hardware_set"] in by_name else []
@@ -227,3 +237,105 @@ def consumption(cut_rows, profiles):
 def scale(rows, factor, keys=("qty",)):
 	"""Multiply quantities (e.g. by the number of units ordered)."""
 	return [dict(r, **{k: r[k] * factor for k in keys if k in r}) for r in rows]
+
+
+# ---- beading and gasket rules (their own rule types, driven by the glass size) ----
+
+SIDES = ("All Sides", "Width Sides", "Height Sides")
+SHAPED = ("Arch", "Slope", "Ellipse")
+
+
+def glazing_rules(layout, glass_rows, rules):
+	"""rules: [{"rule_type": "Beading"|"Gasket", "frame_shape", "opening_type", "piece", "profile", "item", "sides", "adjust_mm",
+	"multiplier", "waste_percent", "angle_1", "angle_2", "joint_type"}].
+	Each rectangular panel has two width sides (GW + adjust) and two height sides (GH + adjust).
+	Beading becomes cutting rows (qty = pieces x multiplier); a gasket becomes a length per item in metres (x multiplier, + waste %).
+	Panels with a curved or sloping edge are skipped and listed in `skipped`: model those with ordinary cutting rules (ARCL, SLOPE, ELLI).
+	Returns (cutting_rows, gasket_rows, skipped_refs)."""
+	by_ref = glass_by_ref(glass_rows)
+	shape = layout.get("shape") or "Rectangle"
+	beads, gaskets, skipped = {}, {}, []
+	for rule in rules or []:
+		if rule.get("frame_shape") and rule["frame_shape"] != shape:
+			continue
+		kind = rule.get("rule_type")
+		if kind not in ("Beading", "Gasket"):
+			raise EngineeringError("Glazing rule '{0}': unknown rule type {1}".format(rule.get("piece"), kind))
+		sides = rule.get("sides") or "All Sides"
+		if sides not in SIDES:
+			raise EngineeringError("Glazing rule '{0}': unknown sides {1}".format(rule.get("piece"), sides))
+		mult = rule.get("multiplier") if rule.get("multiplier") not in (None, "") else 1
+		if mult <= 0:
+			raise EngineeringError("Glazing rule '{0}': the multiplier must be above 0".format(rule.get("piece")))
+		if kind == "Beading" and mult != int(mult):
+			raise EngineeringError("Glazing rule '{0}': a beading multiplier must be a whole number".format(rule.get("piece")))
+		for p in layout["panels"]:
+			if rule.get("opening_type") and rule["opening_type"] != p.get("opening_type"):
+				continue
+			ref = _ref(p)
+			if p.get("shape") in SHAPED:
+				if ref not in skipped:
+					skipped.append(ref)
+				continue
+			g = by_ref.get(ref)
+			if not g:
+				continue
+			pieces = []
+			if sides in ("All Sides", "Width Sides"):
+				pieces.append((2, g["width_mm"] + (rule.get("adjust_mm") or 0)))
+			if sides in ("All Sides", "Height Sides"):
+				pieces.append((2, g["height_mm"] + (rule.get("adjust_mm") or 0)))
+			for n, length in pieces:
+				if length <= 0:
+					raise EngineeringError("Glazing rule '{0}' gives a length of {1:g} mm for {2}".format(rule.get("piece"), length, ref))
+				if kind == "Beading":
+					key = (rule.get("profile"), rule.get("piece"), "Beading", _round(length), rule.get("angle_1") or 0, rule.get("angle_2") or 0, rule.get("joint_type") or "")
+					row = beads.setdefault(key, {"profile": key[0], "piece": key[1], "component_type": "Beading", "length_mm": key[3], "angle_1": key[4],
+						"angle_2": key[5], "joint_type": key[6], "qty": 0, "refs": []})
+					row["qty"] += int(n * mult)
+					row["refs"].append(ref)
+				else:
+					row = gaskets.setdefault(rule.get("item"), {"item_code": rule.get("item"), "length_m": 0.0, "pieces": 0, "refs": []})
+					row["length_m"] += n * length * mult * (1 + (rule.get("waste_percent") or 0) / 100.0) / 1000.0
+					row["pieces"] += int(n * mult)
+					if ref not in row["refs"]:
+						row["refs"].append(ref)
+	cut = []
+	for r in beads.values():
+		r["refs"] = ", ".join(dict.fromkeys(r["refs"]))
+		cut.append(r)
+	gk = []
+	for r in gaskets.values():
+		r["length_m"] = round(r["length_m"], 3)
+		r["refs"] = ", ".join(r["refs"])
+		gk.append(r)
+	return sorted(cut, key=lambda r: (r["profile"] or "", r["piece"] or "", -r["length_mm"])), sorted(gk, key=lambda r: r["item_code"] or ""), skipped
+
+
+def merge_cutting(*lists):
+	"""Combine cutting lists, summing rows that are the same piece."""
+	acc = {}
+	for rows in lists:
+		for r in rows:
+			key = (r["profile"], r["piece"], r.get("component_type"), r["length_mm"], r.get("angle_1") or 0, r.get("angle_2") or 0, r.get("joint_type") or "")
+			a = acc.get(key)
+			if a is None:
+				acc[key] = dict(r)
+			else:
+				a["qty"] += r["qty"]
+				a["refs"] = ", ".join(x for x in (a.get("refs"), r.get("refs")) if x)
+	return sorted(acc.values(), key=lambda r: (r["profile"] or "", r["piece"] or "", -r["length_mm"]))
+
+
+def scale_gaskets(rows, factor):
+	return [dict(r, length_m=round(r["length_m"] * factor, 3), pieces=r["pieces"] * factor) for r in rows]
+
+
+def merge_gaskets(rows):
+	acc = {}
+	for r in rows:
+		a = acc.setdefault(r["item_code"], {"item_code": r["item_code"], "length_m": 0.0, "pieces": 0, "refs": ""})
+		a["length_m"] = round(a["length_m"] + r["length_m"], 3)
+		a["pieces"] += r["pieces"]
+		a["refs"] = ", ".join(x for x in (a["refs"], r.get("refs")) if x)
+	return sorted(acc.values(), key=lambda r: r["item_code"] or "")

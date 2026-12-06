@@ -24,7 +24,7 @@ def _glass_rows(f):
 		frappe.throw(_("Choose exactly one of Estimate, Sales Order or Product Design"))
 	if f.estimate:
 		frappe.has_permission("Estimate", "read", f.estimate, throw=True)
-		return engineering.estimate_engineering(f.estimate)["glass"]
+		return _panes(engineering.estimate_engineering(f.estimate))
 	if f.sales_order:
 		frappe.has_permission("Sales Order", "read", f.sales_order, throw=True)
 		pairs = procurement._design_qty_pairs("Sales Order", f.sales_order)
@@ -34,8 +34,13 @@ def _glass_rows(f):
 	rows, cache = [], {}
 	for design, n in pairs:
 		e = cache.get(design) or cache.setdefault(design, engineering.design_engineering(design))
-		rows += [dict(r, qty=r["qty"] * n, area_m2=round(r["area_m2"] * n, 4)) for r in e["glass"]]
+		rows += _panes(dict(e, glazing=engineering.glazing.scale(e["glazing"], n)))
 	return rows
+
+
+def _panes(eng):
+	"""Glass to order: an insulating or laminated unit is ordered as its panes (component glass types), cut to the unit size."""
+	return [{"glass_type": p["glass_type"], "width_mm": p["width_mm"], "height_mm": p["height_mm"], "qty": p["qty"], "area_m2": p["area_m2"]} for p in eng["glazing"]["panes"]]
 
 
 def execute(filters=None):

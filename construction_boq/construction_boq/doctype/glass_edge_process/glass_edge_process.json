@@ -1,0 +1,97 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-06 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "name": "Glass Edge Process",
+ "autoname": "field:process_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "quick_entry": 1,
+ "field_order": [
+  "process_name",
+  "edges",
+  "rate_per_m",
+  "item",
+  "disabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "process_name",
+   "fieldtype": "Data",
+   "label": "Edge Process",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "e.g. Seamed, Ground, Polished, Bevelled: your own list"
+  },
+  {
+   "fieldname": "edges",
+   "fieldtype": "Select",
+   "label": "Edges Processed",
+   "options": "All Edges\nWidth Edges\nHeight Edges",
+   "default": "All Edges",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "rate_per_m",
+   "fieldtype": "Currency",
+   "label": "Rate per Metre",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Service Item",
+   "description": "Optional. Bought by the metre; adds the processed length to the bill of materials and costing at this Item's price"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ]
+}

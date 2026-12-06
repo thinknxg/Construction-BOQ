@@ -1,0 +1,134 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-06 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "name": "Profile System Glazing Rule",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "rule_type",
+  "frame_shape",
+  "opening_type",
+  "piece",
+  "profile",
+  "item",
+  "sides",
+  "adjust_mm",
+  "multiplier",
+  "waste_percent",
+  "angle_1",
+  "angle_2",
+  "joint_type"
+ ],
+ "fields": [
+  {
+   "fieldname": "rule_type",
+   "fieldtype": "Select",
+   "label": "Rule Type",
+   "options": "Beading\nGasket",
+   "default": "Beading",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "frame_shape",
+   "fieldtype": "Select",
+   "options": "\nRectangle\nArch Top\nGable Top\nRaked Top\nRound",
+   "label": "Frame Shape",
+   "description": "Empty = every shape"
+  },
+  {
+   "fieldname": "opening_type",
+   "fieldtype": "Link",
+   "options": "Opening Type",
+   "label": "Only for Opening",
+   "description": "Blank = every panel"
+  },
+  {
+   "fieldname": "piece",
+   "fieldtype": "Data",
+   "label": "Piece",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "options": "Profile",
+   "label": "Beading Profile",
+   "depends_on": "eval:doc.rule_type=='Beading'",
+   "mandatory_depends_on": "eval:doc.rule_type=='Beading'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Gasket Item",
+   "depends_on": "eval:doc.rule_type=='Gasket'",
+   "mandatory_depends_on": "eval:doc.rule_type=='Gasket'",
+   "in_list_view": 1,
+   "description": "Bought by the metre"
+  },
+  {
+   "fieldname": "sides",
+   "fieldtype": "Select",
+   "label": "Sides",
+   "options": "All Sides\nWidth Sides\nHeight Sides",
+   "default": "All Sides",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "adjust_mm",
+   "fieldtype": "Float",
+   "label": "Length Adjust (mm)",
+   "default": "0",
+   "description": "Added to the glass width / height of each side. Negative to shorten."
+  },
+  {
+   "fieldname": "multiplier",
+   "fieldtype": "Float",
+   "label": "Multiplier",
+   "default": "1",
+   "description": "2 for a gasket on both faces of the glass or beading on both sides. Whole number for beading."
+  },
+  {
+   "fieldname": "waste_percent",
+   "fieldtype": "Percent",
+   "label": "Gasket Waste %",
+   "depends_on": "eval:doc.rule_type=='Gasket'"
+  },
+  {
+   "fieldname": "angle_1",
+   "fieldtype": "Float",
+   "label": "Angle 1",
+   "default": "45",
+   "depends_on": "eval:doc.rule_type=='Beading'"
+  },
+  {
+   "fieldname": "angle_2",
+   "fieldtype": "Float",
+   "label": "Angle 2",
+   "default": "45",
+   "depends_on": "eval:doc.rule_type=='Beading'"
+  },
+  {
+   "fieldname": "joint_type",
+   "fieldtype": "Select",
+   "label": "Joint",
+   "options": "\nMitre\nButt\nMechanical\nWelded",
+   "default": "Mitre",
+   "depends_on": "eval:doc.rule_type=='Beading'"
+  }
+ ]
+}

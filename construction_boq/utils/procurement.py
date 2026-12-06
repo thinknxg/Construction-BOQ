@@ -16,13 +16,16 @@ def _design_qty_pairs(source, name):
 
 
 def _engineering(pairs):
-	cache, cut, glass, hw = {}, [], [], []
+	cache, cut, glass, hw, gaskets, parts = {}, [], [], [], [], []
 	for d, n in pairs:
 		e = cache.get(d) or cache.setdefault(d, engineering.design_engineering(d))
 		cut += engineering.ec.scale(e["cutting"], n)
 		glass += [dict(r, qty=r["qty"] * n, area_m2=round(r["area_m2"] * n, 4)) for r in e["glass"]]
 		hw += engineering.ec.scale(e["hardware"], n)
-	return engineering.with_consumption({"cutting": cut, "glass": glass, "hardware": hw})
+		gaskets += engineering.ec.scale_gaskets(e["gaskets"], n)
+		parts.append(engineering.glazing.scale(e["glazing"], n))
+	return engineering.with_consumption({"cutting": cut, "glass": glass, "hardware": hw, "gaskets": engineering.ec.merge_gaskets(gaskets),
+		"glazing": engineering.glazing.merge(engineering.glazing.concat(parts)), "skipped": []})
 
 
 def _plan_bars(source, name):
@@ -42,9 +45,11 @@ def materials_for_engineering(eng):
 	"""BOM rows (stock UOM) for an engineering result that already has consumption; raises with every data problem listed."""
 	codes = {c["profile"] for c in eng["consumption"]}
 	profiles = {p.name: {"item": p.item, "stock_uom": None} for p in frappe.get_all("Profile", filters={"name": ["in", list(codes) or [""]]}, fields=["name", "item"])}
+	names = bom_builder.glass_type_names(eng)
 	gts = {g.name: {"item": g.item, "stock_uom": None, "wastage_percent": g.wastage_percent}
-		for g in frappe.get_all("Glass Type", filters={"name": ["in", [x["glass_type"] for x in eng["glass"] if x["glass_type"]] or [""]]}, fields=["name", "item", "wastage_percent"])}
-	items = [v["item"] for v in list(profiles.values()) + list(gts.values())] + [h["item_code"] for h in eng["hardware"]]
+		for g in frappe.get_all("Glass Type", filters={"name": ["in", list(names) or [""]]}, fields=["name", "item", "wastage_percent"])}
+	extra = bom_builder.extra_items(eng)
+	items = [v["item"] for v in list(profiles.values()) + list(gts.values())] + [h["item_code"] for h in eng["hardware"]] + extra
 	uoms = {r.name: r.stock_uom for r in frappe.get_all("Item", filters={"name": ["in", [i for i in items if i] or [""]]}, fields=["name", "stock_uom"])}
 	for v in list(profiles.values()) + list(gts.values()):
 		v["stock_uom"] = uoms.get(v["item"])

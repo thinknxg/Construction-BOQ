@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
 
-from construction_boq.utils import estimate_calc, works_profile
+from construction_boq.utils import estimate_calc, estimate_feed, works_profile
 
 
 class Estimate(Document):
@@ -22,7 +22,7 @@ class Estimate(Document):
 		        w.area = flt(w.width) * flt(w.height) / 10000
 		        areas[w.work_title] = w.area
 		for comp in self.components:
-		        if "glass" in (comp.item_name or "").lower() and areas.get(comp.work_title):
+		        if "glass" in (comp.item_name or "").lower() and areas.get(comp.work_title) and not comp.get("engineering_qty"):
 		                comp.qty = areas[comp.work_title]
 		for comp in self.components:
 			weight = flt(comp.weight)
@@ -76,3 +76,44 @@ class Estimate(Document):
 	def save_as_template(self, template_name):
 		"""Store this estimate's structure and project group rates as a new reusable template."""
 		return works_profile.template_from_estimate(self, template_name).name
+
+	@frappe.whitelist()
+	def apply_engineering(self, price_list=None, replace=1):
+		"""Set the component quantities of every Work that has a Product Design from its engineering (cutting, glass build-up, hardware,
+		beading, gaskets, spacers, edge Items): per-unit bill of materials x the Work quantity. Typed rows are never changed.
+		Rows made earlier by this step are updated; with Replace on, those no longer needed are removed. The Estimate is not saved."""
+		from construction_boq.utils import product_costing
+		by_title = {}
+		for w in self.works:
+			if not (w.get("product_design") and w.work_title and flt(w.qty) > 0):
+				continue
+			t = by_title.setdefault(w.work_title, {"design": w.product_design, "qty": 0.0})
+			if t["design"] != w.product_design:
+				frappe.throw(_("Work title {0} is used with two different Product Designs ({1}, {2}); give each design its own work title.").format(w.work_title, t["design"], w.product_design))
+			t["qty"] += flt(w.qty)
+		if not by_title:
+			frappe.throw(_("No Works row has a Product Design and a quantity"))
+		report = {"updated": 0, "added": 0, "removed": 0, "kept_manual": [], "no_rate": []}
+		for title, t in by_title.items():
+			bom = product_costing.materials_for_design(t["design"])
+			rates = product_costing._list_prices(price_list, bom) if price_list else {}
+			names = {r.name: r.item_name for r in frappe.get_all("Item", filters={"name": ["in", [b["item_code"] for b in bom] or [""]]}, fields=["name", "item_name"])}
+			plan = estimate_feed.plan([{"name": c.name, "item_code": c.item_code, "work_title": c.work_title, "engineering_qty": c.get("engineering_qty")} for c in self.components],
+				title, bom, t["qty"], bool(int(replace)))
+			rows = {c.name: c for c in self.components}
+			for name, qty in plan["update"]:
+				rows[name].qty, rows[name].engineering_qty = qty, 1
+				report["updated"] += 1
+			for name in plan["remove"]:
+				self.remove(rows[name])
+				report["removed"] += 1
+			for a in plan["add"]:
+				row = {"item_code": a["item_code"], "item_name": names.get(a["item_code"]), "qty": a["qty"], "uom": a["uom"], "work_title": title, "engineering_qty": 1}
+				if a["item_code"] in rates:
+					row["rate"] = rates[a["item_code"]]
+				elif price_list:
+					report["no_rate"].append(a["item_code"])
+				self.append("components", row)
+				report["added"] += 1
+			report["kept_manual"] += ["{0}: {1}".format(title, c) for c in plan["kept_manual"]]
+		return report

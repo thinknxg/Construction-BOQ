@@ -3,12 +3,12 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate
+from frappe.utils import flt, getdate
 
 from construction_boq.utils import engineering_core as ec
 from construction_boq.utils import formula
 
-RESERVED = set(ec.BASE_VARS) | {"PW", "PH", "CW", "CI", "RI"} | set(formula.FUNCS)
+RESERVED = set(ec.BASE_VARS) | {"PW", "PH", "CW", "CI", "RI", "GW", "GH", "ML"} | set(formula.FUNCS)
 
 
 class ProfileSystem(Document):
@@ -38,7 +38,7 @@ class ProfileSystem(Document):
 	def validate_rules(self):
 		for f in ("glass_width_formula", "glass_height_formula"):
 			if self.get(f):
-				self._check(self.get(f), "Panel", self.meta.get_label(f))
+				self._check(self.get(f), "Glass", self.meta.get_label(f))
 		seen = set()
 		for g in self.glass_formulas:
 			label = _("Glass formula row {0}").format(g.idx)
@@ -46,8 +46,8 @@ class ProfileSystem(Document):
 			if key in seen:
 				frappe.throw(_("{0}: another row already covers the same opening type and glass type").format(label))
 			seen.add(key)
-			self._check(g.width_formula, "Panel", label + " (width)")
-			self._check(g.height_formula, "Panel", label + " (height)")
+			self._check(g.width_formula, "Glass", label + " (width)")
+			self._check(g.height_formula, "Glass", label + " (height)")
 		for r in self.cutting_rules:
 			label = _("Cutting rule row {0}").format(r.idx)
 			self._check(r.qty_formula or "1", r.scope, label + " (qty)")
@@ -57,3 +57,21 @@ class ProfileSystem(Document):
 			ps = frappe.db.get_value("Profile", r.profile, "profile_system")
 			if ps and ps != self.name:
 				frappe.throw(_("{0}: profile {1} belongs to system {2}").format(label, r.profile, ps))
+		self.validate_glazing_rules()
+
+	def validate_glazing_rules(self):
+		for r in self.glazing_rules:
+			label = _("Glazing rule row {0}").format(r.idx)
+			if r.rule_type == "Beading":
+				if not r.profile:
+					frappe.throw(_("{0}: choose the Beading Profile").format(label))
+				ps = frappe.db.get_value("Profile", r.profile, "profile_system")
+				if ps and ps != self.name:
+					frappe.throw(_("{0}: profile {1} belongs to system {2}").format(label, r.profile, ps))
+				if flt(r.multiplier) != int(flt(r.multiplier)) or flt(r.multiplier) < 1:
+					frappe.throw(_("{0}: the multiplier of beading must be a whole number of at least 1").format(label))
+			else:
+				if not r.item:
+					frappe.throw(_("{0}: choose the Gasket Item").format(label))
+				if flt(r.multiplier) <= 0:
+					frappe.throw(_("{0}: the multiplier must be above 0").format(label))
