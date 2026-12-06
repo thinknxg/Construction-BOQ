@@ -1,5 +1,5 @@
 // Works Profile Template form: component rows are limited to the template's own Work Titles,
-// Item Group comes from the item, variant amount defaults from the Estimate Variant master.
+// Item Group comes from the item, colour amount defaults from the Colour master.
 frappe.ui.form.on("Works Profile Template", {
 	setup: function (frm) {
 		// Drawing thumbnail + hover popup in the works grid: shared with the Estimate (public/js/estimate_enhance.js).
@@ -18,7 +18,7 @@ frappe.ui.form.on("Works Profile Template", {
 			return { filters: Object.assign({ disabled: 0 }, g ? { item_group: g } : {}) };
 		});
 		frm.set_query("product_design", "works", () => ({ filters: { status: "Approved" } }));
-		frm.set_query("variant", "components", () => ({ filters: { disabled: 0 } }));
+		frm.set_query("colour", "components", () => ({ filters: { disabled: 0 } }));
 	},
 	refresh: function (frm) {
 		frm._boq_draw = {};
@@ -48,11 +48,11 @@ frappe.ui.form.on("Works Profile Template Component", {
 		frappe.model.set_value(cdt, cdn, "item_group", r.message.item_group);
 		frappe.model.set_value(cdt, cdn, "item_name", r.message.item_name);
 	},
-	variant: async function (frm, cdt, cdn) {
+	colour: async function (frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
-		if (!row.variant) return frappe.model.set_value(cdt, cdn, "variant_amount", 0);
-		const r = await frappe.db.get_value("Estimate Variant", row.variant, "amount");
-		frappe.model.set_value(cdt, cdn, "variant_amount", flt(r.message && r.message.amount));
+		if (!row.colour) return frappe.model.set_value(cdt, cdn, "colour_amount", 0);
+		const r = await frappe.db.get_value("Colour", row.colour, "estimate_amount");
+		frappe.model.set_value(cdt, cdn, "colour_amount", flt(r.message && r.message.estimate_amount));
 	},
 });
 
@@ -87,19 +87,19 @@ function open_bulk(frm) {
 			(await frappe.db.get_list("Item", { fields: ["name", "item_name", "item_group"], filters: { name: ["in", codes] }, limit: codes.length }) || [])
 				.forEach((i) => { items[i.name] = i; });
 			const own = {};
-			(frm.doc.variant_rates || []).forEach((r) => { own[r.variant] = flt(r.amount); });
+			(frm.doc.colour_rates || []).forEach((r) => { own[r.colour] = flt(r.amount); });
 			const vs = {};
-			if (v.variant && own[v.variant] === undefined) {
-				const r = await frappe.db.get_value("Estimate Variant", v.variant, "amount");
-				vs[v.variant] = flt(r.message && r.message.amount);
+			if (v.colour && own[v.colour] === undefined) {
+				const r = await frappe.db.get_value("Colour", v.colour, "estimate_amount");
+				vs[v.colour] = flt(r.message && r.message.estimate_amount);
 			}
 			lines.forEach((l) => {
 				const it = items[l.item_code];
 				if (!it) return;
 				frm.add_child("components", {
 					work_title: v.work_title, item_code: l.item_code, item_name: it.item_name, item_group: it.item_group,
-					qty: flt(l.qty) || 1, variant: l.variant || null,
-					variant_amount: l.variant ? (own[l.variant] !== undefined ? own[l.variant] : vs[l.variant]) : 0,
+					qty: flt(l.qty) || 1, colour: l.colour || null,
+					colour_amount: l.colour ? (own[l.colour] !== undefined ? own[l.colour] : vs[l.colour]) : 0,
 				});
 			});
 			frm.refresh_field("components");

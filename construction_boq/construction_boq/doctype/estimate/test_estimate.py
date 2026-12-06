@@ -105,19 +105,19 @@ class IntegrationTestEstimate(IntegrationTestCase):
 		self.est.save()
 		self.assertEqual(self.comp("SW", "AL").rate, 10)
 
-	def test_variant_amount_is_project_specific(self):
-		if not frappe.db.exists("Estimate Variant", "t-polish"):
-			frappe.get_doc({"doctype": "Estimate Variant", "variant_name": "t-polish", "amount": 7}).insert()
+	def test_colour_amount_is_project_specific(self):
+		if not frappe.db.exists("Colour", "t-polish"):
+			frappe.get_doc({"doctype": "Colour", "colour_name": "t-polish", "estimate_amount": 7}).insert()
 		c = self.comp("SW", "AL")
-		c.variant = "t-polish"
+		c.colour = "t-polish"
 		self.est.save()
-		self.assertEqual(c.variant_amount, 7)  # default from master for a new variant
-		c.variant_amount = 3
+		self.assertEqual(c.colour_amount, 7)  # default from master for a new colour
+		c.colour_amount = 3
 		self.est.save()
-		self.assertEqual(c.variant_amount, 3)
-		frappe.db.set_value("Estimate Variant", "t-polish", "amount", 50)
+		self.assertEqual(c.colour_amount, 3)
+		frappe.db.set_value("Colour", "t-polish", "estimate_amount", 50)
 		self.est.save()
-		self.assertEqual(c.variant_amount, 3)  # master change does not touch the project value
+		self.assertEqual(c.colour_amount, 3)  # master change does not touch the project value
 		amount = flt(c.qty) * (flt(c.rate) + 3)
 		self.assertEqual(flt(c.amount), flt(amount))
 

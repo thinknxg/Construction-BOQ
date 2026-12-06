@@ -43,7 +43,7 @@ def validate_template(doc):
 			frappe.throw(_("Row {0}: Rate cannot be negative").format(r.idx))
 	if flt(doc.get("labour_rate")) < 0 or flt(doc.get("transport_rate")) < 0:
 		frappe.throw(_("Labour Rate and Transport Rate cannot be negative"))
-	_check_variant_rates(doc.get("variant_rates") or [])
+	_check_colour_rates(doc.get("colour_rates") or [])
 	for c in doc.components:
 		if c.work_title not in titles:
 			frappe.throw(_("Row {0}: Work Title {1} is not part of this template").format(c.idx, c.work_title))
@@ -53,12 +53,12 @@ def validate_template(doc):
 				c.item_group = ig
 			elif ig and c.item_group != ig:
 				frappe.throw(_("Row {0}: Item {1} belongs to Item Group {2}, not {3}").format(c.idx, c.item_code, ig, c.item_group))
-		if flt(c.qty) < 0 or flt(c.variant_amount) < 0:
-			frappe.throw(_("Row {0}: Qty and Variant Amount cannot be negative").format(c.idx))
-		if c.variant and frappe.db.get_value("Estimate Variant", c.variant, "disabled"):
-			frappe.throw(_("Row {0}: Variant {1} is disabled").format(c.idx, c.variant))
-		if c.variant and not flt(c.variant_amount):
-			c.variant_amount = flt(frappe.db.get_value("Estimate Variant", c.variant, "amount"))
+		if flt(c.qty) < 0 or flt(c.colour_amount) < 0:
+			frappe.throw(_("Row {0}: Qty and Colour Amount cannot be negative").format(c.idx))
+		if c.colour and frappe.db.get_value("Colour", c.colour, "disabled"):
+			frappe.throw(_("Row {0}: Colour {1} is disabled").format(c.idx, c.colour))
+		if c.colour and not flt(c.colour_amount):
+			c.colour_amount = flt(frappe.db.get_value("Colour", c.colour, "estimate_amount"))
 	for w in doc.works:
 		if flt(w.width) < 0 or flt(w.height) < 0 or flt(w.qty) < 0:
 			frappe.throw(_("Row {0}: Width, Height and Quantity cannot be negative").format(w.idx))
@@ -68,16 +68,16 @@ def validate_template(doc):
 			indicator="orange", alert=True)
 
 
-def _check_variant_rates(rows):
-	names = [r.variant for r in rows]
+def _check_colour_rates(rows):
+	names = [r.colour for r in rows]
 	dup = {v for v in names if names.count(v) > 1}
 	if dup:
-		frappe.throw(_("Variant {0} has more than one rate").format(", ".join(sorted(dup))))
+		frappe.throw(_("Colour {0} has more than one rate").format(", ".join(sorted(dup))))
 	for r in rows:
 		if flt(r.amount) < 0:
-			frappe.throw(_("Row {0}: Variant Amount cannot be negative").format(r.idx))
-		if r.variant and frappe.db.get_value("Estimate Variant", r.variant, "disabled"):
-			frappe.throw(_("Row {0}: Variant {1} is disabled").format(r.idx, r.variant))
+			frappe.throw(_("Row {0}: Colour Amount cannot be negative").format(r.idx))
+		if r.colour and frappe.db.get_value("Colour", r.colour, "disabled"):
+			frappe.throw(_("Row {0}: Colour {1} is disabled").format(r.idx, r.colour))
 
 
 # --------------------------------------------------------------------------- template -> estimate
@@ -89,9 +89,9 @@ def get_template(template):
 		frappe.throw(_("Works Profile Template {0} is disabled").format(template))
 	return {
 		"works": [{k: w.get(k) for k in ("work_title", "item_name", "description", "profile_image", "product_category", "material_type", "profile_system", "product_design", "width", "height", "qty")} for w in t.works],
-		"components": [{k: c.get(k) for k in ("work_title", "item_code", "item_name", "item_group", "qty", "variant", "variant_amount")} for c in t.components],
+		"components": [{k: c.get(k) for k in ("work_title", "item_code", "item_name", "item_group", "qty", "colour", "colour_amount")} for c in t.components],
 		"item_group_rates": [{"item_group": r.item_group, "rate": flt(r.rate)} for r in t.item_group_rates],
-		"variant_rates": [{"variant": r.variant, "amount": flt(r.amount)} for r in t.get("variant_rates") or []],
+		"colour_rates": [{"colour": r.colour, "amount": flt(r.amount)} for r in t.get("colour_rates") or []],
 		"labour_rate": flt(t.get("labour_rate")),
 		"transport_rate": flt(t.get("transport_rate")),
 	}
@@ -104,18 +104,18 @@ def apply_template(est, template, replace=True):
 		est.set("works", [])
 		est.set("components", [])
 		est.set("item_group_rates", [])
-		est.set("variant_rates", [])
+		est.set("colour_rates", [])
 	have_titles = {w.work_title for w in est.works}
 	rates = {r.item_group: flt(r.rate) for r in est.item_group_rates}
 	for r in data["item_group_rates"]:
 		if r["item_group"] not in rates:
 			est.append("item_group_rates", r)
 			rates[r["item_group"]] = r["rate"]
-	vrates = {r.variant: flt(r.amount) for r in est.get("variant_rates") or []}
-	for r in data["variant_rates"]:
-		if r["variant"] not in vrates:
-			est.append("variant_rates", r)
-			vrates[r["variant"]] = r["amount"]
+	vrates = {r.colour: flt(r.amount) for r in est.get("colour_rates") or []}
+	for r in data["colour_rates"]:
+		if r["colour"] not in vrates:
+			est.append("colour_rates", r)
+			vrates[r["colour"]] = r["amount"]
 	# Copy by value: the Estimate gets its own labour / transport rate (0 in the template = no default).
 	est.labour_rate = pr.template_rate(data["labour_rate"], est.get("labour_rate"), replace)
 	est.transport_rate = pr.template_rate(data["transport_rate"], est.get("transport_rate"), replace)
@@ -129,8 +129,8 @@ def apply_template(est, template, replace=True):
 		est.append("components", {
 			"work_title": c["work_title"], "item_code": c["item_code"], "item_name": item.get("item_name"),
 			"item_group": group, "uom": item.get("stock_uom"), "weight": item.get("weight_per_unit"),
-			"qty": flt(c.get("qty")), "rate": rates.get(group, 0), "variant": c.get("variant"),
-			"variant_amount": vrates.get(c.get("variant"), flt(c.get("variant_amount"))) if c.get("variant") else 0,
+			"qty": flt(c.get("qty")), "rate": rates.get(group, 0), "colour": c.get("colour"),
+			"colour_amount": vrates.get(c.get("colour"), flt(c.get("colour_amount"))) if c.get("colour") else 0,
 		})
 	est.works_profile_template = template
 	return est
@@ -141,8 +141,8 @@ def template_from_estimate(est, template_name):
 	t = frappe.new_doc("Works Profile Template")
 	t.template_name = template_name
 	t.labour_rate, t.transport_rate = flt(est.get("labour_rate")), flt(est.get("transport_rate"))
-	for r in est.get("variant_rates") or []:
-		t.append("variant_rates", {"variant": r.variant, "amount": r.amount})
+	for r in est.get("colour_rates") or []:
+		t.append("colour_rates", {"colour": r.colour, "amount": r.amount})
 	for r in est.item_group_rates:
 		t.append("item_group_rates", {"item_group": r.item_group, "rate": r.rate})
 	for w in est.works:
@@ -151,7 +151,7 @@ def template_from_estimate(est, template_name):
 			"width": w.width, "height": w.height, "qty": w.qty})
 	for c in est.components:
 		t.append("components", {"work_title": c.work_title, "item_code": c.item_code, "item_group": c.item_group,
-			"qty": c.qty, "variant": c.variant, "variant_amount": c.variant_amount})
+			"qty": c.qty, "colour": c.colour, "colour_amount": c.colour_amount})
 	return t.insert()
 
 
@@ -165,13 +165,13 @@ def _item_groups(codes):
 
 def sync_estimate(est):
 	"""Single entry point used by Estimate.validate. Order matters:
-	item groups -> project rates -> work rates -> work dimensions -> automatic quantities -> variant amounts."""
+	item groups -> project rates -> work rates -> work dimensions -> automatic quantities -> colour amounts."""
 	_fill_item_groups(est)
 	_apply_group_rates(est)
 	_apply_work_rates(est)
 	dims = _apply_work_dimensions(est)
 	_apply_auto_quantities(est, dims)
-	_apply_variant_rates(est)
+	_apply_colour_rates(est)
 	_validate_values(est)
 
 
@@ -260,22 +260,22 @@ def _apply_work_rates(est):
 			w.set(field, v)
 
 
-def _apply_variant_rates(est):
-	"""Variant amount per row: project Variant Rate > Estimate Variant master (once, for new rows) > stored value.
+def _apply_colour_rates(est):
+	"""Colour amount per row: project Colour Rate > Colour master (once, for new rows) > stored value.
 	A hand-typed amount is flagged and never overwritten; saved rows keep their stored amount, including an intentional 0."""
 	before = est.get_doc_before_save()
-	rates = {r.variant: flt(r.amount) for r in est.get("variant_rates") or [] if r.variant}
-	old_rates = {r.variant: flt(r.amount) for r in before.get("variant_rates") or []} if before else {}
+	rates = {r.colour: flt(r.amount) for r in est.get("colour_rates") or [] if r.colour}
+	old_rates = {r.colour: flt(r.amount) for r in before.get("colour_rates") or []} if before else {}
 	old_rows = {c.name: c for c in before.components} if before else {}
 	masters = {}
 	for c in est.components:
-		if c.variant and c.variant not in masters:
-			masters[c.variant] = flt(frappe.db.get_value("Estimate Variant", c.variant, "amount"))
+		if c.colour and c.colour not in masters:
+			masters[c.colour] = flt(frappe.db.get_value("Colour", c.colour, "estimate_amount"))
 		old = old_rows.get(c.name) if c.name else None
-		c.variant_amount, c.variant_amount_manual = pr.resolve_variant_amount(
-			c.variant, c.variant_amount, c.get("variant_amount_manual"),
-			{"variant": old.variant, "amount": old.variant_amount} if old is not None else None,
-			rates, old_rates, masters.get(c.variant, 0))
+		c.colour_amount, c.colour_amount_manual = pr.resolve_colour_amount(
+			c.colour, c.colour_amount, c.get("colour_amount_manual"),
+			{"colour": old.colour, "amount": old.colour_amount} if old is not None else None,
+			rates, old_rates, masters.get(c.colour, 0))
 
 
 def _validate_values(est):
@@ -283,12 +283,12 @@ def _validate_values(est):
 		if flt(w.width) < 0 or flt(w.height) < 0 or flt(w.qty) < 0:
 			frappe.throw(_("Works row {0}: Width, Height and Quantity cannot be negative").format(w.idx))
 	for c in est.components:
-		if flt(c.qty) < 0 or flt(c.rate) < 0 or flt(c.variant_amount) < 0:
-			frappe.throw(_("Components row {0}: Qty, Rate and Variant Amount cannot be negative").format(c.idx))
+		if flt(c.qty) < 0 or flt(c.rate) < 0 or flt(c.colour_amount) < 0:
+			frappe.throw(_("Components row {0}: Qty, Rate and Colour Amount cannot be negative").format(c.idx))
 	groups = [r.item_group for r in est.item_group_rates]
 	dup = {g for g in groups if groups.count(g) > 1}
 	if dup:
 		frappe.throw(_("Item Group {0} has more than one project rate").format(", ".join(sorted(dup))))
 	if flt(est.get("labour_rate")) < 0 or flt(est.get("transport_rate")) < 0:
 		frappe.throw(_("Labour Rate and Transport Rate cannot be negative"))
-	_check_variant_rates(est.get("variant_rates") or [])
+	_check_colour_rates(est.get("colour_rates") or [])

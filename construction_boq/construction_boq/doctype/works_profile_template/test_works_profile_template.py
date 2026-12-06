@@ -27,7 +27,7 @@ class IntegrationTestWorksProfileTemplate(IntegrationTestCase):
 
 
 class IntegrationTestProjectRates(IntegrationTestCase):
-	"""Labour / Transport / Variant rates: copied from the template, then owned by each Estimate."""
+	"""Labour / Transport / Colour rates: copied from the template, then owned by each Estimate."""
 
 	def _template(self, name, labour, transport):
 		a = make_item("WPT-WIN", "Finished Goods")
@@ -66,26 +66,35 @@ class IntegrationTestProjectRates(IntegrationTestCase):
 		est.reload()
 		self.assertEqual((est.works[0].labour_rate, est.works[1].labour_rate), (110, 150))
 
-	def test_variant_rate_copied_and_independent(self):
+	def test_colour_rate_copied_and_independent(self):
 		v = "WPT-VAR"
-		if not frappe.db.exists("Estimate Variant", v):
-			frappe.get_doc({"doctype": "Estimate Variant", "variant_name": v, "amount": 10}).insert()
+		if not frappe.db.exists("Colour", v):
+			frappe.get_doc({"doctype": "Colour", "colour_name": v, "estimate_amount": 10}).insert()
 		a_item, b_item = make_item("WPT-WIN", "Finished Goods"), make_item("WPT-AL", "Aluminum")
-		t = frappe.get_doc({"doctype": "Works Profile Template", "template_name": "WPT variant", "works": [{"work_title": a_item}],
-			"variant_rates": [{"variant": v, "amount": 55}], "components": [{"work_title": a_item, "item_code": b_item, "item_group": "Aluminum", "qty": 1, "variant": v}]}).insert()
-		est = frappe.get_doc({"doctype": "Estimate", "project_title": "variant test"})
+		t = frappe.get_doc({"doctype": "Works Profile Template", "template_name": "WPT colour", "works": [{"work_title": a_item}],
+			"colour_rates": [{"colour": v, "amount": 55}], "components": [{"work_title": a_item, "item_code": b_item, "item_group": "Aluminum", "qty": 1, "colour": v}]}).insert()
+		est = frappe.get_doc({"doctype": "Estimate", "project_title": "colour test"})
 		est.apply_template(t.name)
 		est.insert()
-		self.assertEqual(est.components[0].variant_amount, 55)   # project rate beats the master (10)
-		est.variant_rates[0].amount = 70
+		self.assertEqual(est.components[0].colour_amount, 55)   # project rate beats the master (10)
+		est.colour_rates[0].amount = 70
 		est.save()
-		self.assertEqual(est.components[0].variant_amount, 70)
-		self.assertEqual(frappe.db.get_value("Works Profile Template Variant Rate", {"parent": t.name}, "amount"), 55)
-		est.components[0].variant_amount = 33                      # hand-priced: sticks
+		self.assertEqual(est.components[0].colour_amount, 70)
+		self.assertEqual(frappe.db.get_value("Works Profile Template Colour Rate", {"parent": t.name}, "amount"), 55)
+		est.components[0].colour_amount = 33                      # hand-priced: sticks
 		est.save()
-		est.variant_rates[0].amount = 90
+		est.colour_rates[0].amount = 90
 		est.save()
-		self.assertEqual(est.components[0].variant_amount, 33)
+		self.assertEqual(est.components[0].colour_amount, 33)
+
+	def test_duplicate_colour_rate_rejected(self):
+		v = "WPT-DUP"
+		if not frappe.db.exists("Colour", v):
+			frappe.get_doc({"doctype": "Colour", "colour_name": v}).insert()
+		a_item = make_item("WPT-WIN2", "Finished Goods")
+		t = frappe.get_doc({"doctype": "Works Profile Template", "template_name": "WPT dup colour", "works": [{"work_title": a_item}],
+			"colour_rates": [{"colour": v, "amount": 5}, {"colour": v, "amount": 6}]})
+		self.assertRaises(frappe.ValidationError, t.insert)
 
 	def test_negative_rates_rejected(self):
 		t = self._template("WPT neg", 150, 90)

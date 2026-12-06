@@ -2,7 +2,7 @@ import json
 import frappe
 
 WORKS = ['type', 'work_title', 'item_name', 'profile_image', 'width', 'height', 'area', 'qty', 'total_lm', 'perimeter', 'mat_price', 'labour_qty', 'labour_rate', 'labour', 'transport_qty', 'transport_rate', 'transport', 'misc', 'total_mat', 'oh_percent', 'profit_percent', 'net_amount', 'unit_rate', 'amount', 'work_status']
-COMPS = ['work_title', 'item_group', 'item_code', 'item_name', 'weight', 'qty', 'uom', 'rate', 'variant', 'variant_amount', 'amount']
+COMPS = ['work_title', 'item_group', 'item_code', 'item_name', 'weight', 'qty', 'uom', 'rate', 'colour', 'colour_amount', 'amount']
 
 
 def _cols(names):

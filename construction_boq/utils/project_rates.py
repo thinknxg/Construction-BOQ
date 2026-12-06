@@ -43,17 +43,17 @@ def template_rate(template_value, current_value, replace):
 	return current_value
 
 
-def resolve_variant_amount(variant, amount, manual, old, project_rates, old_project_rates, master_amount):
-	"""One component row. old: None (new row) or {"variant", "amount"} from the last save.
-	project_rates / old_project_rates: {variant: amount}. Returns (amount, manual).
+def resolve_colour_amount(colour, amount, manual, old, project_rates, old_project_rates, master_amount):
+	"""One component row. old: None (new row) or {"colour", "amount"} from the last save.
+	project_rates / old_project_rates: {colour: amount}. Returns (amount, manual).
 	A row is 'manual' when the user typed an amount that is neither the project rate nor what it already had."""
-	if not variant:
+	if not colour:
 		return 0.0, 0
-	reset = old is not None and old.get("variant") != variant
+	reset = old is not None and old.get("colour") != colour
 	is_new = old is None or reset
 	if reset:
 		manual, amount = 0, 0.0
-	pr = project_rates.get(variant)
+	pr = project_rates.get(colour)
 	if not is_new and _f(amount) != _f(old.get("amount")) and (pr is None or _f(amount) != _f(pr)):
 		return _f(amount), 1  # edited by the user
 	if manual:
@@ -61,7 +61,7 @@ def resolve_variant_amount(variant, amount, manual, old, project_rates, old_proj
 	if pr is not None:
 		if is_new:
 			return _f(pr), 0  # a new / re-assigned row starts at the project rate
-		if not _f(amount) or (variant in old_project_rates and _f(old_project_rates[variant]) != _f(pr)):
+		if not _f(amount) or (colour in old_project_rates and _f(old_project_rates[colour]) != _f(pr)):
 			return _f(pr), 0
 		return _f(amount), 0
 	if is_new and not _f(amount):

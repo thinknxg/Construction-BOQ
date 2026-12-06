@@ -49,9 +49,9 @@ def lm_qty(total_lm_m):
 	return round_half_up(total_lm_m, QTY_PRECISION)
 
 
-def component_amount(weight, qty, rate, variant_amount):
-	"""Existing Estimate pricing rule: (weight or 1) x qty x (rate + variant_amount)."""
-	unit = _num(rate) + _num(variant_amount)
+def component_amount(weight, qty, rate, colour_amount):
+	"""Estimate pricing rule: (weight or 1) x qty x (rate + colour_amount)."""
+	unit = _num(rate) + _num(colour_amount)
 	return (_num(weight) * _num(qty) * unit) if _num(weight) else (_num(qty) * unit)
 
 

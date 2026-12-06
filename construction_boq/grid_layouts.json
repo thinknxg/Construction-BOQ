@@ -110,12 +110,12 @@
     "sticky": 0
    },
    {
-    "fieldname": "variant",
+    "fieldname": "colour",
     "columns": 2,
     "sticky": 0
    },
    {
-    "fieldname": "variant_amount",
+    "fieldname": "colour_amount",
     "columns": 2,
     "sticky": 0
    },

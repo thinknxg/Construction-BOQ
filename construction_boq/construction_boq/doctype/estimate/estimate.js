@@ -38,14 +38,14 @@ function update_work_title_options(frm) {
 }
 
 frappe.ui.form.on('Estimate Component', {
-	variant: function(frm, cdt, cdn) {
+	colour: function(frm, cdt, cdn) {
 		var row = locals[cdt][cdn];
-		if (!row.variant) {
-			frappe.model.set_value(cdt, cdn, 'variant_amount', 0);
+		if (!row.colour) {
+			frappe.model.set_value(cdt, cdn, 'colour_amount', 0);
 			return;
 		}
-		frappe.db.get_value('Estimate Variant', row.variant, 'amount').then(function(r) {
-			frappe.model.set_value(cdt, cdn, 'variant_amount', (r.message && r.message.amount) || 0);
+		frappe.db.get_value('Colour', row.colour, 'estimate_amount').then(function(r) {
+			frappe.model.set_value(cdt, cdn, 'colour_amount', (r.message && r.message.estimate_amount) || 0);
 		});
 	}
 });
@@ -117,4 +117,13 @@ function default_component_work(frm, cdt, cdn) {
 frappe.ui.form.on('Estimate Component', {
         item_code: function(frm, cdt, cdn) { default_component_work(frm, cdt, cdn); },
         item_name: function(frm, cdt, cdn) { default_component_work(frm, cdt, cdn); }
+});
+
+frappe.ui.form.on('Estimate', {
+	setup: function(frm) {
+		// Colour is the only selector for colour-wise amounts: offer enabled colours, in the rates table and on the components
+		['components', 'colour_rates'].forEach(function(table) {
+			frm.set_query('colour', table, function() { return { filters: { disabled: 0 } }; });
+		});
+	}
 });

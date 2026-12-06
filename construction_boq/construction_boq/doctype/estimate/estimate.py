@@ -15,7 +15,7 @@ class Estimate(Document):
 		                if not comp.work_title:
 		                        comp.work_title = only[0]
 		# Works Profile: group rates, Total LM / Perimeter, automatic Fasteners & Gaskets / Silicone qty,
-		# project variant amounts (see utils/works_profile.py)
+		# project colour amounts (see utils/works_profile.py)
 		works_profile.sync_estimate(self)
 		areas = {}
 		for w in self.works:
@@ -27,8 +27,8 @@ class Estimate(Document):
 		for comp in self.components:
 			weight = flt(comp.weight)
 			qty = flt(comp.qty)
-			comp.variant_amount = flt(comp.variant_amount) if comp.variant else 0
-			rate = flt(comp.rate) + flt(comp.variant_amount)
+			comp.colour_amount = flt(comp.colour_amount) if comp.colour else 0
+			rate = flt(comp.rate) + flt(comp.colour_amount)
 			comp.amount = (weight * qty * rate) if weight else (qty * rate)
 			work_totals[comp.work_title] = work_totals.get(comp.work_title, 0) + comp.amount
 

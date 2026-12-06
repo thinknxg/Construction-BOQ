@@ -39,43 +39,43 @@ class TestLabourTransport(unittest.TestCase):
 		self.assertEqual((b["labour_rate"], template["labour_rate"]), (150.0, 150))
 
 
-class TestVariantRates(unittest.TestCase):
+class TestColourRates(unittest.TestCase):
 	def r(self, **kw):
-		a = dict(variant="V", amount=0, manual=0, old=None, project_rates={}, old_project_rates={}, master_amount=40)
+		a = dict(colour="V", amount=0, manual=0, old=None, project_rates={}, old_project_rates={}, master_amount=40)
 		a.update(kw)
-		return pr.resolve_variant_amount(**a)
+		return pr.resolve_colour_amount(**a)
 
-	def test_no_variant(self):
-		self.assertEqual(self.r(variant=None, amount=9, manual=1), (0.0, 0))
+	def test_no_colour(self):
+		self.assertEqual(self.r(colour=None, amount=9, manual=1), (0.0, 0))
 
 	def test_new_row_project_rate_wins_over_master(self):
 		self.assertEqual(self.r(project_rates={"V": 55}), (55.0, 0))
 
 	def test_new_row_falls_back_to_master_once(self):
 		self.assertEqual(self.r(), (40.0, 0))
-		self.assertEqual(self.r(old={"variant": "V", "amount": 40}, amount=40), (40.0, 0))  # saved rows keep their value
-		self.assertEqual(self.r(old={"variant": "V", "amount": 0}, amount=0), (0.0, 0))      # an intentional 0 stays 0
+		self.assertEqual(self.r(old={"colour": "V", "amount": 40}, amount=40), (40.0, 0))  # saved rows keep their value
+		self.assertEqual(self.r(old={"colour": "V", "amount": 0}, amount=0), (0.0, 0))      # an intentional 0 stays 0
 
 	def test_project_rate_edit_reaches_unedited_rows_only(self):
-		old = {"variant": "V", "amount": 55}
+		old = {"colour": "V", "amount": 55}
 		self.assertEqual(self.r(old=old, amount=55, project_rates={"V": 70}, old_project_rates={"V": 55}), (70.0, 0))
 		self.assertEqual(self.r(old=old, amount=55, manual=1, project_rates={"V": 70}, old_project_rates={"V": 55}), (55.0, 1))
 
 	def test_user_edit_becomes_manual_and_sticks(self):
-		old = {"variant": "V", "amount": 55}
+		old = {"colour": "V", "amount": 55}
 		self.assertEqual(self.r(old=old, amount=60, project_rates={"V": 55}, old_project_rates={"V": 55}), (60.0, 1))
-		self.assertEqual(self.r(old={"variant": "V", "amount": 60}, amount=60, manual=1, project_rates={"V": 99}, old_project_rates={"V": 55}), (60.0, 1))
+		self.assertEqual(self.r(old={"colour": "V", "amount": 60}, amount=60, manual=1, project_rates={"V": 99}, old_project_rates={"V": 55}), (60.0, 1))
 
 	def test_form_propagated_value_is_not_mistaken_for_a_manual_edit(self):
-		old = {"variant": "V", "amount": 55}  # browser already set 70 from the new project rate
+		old = {"colour": "V", "amount": 55}  # browser already set 70 from the new project rate
 		self.assertEqual(self.r(old=old, amount=70, project_rates={"V": 70}, old_project_rates={"V": 55}), (70.0, 0))
 
-	def test_changing_the_variant_resets_the_row(self):
-		self.assertEqual(self.r(variant="W", amount=60, manual=1, old={"variant": "V", "amount": 60}, project_rates={"W": 33}), (33.0, 0))
-		self.assertEqual(self.r(variant="W", amount=0, old={"variant": "V", "amount": 60}, master_amount=12), (12.0, 0))
+	def test_changing_the_colour_resets_the_row(self):
+		self.assertEqual(self.r(colour="W", amount=60, manual=1, old={"colour": "V", "amount": 60}, project_rates={"W": 33}), (33.0, 0))
+		self.assertEqual(self.r(colour="W", amount=0, old={"colour": "V", "amount": 60}, master_amount=12), (12.0, 0))
 
 	def test_legacy_row_without_project_rate_unchanged(self):
-		self.assertEqual(self.r(old={"variant": "V", "amount": 25}, amount=25, manual=1), (25.0, 1))
+		self.assertEqual(self.r(old={"colour": "V", "amount": 25}, amount=25, manual=1), (25.0, 1))
 
 	def test_rate_manual_rule(self):
 		self.assertEqual(pr.rate_is_manual(10, 0, 8, 10), 0)   # equals the project rate: propagated, not typed

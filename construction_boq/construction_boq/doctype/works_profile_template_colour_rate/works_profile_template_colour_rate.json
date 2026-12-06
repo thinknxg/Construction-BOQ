@@ -4,31 +4,31 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "variant",
+  "colour",
   "amount"
  ],
  "fields": [
   {
-   "fieldname": "variant",
+   "fieldname": "colour",
    "fieldtype": "Link",
-   "options": "Estimate Variant",
-   "label": "Variant",
+   "options": "Colour",
+   "label": "Colour / Finish",
    "reqd": 1,
    "in_list_view": 1
   },
   {
    "fieldname": "amount",
    "fieldtype": "Currency",
-   "label": "Variant Amount",
+   "label": "Colour Amount",
    "reqd": 1,
    "in_list_view": 1
   }
  ],
  "links": [],
- "modified": "2026-12-08 09:00:00.000000",
+ "modified": "2026-12-07 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
- "name": "Works Profile Template Variant Rate",
+ "name": "Works Profile Template Colour Rate",
  "owner": "Administrator",
  "states": [],
  "sort_field": "creation",

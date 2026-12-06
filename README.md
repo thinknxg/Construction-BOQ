@@ -124,7 +124,7 @@ See INSTALLATION.md for setup steps.
 ## Estimate: Works Profile Templates
 
 - **Works Profile Template** (Construction BOQ module): reusable set of Work Titles (each with a profile image),
-  their components (Item Group + variant + variant amount) and Item Group-wise rates. Select it on an Estimate to
+  their components (Item Group + Colour + colour amount) and Item Group-wise rates. Select it on an Estimate to
   copy everything into the project; the template is never modified by project edits and later template edits never
   change existing estimates.
 - **Item Group rates** are stored per project (Estimate > Item Group Rates) and copied onto component rows. Rates do

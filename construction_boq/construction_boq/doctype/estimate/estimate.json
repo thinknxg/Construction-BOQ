@@ -22,8 +22,8 @@
   "transport_rate",
   "item_group_rates_section",
   "item_group_rates",
-  "variant_rates_section",
-  "variant_rates",
+  "colour_rates_section",
+  "colour_rates",
   "components_view_section",
   "components_view",
   "components_grid_section",
@@ -147,15 +147,15 @@
    "description": "Applies to every row of the Works table for this project. Changing it here changes only this Estimate."
   },
   {
-   "fieldname": "variant_rates_section",
+   "fieldname": "colour_rates_section",
    "fieldtype": "Section Break",
-   "label": "Variant-wise Rates (this project)"
+   "label": "Colour-wise Rates (this project)"
   },
   {
-   "fieldname": "variant_rates",
+   "fieldname": "colour_rates",
    "fieldtype": "Table",
-   "options": "Estimate Variant Rate",
-   "label": "Variant Rates"
+   "options": "Estimate Colour Rate",
+   "label": "Colour Rates"
   }
  ],
  "grid_page_length": 50,

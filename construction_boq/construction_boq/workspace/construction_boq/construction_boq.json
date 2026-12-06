@@ -340,7 +340,7 @@
   {
    "type": "Card Break",
    "label": "Windows & Doors Masters",
-   "link_count": 16,
+   "link_count": 15,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -429,16 +429,6 @@
    "label": "Works Profile Template",
    "link_type": "DocType",
    "link_to": "Works Profile Template",
-   "is_query_report": 0,
-   "hidden": 0,
-   "onboard": 0,
-   "link_count": 0
-  },
-  {
-   "type": "Link",
-   "label": "Estimate Variant",
-   "link_type": "DocType",
-   "link_to": "Estimate Variant",
    "is_query_report": 0,
    "hidden": 0,
    "onboard": 0,

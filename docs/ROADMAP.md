@@ -18,7 +18,7 @@ Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not starte
 |---|---|
 | Works Profile Templates (works, components, group rates, images) | ✅ unverified on site |
 | Item Group-wise project rates, no valuation dependency | ✅ unverified on site |
-| Project variant amounts | ✅ unverified on site |
+| Project colour amounts | ✅ unverified on site |
 | Work Title-wise components view with active highlight | ✅ UI unverified in browser |
 | Profile images (thumbnail + hover preview) | ✅ UI unverified in browser |
 | Total LM / Perimeter, configurable auto-qty rules | ✅ formulas verified; sync unverified on site |
@@ -156,11 +156,11 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 ### Estimate rate controls (Phase 9 addendum)
 | Item | Status |
 |---|---|
-| Bulk selection in "Components by Work Title": select rows / whole Work Title / all; Set Variant, Set Qty, Move to Work Title, Reset to Project Rates, Delete | ✅ unverified on site (browser form script) |
-| Variant-wise rates per project (`Estimate Variant Rate`), copied from / saved to templates; manual amounts flagged and kept | ✅ rule unit-tested; doctypes unverified on site |
+| Bulk selection in "Components by Work Title": select rows / whole Work Title / all; Set Colour, Set Qty, Move to Work Title, Reset to Project Rates, Delete | ✅ unverified on site (browser form script) |
+| Colour-wise rates per project (`Estimate Colour Rate`; replaces Estimate Variant), copied from / saved to templates; manual amounts flagged and kept | ✅ rule unit-tested; doctypes unverified on site |
 | Standard Labour and Transport rate on the Works Profile Template; project copy on the Estimate; changing it re-prices every Works row of that Estimate only | ✅ rule unit-tested; integration tests written, unrun |
 | Fix: an Item Group rate propagated by the form was wrongly flagged "manual" on the next save, which froze that row against later group-rate edits | ✅ fixed, unit-tested |
-| Patch marks existing Estimate components with a variant as manual, so saved estimates never change | ✅ |
+| Patch `merge_variant_into_colour` maps Estimate Variants to Colours and copies rates and amounts unchanged, so saved estimates never change | ✅ |
 | A template rate of 0 means "no default" (cannot be used to force a zero rate from a template) | note |
 
 ## Phase 2 leftovers (branch `feature/thinknxg-erp-phase2b-estimation-masters`)

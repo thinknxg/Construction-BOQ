@@ -9,8 +9,8 @@
   "item_code",
   "item_name",
   "qty",
-  "variant",
-  "variant_amount"
+  "colour",
+  "colour_amount"
  ],
  "fields": [
   {
@@ -53,16 +53,16 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "variant",
+   "fieldname": "colour",
    "fieldtype": "Link",
-   "options": "Estimate Variant",
-   "label": "Variant",
+   "options": "Colour",
+   "label": "Colour / Finish",
    "in_list_view": 1
   },
   {
-   "fieldname": "variant_amount",
+   "fieldname": "colour_amount",
    "fieldtype": "Currency",
-   "label": "Variant Amount",
+   "label": "Colour Amount",
    "in_list_view": 1
   }
  ],

@@ -13,8 +13,8 @@
   "labour_rate",
   "cb_std",
   "transport_rate",
-  "variant_rates_section",
-  "variant_rates",
+  "colour_rates_section",
+  "colour_rates",
   "works_section",
   "works",
   "components_section",
@@ -98,15 +98,15 @@
    "description": "Copied into an Estimate when this template is selected. 0 = no default."
   },
   {
-   "fieldname": "variant_rates_section",
+   "fieldname": "colour_rates_section",
    "fieldtype": "Section Break",
-   "label": "Variant-wise Rates"
+   "label": "Colour-wise Rates"
   },
   {
-   "fieldname": "variant_rates",
+   "fieldname": "colour_rates",
    "fieldtype": "Table",
-   "options": "Works Profile Template Variant Rate",
-   "label": "Variant Rates"
+   "options": "Works Profile Template Colour Rate",
+   "label": "Colour Rates"
   }
  ],
  "links": [],

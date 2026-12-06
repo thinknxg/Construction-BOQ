@@ -15,14 +15,13 @@
   "qty",
   "uom",
   "rate",
-  "variant",
   "colour",
   "surface_treatment",
-  "variant_amount",
+  "colour_amount",
   "amount",
   "work_title",
   "rate_manual",
-  "variant_amount_manual",
+  "colour_amount_manual",
   "engineering_qty"
  ],
  "fields": [
@@ -73,17 +72,11 @@
    "label": "Rate"
   },
   {
-   "fieldname": "variant",
-   "fieldtype": "Link",
-   "label": "Variant",
-   "options": "Estimate Variant",
-   "in_list_view": 1
-  },
-  {
    "fieldname": "colour",
    "fieldtype": "Link",
    "label": "Colour / Finish",
-   "options": "Colour"
+   "options": "Colour",
+   "in_list_view": 1
   },
   {
    "fieldname": "surface_treatment",
@@ -92,9 +85,9 @@
    "options": "Surface Treatment"
   },
   {
-   "fieldname": "variant_amount",
+   "fieldname": "colour_amount",
    "fieldtype": "Currency",
-   "label": "Variant Amount",
+   "label": "Colour Amount",
    "in_list_view": 1
   },
   {
@@ -129,9 +122,9 @@
    "no_copy": 0
   },
   {
-   "fieldname": "variant_amount_manual",
+   "fieldname": "colour_amount_manual",
    "fieldtype": "Check",
-   "label": "Variant Amount Manually Set",
+   "label": "Colour Amount Manually Set",
    "hidden": 1,
    "no_copy": 0
   },

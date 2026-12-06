@@ -11,8 +11,8 @@ checked in the authoring environment (no bench / MariaDB / browser was available
 | Packaging | `setup.py` + `MANIFEST.in` were replaced by `pyproject.toml` (flit) so bench v16 recognises the app. |
 | Frontend | No SPA. Native thinkNXG Desk: form scripts (`doctype/*/*.js`, `public/js/*.js` via `doctype_js`/`app_include_js`), jQuery/thinkNXG UI. New UI follows the same approach. |
 | Database | MariaDB through the thinkNXG ORM; schema comes from DocType JSON, data fixes from `patches/`. |
-| Existing Estimate | `Estimate` (autoname `EST-#####`) with child tables `Estimate Work` (one row per Work Title: size, qty, labour, transport, OH %, profit %) and `Estimate Component` (item, qty, rate, variant, amount, work title). Totals are computed in `Estimate.validate`. Quotation is created by `utils/estimate_quotation.make_quotation`, one line per work. Lead → Estimate → Quotation → Project flow in `utils/lead_flow.py`. |
-| Masters already present | `Estimate Variant` (fixture), BOQ Section, Labour/Equipment Rate, Cost Component, Rate Analysis, Budget Head. |
+| Existing Estimate | `Estimate` (autoname `EST-#####`) with child tables `Estimate Work` (one row per Work Title: size, qty, labour, transport, OH %, profit %) and `Estimate Component` (item, qty, rate, colour, colour amount, amount, work title). Totals are computed in `Estimate.validate`. Quotation is created by `utils/estimate_quotation.make_quotation`, one line per work. Lead → Estimate → Quotation → Project flow in `utils/lead_flow.py`. |
+| Masters already present | `Colour` (carries the Default Estimate Amount), BOQ Section, Labour/Equipment Rate, Cost Component, Rate Analysis, Budget Head. |
 | thinkNXG ERP integration already present | BOM override (`overrides/bom.py`, weight-based amounts), budget checks on Material Request / PO / PR / PI / Stock Entry, Project revision wiring, custom fields on Quotation / Project / Lead. |
 | Reports / print formats | BOQ, budget, tender and procurement reports; Door-Window Schedule report + print formats; Job Order print format. |
 | Tests | Almost none upstream (empty Estimate test). This work adds pure-Python tests that run without a site and thinkNXG integration tests. |
@@ -48,7 +48,7 @@ Product Design (revisioned) ─< Column (manual width or auto) ─< Cell (row, h
   geometry: utils/product_geometry.py (pure) → drawing: utils/product_drawing.py (pure SVG) → utils/product_design.py (DB glue, jinja helper)
 
 Works Profile Template ─< Template Work  (title, image, product category, material, system, default W/H/Qty)
-                       ─< Template Component (work title, item, item group, qty, variant, variant amount)
+                       ─< Template Component (work title, item, item group, qty, colour, colour amount)
                        ─< Template Rate (item group → rate)
         │ copied by value (never linked for pricing)
 Estimate ─< Estimate Work (+ image, total_lm, perimeter, classification)
@@ -60,7 +60,7 @@ BOQ Settings ─< Estimate Quantity Rule (item group, basis, divisor, multiplier
 
 ### Pricing and snapshot principles
 * Component rate = project Item Group rate copied onto the row; a hand-edited rate is flagged `rate_manual` and never overwritten. Valuation Rate is never read.
-* Variant amount is stored per component row (project value); the Estimate Variant master only supplies the initial default.
+* Colour is the single source for colour-wise amounts. The colour amount is stored per component row (project value); the Colour master's Default Estimate Amount only supplies the initial default. Rates per Colour live in `Estimate Colour Rate` (project) and `Works Profile Template Colour Rate` (template), unique per colour and parent.
 * Templates are copied into estimates; later template edits never alter existing estimates (`on_trash` merely clears the informational link).
 * Existing data is protected by `patches/estimate_works_profile.py` (all legacy rows marked `rate_manual`).
 

@@ -109,7 +109,6 @@ _fixtures_disabled = [
                 "project_contact_email", "tender_assignment_section", "tender_assignee", "tender_assignment_col",
                 "tender_final_submission_date", "tender_finalization_date"
         ]]]},
-        {"dt": "Estimate Variant"},
         {"dt": "Accounting Dimension", "filters": [["name", "=", "Budget Head"]]},
         {"dt": "Property Setter", "filters": [["doc_type", "in", [
                 "BOQ", "BOQ Item", "BOQ Revision", "RA Bill", "Project Budget", "Project Budget Revision",
