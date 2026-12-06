@@ -345,3 +345,5 @@ doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{"Glass Type": 
 
 # --- Component / hardware set / cutting rule / supplier price import menus ---
 doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{d: "public/js/component_import_list.js" for d in ("Item", "Hardware Set", "Cutting Rule Template", "Item Price")})
+
+after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.branding.setup"]

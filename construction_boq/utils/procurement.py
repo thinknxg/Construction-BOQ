@@ -53,7 +53,7 @@ def materials_for_engineering(eng):
 	uoms = {r.name: r.stock_uom for r in frappe.get_all("Item", filters={"name": ["in", [i for i in items if i] or [""]]}, fields=["name", "stock_uom"])}
 	for v in list(profiles.values()) + list(gts.values()):
 		v["stock_uom"] = uoms.get(v["item"])
-	rows, problems = bom_builder.build_items(eng, profiles, gts, uoms)
+	rows, problems = bom_builder.build_items(eng, profiles, gts, uoms, frappe.db.get_single_value("BOQ Settings", "bar_costing") or "Whole bars")
 	if problems:
 		frappe.throw(_("Cannot calculate requirements:<br>{0}").format("<br>".join(problems)), title=_("Engineering data incomplete"))
 	return rows

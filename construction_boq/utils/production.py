@@ -68,7 +68,7 @@ def make_bom(product_design, item, company=None):
 	uoms = _stock_info([v["item"] for v in profiles.values()] + [v["item"] for v in glass.values()] + [h["item_code"] for h in eng["hardware"]] + bom_builder.extra_items(eng))
 	for v in list(profiles.values()) + list(glass.values()):
 		v["stock_uom"] = uoms.get(v["item"])
-	rows, problems = bom_builder.build_items(eng, profiles, glass, uoms)
+	rows, problems = bom_builder.build_items(eng, profiles, glass, uoms, frappe.db.get_single_value("BOQ Settings", "bar_costing") or "Whole bars")
 	if problems:
 		frappe.throw(_("Cannot create the BOM for {0}:<br>{1}").format(d.name, "<br>".join(problems)), title=_("Engineering data incomplete"))
 	if not rows:

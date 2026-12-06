@@ -18,6 +18,18 @@
 	<div class="line">
 		<b>{{ l.item_name }}</b> &mdash; {{ l.qty }} {{ l.uom }}{% if l.design %} &nbsp; <span class="pill">{{ l.design }}</span>{% endif %}
 		{% if l.svg %}<div class="draw">{{ l.svg | safe }}</div>{% endif %}
+		{% if l.design %}
+		<p><span class="pill">{{ _(l.approval) }}</span></p>
+		{% for h in l.approval_history %}<p class="muted">{{ _(h.decision) }} &mdash; {{ h.signed_name }}, {{ frappe.format(h.signed_on, {"fieldtype": "Datetime"}) }}{% if h.comments %}: {{ h.comments }}{% endif %}</p>{% endfor %}
+		{% if l.approval != "Approved" %}
+		<div class="signoff" data-order="{{ order.name }}" data-design="{{ l.design }}">
+			<input class="so-name" type="text" placeholder="{{ _('Type your full name to sign') }}" style="width:100%;margin:.4rem 0">
+			<textarea class="so-comments" rows="2" placeholder="{{ _('Comments (required if you request changes)') }}" style="width:100%"></textarea>
+			<button class="btn btn-primary btn-sm so-approve">{{ _("Approve Drawing") }}</button>
+			<button class="btn btn-default btn-sm so-changes">{{ _("Request Changes") }}</button>
+			<span class="so-msg"></span>
+		</div>
+		{% endif %}{% endif %}
 	</div>
 	{% endfor %}
 	{% else %}
@@ -33,4 +45,21 @@
 	{% else %}<p>{{ _("No orders yet.") }}</p>{% endif %}
 	{% endif %}
 </div>
+{% endblock %}
+{% block script %}
+<script>
+document.querySelectorAll(".signoff").forEach(function (box) {
+	function send(decision) {
+		frappe.call({
+			method: "construction_boq.utils.window_portal.sign_off", type: "POST", freeze: true,
+			args: { order: box.dataset.order, design: box.dataset.design, decision: decision,
+				signed_name: box.querySelector(".so-name").value, comments: box.querySelector(".so-comments").value },
+			callback: function () { window.location.reload(); },
+			error: function () { box.querySelector(".so-msg").textContent = ""; },
+		});
+	}
+	box.querySelector(".so-approve").onclick = function () { send("Approved"); };
+	box.querySelector(".so-changes").onclick = function () { send("Changes Requested"); };
+});
+</script>
 {% endblock %}

@@ -50,6 +50,7 @@ Approved Product Designs are locked for everyone. Shop-floor roles are not prede
 ### 3.1 BOQ Settings
 * **Estimate Quantity Rules**: which Item Groups get an automatic quantity. Shipped defaults: *Fasteners & Gaskets* = Total LM, *Silicone* = Perimeter ÷ 4. A rule has a basis (Total LM, Perimeter, Area, Quantity), a divisor and a multiplier.
 * **Default overhead / margin %** are used by Estimates and Cost Sheets.
+* **Bar-Unit Profiles Costed By**: for profile Items whose stock UOM is a bar or Nos type. *Whole bars* (default) rounds up and is conservative. *Length used* costs only the fraction of a bar the job needs, for shops that return offcuts to stock. Metre-UOM profiles are unaffected.
 * Optional: tick *Require Passed Fabrication Inspection Before Dispatch* to enable the dispatch gate (section 4.11).
 
 ### 3.2 Material Types and Product Categories
@@ -246,7 +247,9 @@ Job Card ▸ **Quality ▸ Create Inspection**: the checklist is filled from the
 * **Installation Note**: the checklist (frame level, fixing, sealant, hardware, glass, drainage, site cleaned) is pre-filled. It cannot be submitted until every check is *Pass* or *Not Applicable* and the **customer sign-off name and date** are entered.
 
 ### 4.12 Customer portal
-A customer user (a Contact of the Customer with a portal User) opens **My Window & Door Orders**: progress for each order (confirmed, in production, ready for dispatch, delivered, installed) and the approved drawings. Read-only.
+A customer user (a Contact of the Customer with a portal User) opens **My Window & Door Orders**: progress for each order (confirmed, in production, ready for dispatch, delivered, installed) and the approved drawings.
+
+**Drawing sign-off.** Under each approved drawing the customer types their full name and presses *Approve Drawing*, or *Request Changes* with a comment. Each decision is saved as a **Drawing Approval** (workspace, Cutting Optimisation card) with the portal user, date and time, and the drawing version. Records cannot be edited. If the Product Design changes afterwards, the portal shows "Drawing revised, please review again" and asks for a new sign-off. Staff cannot sign for a customer. A typed-name sign-off records the customer's acceptance; it is not a qualified electronic signature.
 
 ### 4.13 Reports and dashboard
 * **Production Status**: Work Orders with a design, progress, Job Cards done, failed QC, delayed.

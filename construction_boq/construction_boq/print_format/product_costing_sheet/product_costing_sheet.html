@@ -5,6 +5,7 @@
 .tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }
 </style>
 <div class="tx">
+  <img src="/assets/construction_boq/images/thinknxg-estimate-logo.svg" style="height:34px;float:right" alt="thinkNXG Estimate">
   <h2>thinkNXG Estimate &mdash; Cost Sheet {{ doc.name }}</h2>
   <table><tr><td><b>Design</b></td><td>{{ doc.product_design }} (rev {{ doc.design_revision }})</td><td><b>Price List</b></td><td>{{ doc.price_list }}{% if doc.price_tier %} ({{ doc.price_tier }}){% endif %}</td></tr>
   <tr><td><b>Colour</b></td><td>{{ doc.colour or "" }}</td><td><b>Units</b></td><td>{{ doc.qty }}</td></tr></table>
@@ -27,4 +28,5 @@
     <tr><td><b>Unit selling price (incl. tax)</b></td><td class="r"><b>{{ doc.get_formatted("unit_price") }}</b></td></tr>
     <tr><td><b>Total price ({{ doc.qty }} units)</b></td><td class="r"><b>{{ doc.get_formatted("total_price") }}</b></td></tr>
   </table>
+  <p style="font-size:10px;color:#5b6b7b;border-top:1px solid #9aa5b1;padding-top:4px">Powered by thinkNXG &middot; thinknxg.com</p>
 </div>

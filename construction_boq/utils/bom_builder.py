@@ -21,11 +21,19 @@ def _u(uom):
 	return (uom or "").strip().lower()
 
 
-def profile_qty(stock_uom, required_m, bars):
+BAR_MODES = ("Whole bars", "Length used")
+
+
+def profile_qty(stock_uom, required_m, bars, stock_length_m=None, bar_mode="Whole bars"):
+	"""Whole bars (default, conservative) or, with bar_mode "Length used", the fraction of a bar the required length takes."""
 	u = _u(stock_uom)
 	if u in METRE:
 		return round(required_m, 3)
 	if u in COUNT:
+		if bar_mode == "Length used":
+			if not stock_length_m:
+				raise BomError("no stock length configured to cost by length used")
+			return round(required_m / float(stock_length_m), 4)
 		if not bars:
 			raise BomError("no stock length configured to convert to bars")
 		return float(bars)
@@ -72,7 +80,7 @@ def extra_items(eng):
 	return [r["item"] for k in ("spacers", "interlayers", "edges") for r in gl.get(k, []) if r.get("item")] + [r["item_code"] for r in eng.get("gaskets") or []]
 
 
-def build_items(eng, profiles, glass_types, hardware_uoms):
+def build_items(eng, profiles, glass_types, hardware_uoms, bar_mode="Whole bars"):
 	"""eng: {"consumption": [...], "glass": [...], "hardware": [...]} for ONE unit.
 	profiles: {profile_code: {"item", "stock_uom"}}; glass_types: {name: {"item", "stock_uom", "wastage_percent"}};
 	hardware_uoms: {item_code: stock_uom} (also used for spacer, film, edge and gasket Items).
@@ -90,7 +98,7 @@ def build_items(eng, profiles, glass_types, hardware_uoms):
 			problems.append("Profile {0} has no Stock Item".format(c["profile"]))
 			continue
 		try:
-			add(p["item"], profile_qty(p.get("stock_uom"), c["required_m"], c.get("bars")), p.get("stock_uom"), "Profile " + c["profile"])
+			add(p["item"], profile_qty(p.get("stock_uom"), c["required_m"], c.get("bars"), c.get("stock_length_m"), bar_mode), p.get("stock_uom"), "Profile " + c["profile"])
 		except BomError as e:
 			problems.append("Profile {0}: {1}".format(c["profile"], e))
 

@@ -5,6 +5,7 @@
 .pd svg { width: 100%; height: auto; max-height: 620px; }
 </style>
 <div class="pd">
+  <img src="/assets/construction_boq/images/thinknxg-estimate-logo.svg" style="height:34px;float:right" alt="thinkNXG Estimate">
   <h2>thinkNXG Estimate &mdash; Product Drawing</h2>
   <table>
     <tr><td><b>Design</b></td><td>{{ doc.name }} &mdash; {{ doc.design_title }}</td><td><b>Revision</b></td><td>{{ doc.revision }} ({{ doc.status }})</td></tr>
@@ -18,4 +19,5 @@
     <tr><td>{{ c.column_no }}</td><td>{{ c.row_no }}</td><td>{{ c.opening_type }}</td><td>{{ c.direction or "" }}</td><td>{{ c.glass_type or "" }}</td><td>{{ c.panel_width }}</td><td>{{ c.panel_height }}</td></tr>
     {%- endfor %}
   </table>
+  <p style="font-size:10px;color:#5b6b7b;border-top:1px solid #9aa5b1;padding-top:4px">Powered by thinkNXG &middot; thinknxg.com</p>
 </div>

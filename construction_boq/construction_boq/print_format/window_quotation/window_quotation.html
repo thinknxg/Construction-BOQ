@@ -5,6 +5,7 @@
 .tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }
 </style>
 <div class="tx">
+  <img src="/assets/construction_boq/images/thinknxg-estimate-logo.svg" style="height:34px;float:right" alt="thinkNXG Estimate">
   <h2>thinkNXG Estimate &mdash; Quotation {{ doc.name }}</h2>
   <table><tr><td><b>Customer</b></td><td>{{ doc.party_name }}</td><td><b>Date</b></td><td>{{ frappe.format(doc.transaction_date, {"fieldtype": "Date"}) }}</td></tr></table>
   {%- for i in doc.items %}
@@ -14,4 +15,5 @@
   {%- endfor %}
   <table style="width:45%; margin-left:auto"><tr><td><b>Grand total</b></td><td class="r"><b>{{ doc.get_formatted("grand_total") }}</b></td></tr></table>
   {%- if doc.terms %}<div>{{ doc.terms }}</div>{%- endif %}
+  <p style="font-size:10px;color:#5b6b7b;border-top:1px solid #9aa5b1;padding-top:4px">Powered by thinkNXG &middot; thinknxg.com</p>
 </div>

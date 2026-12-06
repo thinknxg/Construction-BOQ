@@ -49,6 +49,45 @@ def order_detail(name, customer, manager):
 	for i in so.items:
 		d = i.get("product_design")
 		approved = d and frappe.db.get_value("Product Design", d, "status") in ("Approved",)
+		stamp = frappe.db.get_value("Product Design", d, "modified") if approved else None
+		from construction_boq.utils import drawing_approval as da
+		hist = approval_history(name, d) if approved else []
 		lines.append({"item_name": i.item_name, "qty": i.qty, "uom": i.uom, "design": d if approved else None,
+			"approval": da.state(hist, stamp) if approved else "", "approval_history": hist,
 			"svg": frappe.get_attr("construction_boq.utils.product_design.product_design_svg")(d) if approved else ""})
 	return so, lines
+
+
+def _lines_for_design(so, design):
+	return [i for i in so.items if i.get("product_design") == design]
+
+
+def approval_history(so_name, design):
+	return frappe.get_all("Drawing Approval", filters={"sales_order": so_name, "product_design": design},
+		fields=["decision", "design_modified", "signed_name", "signed_on", "comments"], order_by="creation desc")
+
+
+@frappe.whitelist()
+def sign_off(order, design, decision, signed_name, comments=""):
+	"""Record the logged-in customer's decision on one approved drawing of their own Sales Order."""
+	from construction_boq.utils import drawing_approval as da
+	customer, manager = customer_scope()
+	if manager and not customer:
+		frappe.throw(_("Sign-off is for customers. Staff cannot sign on a customer's behalf."), frappe.PermissionError)
+	so = frappe.get_doc("Sales Order", order)
+	if so.docstatus != 1 or not (customer and so.customer == customer):
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	if not _lines_for_design(so, design):
+		frappe.throw(_("This drawing is not on your order"), frappe.PermissionError)
+	d = frappe.db.get_value("Product Design", design, ["status", "modified"], as_dict=True)
+	if not d or d.status != "Approved":
+		frappe.throw(_("This drawing is not available for sign-off"))
+	problems = da.check_decision(decision, signed_name, comments)
+	if problems:
+		frappe.throw("<br>".join(_(p) for p in problems))
+	doc = frappe.get_doc({"doctype": "Drawing Approval", "sales_order": order, "customer": customer, "product_design": design,
+		"decision": decision, "signed_name": signed_name.strip(), "signed_user": frappe.session.user,
+		"signed_on": frappe.utils.now_datetime(), "design_modified": str(d.modified), "comments": (comments or "").strip()})
+	doc.flags.ignore_permissions = True   # portal customers have no desk role; ownership was verified above
+	doc.insert()
+	return doc.name

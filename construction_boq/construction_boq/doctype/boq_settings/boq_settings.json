@@ -104,6 +104,19 @@
    "label": "Scrap Warehouse",
    "depends_on": "return_offcuts_to_stock",
    "description": "Optional. Without one, scrap is not posted."
+  },
+  {
+   "fieldname": "bar_costing_section",
+   "fieldtype": "Section Break",
+   "label": "Bar Costing"
+  },
+  {
+   "fieldname": "bar_costing",
+   "fieldtype": "Select",
+   "options": "Whole bars\nLength used",
+   "default": "Whole bars",
+   "label": "Bar-Unit Profiles Costed By",
+   "description": "Applies to profile Items whose stock UOM is a bar / Nos type. Whole bars rounds up and is conservative; Length used takes only the fraction of a bar the job needs (use when offcuts return to stock)."
   }
  ],
  "permissions": [

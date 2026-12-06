@@ -18,6 +18,14 @@ class TestBomBuilder(unittest.TestCase):
 		m = {r["item_code"]: r["qty"] for r in rows}
 		self.assertEqual(m, {"I-FR": 7.371, "I-SA": 1.0, "I-G": 1.65, "ROLLER": 4.0})  # glass 1.5 m2 + 10 %
 
+	def test_bar_costing_length_used(self):
+		eng = {"consumption": [{"profile": "SA", "required_m": 3.0, "bars": 1, "stock_length_m": 6.0}]}
+		pr = {"SA": {"item": "I-SA", "stock_uom": "Nos"}}
+		self.assertEqual(b.build_items(eng, pr, {}, {})[0][0]["qty"], 1.0)
+		self.assertEqual(b.build_items(eng, pr, {}, {}, "Length used")[0][0]["qty"], 0.5)
+		_, probs = b.build_items({"consumption": [{"profile": "SA", "required_m": 3.0, "bars": 1}]}, pr, {}, {}, "Length used")
+		self.assertEqual(len(probs), 1)
+
 	def test_glass_by_count(self):
 		rows, _ = b.build_items({"glass": ENG["glass"]}, {}, {"G6": {"item": "I-G", "stock_uom": "Nos"}}, {})
 		self.assertEqual(rows[0]["qty"], 2.0)

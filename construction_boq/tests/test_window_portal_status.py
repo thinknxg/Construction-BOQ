@@ -11,6 +11,7 @@ class TestStatus(unittest.TestCase):
 			self._saved[name] = sys.modules.get(name)
 		fr = types.ModuleType("frappe")
 		fr._ = lambda s: s
+		fr.whitelist = lambda f=None, **k: f if f else (lambda g: g)
 		fr.session = types.SimpleNamespace(user="x")
 		sys.modules["frappe"] = fr
 		po = types.ModuleType("construction_boq.utils.portal")

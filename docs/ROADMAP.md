@@ -145,11 +145,13 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Print formats: Cutting Plan Sheet, Fabrication Inspection Report, Product Costing Sheet, Window Quotation (with drawings) | ✅ Jinja syntax-checked; rendering unverified on site |
 | E-mail templates seeded (quotation cover, failed inspection, installation scheduled); never overwritten | ✅ unverified on site |
 | Customer portal `/window_orders`: own Sales Orders, progress, approved drawings | ✅ status logic unit-tested; page unverified on site |
-| Costing: a profile whose Item UOM is a bar/Nos type is costed in whole bars (conservative) | note |
-| Costing is not fed back into Estimate components / Quotation rates | ⬜ |
-| Catalogue import for glass, hardware, cutting rules; Excel (.xlsx) files; supplier price-list import (use ERPNext Data Import for Item Price) | ⬜ |
+| Costing: a profile whose Item UOM is a bar/Nos type is costed in whole bars by default (conservative); BOQ Settings ▸ Bar-Unit Profiles Costed By = "Length used" costs only the fraction of a bar needed | ✅ rule unit-tested; BOM / procurement wiring unverified on site |
+| Costing fed back: Costing Prices (Net Price of the newest cost sheet) and Apply Engineering Quantities | ✅ unit-tested, unverified on site |
+| Catalogue import for glass, hardware, cutting rules; Excel (.xlsx) files; supplier price-list import into a chosen Price List | ✅ built in Phase 2c (see below); DB step unverified on site |
 | No colours, hardware or prices are seeded: they are business data | by design |
-| Portal: read-only; no customer approval / sign-off of drawings yet; Installation Note progress uses `Installation Note Item.prevdoc_docname` | ⬜ / unverified |
+| Portal: customer drawing sign-off (Approve / Request Changes, typed name, comments) stored as an immutable Drawing Approval tied to the drawing version; a revised drawing asks for review again | ✅ rules unit-tested; page and doctype unverified on site |
+| Installation Note progress uses `Installation Note Item.prevdoc_docname` | unverified |
+| Branding: all thinkNXG Estimate print formats carry the logo and a Powered by thinkNXG footer; login page name, logo, favicon and footer set on migrate only where Website Settings are blank. Customer-specific formats (Job Order, Door Window Schedule) keep their own letterhead | ✅ Jinja syntax-checked; rendering unverified on site |
 
 ### Estimate rate controls (Phase 9 addendum)
 | Item | Status |

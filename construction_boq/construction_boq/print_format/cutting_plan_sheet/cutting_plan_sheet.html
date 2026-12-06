@@ -5,6 +5,7 @@
 .tx .r { text-align: right; } .tx .fail { color: #b00020; font-weight: bold; } .tx .draw svg { width: 100%; height: auto; max-height: 260px; }
 </style>
 <div class="tx">
+  <img src="/assets/construction_boq/images/thinknxg-estimate-logo.svg" style="height:34px;float:right" alt="thinkNXG Estimate">
   <h2>thinkNXG Estimate &mdash; Cutting Plan {{ doc.name }}</h2>
   <table><tr><td><b>Source</b></td><td>{{ doc.estimate or doc.product_design }}</td><td><b>Status</b></td><td>{{ doc.status }}</td></tr>
   <tr><td><b>New stock bars</b></td><td>{{ doc.stock_bars }}</td><td><b>Utilisation</b></td><td>{{ "%.2f"|format(doc.utilisation_percent or 0) }} %</td></tr>
@@ -12,4 +13,5 @@
   <table><tr><th>Profile</th><th>Bar</th><th>Source</th><th class="r">Bar length (mm)</th><th>Pieces (mm x qty)</th><th class="r">Offcut (mm)</th></tr>
   {%- for b in doc.bars %}<tr><td>{{ b.profile }}</td><td>{{ b.bar_no }}</td><td>{{ b.source }}{% if b.remnant %} ({{ b.remnant }}){% endif %}</td><td class="r">{{ b.length_mm }}</td><td>{{ b.pieces_text }}</td><td class="r">{{ b.offcut_mm }}{% if b.reusable %} *{% endif %}</td></tr>{%- endfor %}</table>
   <p>* reusable offcut</p>
+  <p style="font-size:10px;color:#5b6b7b;border-top:1px solid #9aa5b1;padding-top:4px">Powered by thinkNXG &middot; thinknxg.com</p>
 </div>
