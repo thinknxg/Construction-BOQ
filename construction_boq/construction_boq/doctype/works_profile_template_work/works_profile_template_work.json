@@ -10,6 +10,7 @@
   "product_category",
   "material_type",
   "profile_system",
+  "product_design",
   "profile_image",
   "width",
   "height",
@@ -81,10 +82,16 @@
    "fieldtype": "Link",
    "options": "Profile System",
    "label": "Profile System"
+  },
+  {
+   "fieldname": "product_design",
+   "fieldtype": "Link",
+   "options": "Product Design",
+   "label": "Product Design"
   }
  ],
  "links": [],
- "modified": "2026-12-05 21:00:00.000000",
+ "modified": "2026-12-06 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Works Profile Template Work",

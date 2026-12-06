@@ -88,7 +88,7 @@ def get_template(template):
 	if t.disabled:
 		frappe.throw(_("Works Profile Template {0} is disabled").format(template))
 	return {
-		"works": [{k: w.get(k) for k in ("work_title", "item_name", "description", "profile_image", "product_category", "material_type", "profile_system", "width", "height", "qty")} for w in t.works],
+		"works": [{k: w.get(k) for k in ("work_title", "item_name", "description", "profile_image", "product_category", "material_type", "profile_system", "product_design", "width", "height", "qty")} for w in t.works],
 		"components": [{k: c.get(k) for k in ("work_title", "item_code", "item_name", "item_group", "qty", "variant", "variant_amount")} for c in t.components],
 		"item_group_rates": [{"item_group": r.item_group, "rate": flt(r.rate)} for r in t.item_group_rates],
 		"variant_rates": [{"variant": r.variant, "amount": flt(r.amount)} for r in t.get("variant_rates") or []],
@@ -147,7 +147,7 @@ def template_from_estimate(est, template_name):
 		t.append("item_group_rates", {"item_group": r.item_group, "rate": r.rate})
 	for w in est.works:
 		t.append("works", {"work_title": w.work_title, "description": w.get("description"), "profile_image": w.get("profile_image"),
-			"product_category": w.get("product_category"), "material_type": w.get("material_type"), "profile_system": w.get("profile_system"),
+			"product_category": w.get("product_category"), "material_type": w.get("material_type"), "profile_system": w.get("profile_system"), "product_design": w.get("product_design"),
 			"width": w.width, "height": w.height, "qty": w.qty})
 	for c in est.components:
 		t.append("components", {"work_title": c.work_title, "item_code": c.item_code, "item_group": c.item_group,

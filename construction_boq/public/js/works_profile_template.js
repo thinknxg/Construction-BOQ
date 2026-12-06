@@ -9,6 +9,7 @@ frappe.ui.form.on("Works Profile Template", {
 			const g = locals[cdt][cdn].item_group;
 			return { filters: Object.assign({ disabled: 0 }, g ? { item_group: g } : {}) };
 		});
+		frm.set_query("product_design", "works", () => ({ filters: { status: "Approved" } }));
 		frm.set_query("variant", "components", () => ({ filters: { disabled: 0 } }));
 	},
 	refresh: function (frm) {
@@ -41,6 +42,20 @@ frappe.ui.form.on("Works Profile Template Component", {
 		if (!row.variant) return frappe.model.set_value(cdt, cdn, "variant_amount", 0);
 		const r = await frappe.db.get_value("Estimate Variant", row.variant, "amount");
 		frappe.model.set_value(cdt, cdn, "variant_amount", flt(r.message && r.message.amount));
+	},
+});
+
+// Same as the Estimate works table: picking a Product Design fills size, category, material and system when empty.
+frappe.ui.form.on("Works Profile Template Work", {
+	product_design: async function (frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.product_design) return;
+		const r = await frappe.db.get_value("Product Design", row.product_design, ["width", "height", "product_category", "material_type", "profile_system"]);
+		const d = r.message || {};
+		if (!flt(row.width)) row.width = d.width;
+		if (!flt(row.height)) row.height = d.height;
+		["product_category", "material_type", "profile_system"].forEach((f) => { if (!row[f] && d[f]) row[f] = d[f]; });
+		frm.refresh_field("works");
 	},
 });
 
