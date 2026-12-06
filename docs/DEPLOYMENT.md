@@ -14,7 +14,7 @@ bench build --app construction_boq
 bench restart
 ```
 `migrate` runs the app's patches (all idempotent) and `after_migrate` hooks (custom fields on BOM, Work Order, Job Card,
-Operation, Quotation/Sales Order/Delivery Note Item, Installation Note).
+Operation, Quotation/Sales Order/Delivery Note Item, Installation Note). Newer patches: `opening_type_attributes` (direction required on sliding / hinged types) and `designer_phase3b` (Product Design colour becomes a Link to Colour; existing free-text colours are created as Colour records).
 
 Branches are stacked: `phase2 → phase3 → … → phase8`. Merge in order, or merge only the latest, which contains all earlier work.
 
