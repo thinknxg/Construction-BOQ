@@ -1,0 +1,186 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "rule_name",
+  "price_tier",
+  "price_list",
+  "disabled",
+  "scope_section",
+  "material_type",
+  "cb1",
+  "product_category",
+  "percent_section",
+  "wastage_percent",
+  "overhead_percent",
+  "cb2",
+  "margin_percent",
+  "discount_percent",
+  "tax_percent",
+  "install_section",
+  "installation_rate_per_sqm",
+  "cb3",
+  "installation_fixed"
+ ],
+ "fields": [
+  {
+   "fieldname": "rule_name",
+   "fieldtype": "Data",
+   "label": "Rule Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "price_tier",
+   "fieldtype": "Select",
+   "label": "Price Tier",
+   "options": "Dealer\nContractor\nRetail",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "options": "Price List",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Rates for profiles, glass and hardware come from this Price List"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "Applies to"
+  },
+  {
+   "fieldname": "material_type",
+   "fieldtype": "Link",
+   "label": "Material Type",
+   "options": "Material Type",
+   "description": "Blank = every material"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Link",
+   "label": "Product Category",
+   "options": "Product Category",
+   "description": "Blank = every category"
+  },
+  {
+   "fieldname": "percent_section",
+   "fieldtype": "Section Break",
+   "label": "Percentages"
+  },
+  {
+   "fieldname": "wastage_percent",
+   "fieldtype": "Percent",
+   "label": "Extra Wastage %",
+   "description": "Applied to material. Leave 0 when Profile / Glass wastage is already in the quantities"
+  },
+  {
+   "fieldname": "overhead_percent",
+   "fieldtype": "Percent",
+   "label": "Overhead %"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "margin_percent",
+   "fieldtype": "Percent",
+   "label": "Margin %"
+  },
+  {
+   "fieldname": "discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount %"
+  },
+  {
+   "fieldname": "tax_percent",
+   "fieldtype": "Percent",
+   "label": "Tax / VAT %"
+  },
+  {
+   "fieldname": "install_section",
+   "fieldtype": "Section Break",
+   "label": "Installation"
+  },
+  {
+   "fieldname": "installation_rate_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Installation Rate per m2"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "installation_fixed",
+   "fieldtype": "Currency",
+   "label": "Installation per Unit (fixed)"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Window Pricing Rule",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "autoname": "field:rule_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  }
+ ]
+}

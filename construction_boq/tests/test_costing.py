@@ -1,6 +1,7 @@
 import unittest
 
 from construction_boq.utils import costing as c
+from construction_boq.utils import costing
 
 
 ROWS = [{"item_code": "FR", "qty": 7.5, "uom": "m", "source": "Profile FR"}, {"item_code": "G", "qty": 1.65, "uom": "m2", "source": "Glass G6"},
@@ -43,3 +44,78 @@ class TestCosting(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TestCostSplit(unittest.TestCase):
+	ROWS = [{"item_code": "P1", "qty": 10, "uom": "Metre", "source": "Profile", "amount": 100.0},
+		{"item_code": "G1", "qty": 1, "uom": "Nos", "source": "Glass", "amount": 50.0}]
+
+	def test_full_breakdown_hand_checked(self):
+		s = costing.breakdown(self.ROWS, labour=20, fabrication=10, installation_rate_per_m2=5, installation_fixed=2, area_m2=2,
+			colour_surcharge_percent=10, wastage_percent=5, overhead_percent=10, margin_percent=20, discount_percent=10, tax_percent=5, qty=3)
+		# material 150, wastage 7.5, coating 10 (10% of the 100 profile), labour 20, fabrication 10, installation 5*2+2=12
+		self.assertEqual((s["material"], s["wastage"], s["coating"], s["installation"]), (150.0, 7.5, 10.0, 12.0))
+		self.assertEqual(s["subtotal"], 209.5)            # 150+7.5+10+20+10+12
+		self.assertEqual(s["overhead"], 20.95)
+		self.assertEqual(s["unit_cost"], 230.45)
+		self.assertEqual(s["margin"], 46.09)              # 20% of 230.45 = 46.09
+		self.assertEqual(s["price_before_discount"], 276.54)
+		self.assertEqual(s["discount"], 27.65)
+		self.assertEqual(s["net_price"], 248.89)
+		self.assertEqual(s["tax"], 12.44)                 # 5% of 248.89 = 12.4445
+		self.assertEqual(s["unit_price"], 261.33)
+		self.assertEqual(s["total_price"], 783.99)
+		self.assertEqual(s["total_tax"], 37.32)
+
+	def test_all_zero_percentages_is_plain_sum(self):
+		s = costing.breakdown(self.ROWS, labour=5)
+		self.assertEqual(s["unit_price"], 155.0)
+		self.assertEqual((s["wastage"], s["coating"], s["discount"], s["tax"]), (0, 0, 0, 0))
+
+	def test_validation(self):
+		for kw in ({"wastage_percent": -1}, {"discount_percent": 101}, {"tax_percent": -0.1}, {"labour": -5}, {"installation_fixed": -1}):
+			with self.assertRaises(costing.CostingError):
+				costing.breakdown(self.ROWS, **kw)
+
+	def test_fabrication_rules(self):
+		metrics = {"area_m2": 2.4, "perimeter_m": 6.0, "panels": 3, "panels_by_opening": {"Slide": 2, "Fixed": 1}}
+		rules = [
+			{"rule_name": "Unit", "basis": "Per Unit", "rate": 4},
+			{"rule_name": "Area", "basis": "Per m2 Area", "rate": 10, "material_type": "Aluminium"},
+			{"rule_name": "Perim", "basis": "Per m Perimeter", "rate": 1.5, "product_category": "Window"},
+			{"rule_name": "Slide", "basis": "Per Panel", "rate": 3, "opening_type": "Slide"},
+			{"rule_name": "AllPanels", "basis": "Per Panel", "rate": 1},
+			{"rule_name": "Wood only", "basis": "Per Unit", "rate": 99, "material_type": "Wood"},
+			{"rule_name": "Off", "basis": "Per Unit", "rate": 99, "disabled": 1},
+		]
+		total, lines = costing.fabrication_cost(rules, "Aluminium", "Window", metrics)
+		self.assertEqual([l["rule"] for l in lines], ["Unit", "Area", "Perim", "Slide", "AllPanels"])
+		self.assertEqual(total, 4 + 24 + 9 + 6 + 3)
+		total2, _ = costing.fabrication_cost(rules, "Aluminium", "Door", metrics)
+		self.assertEqual(total2, 4 + 24 + 6 + 3)           # the Window-only perimeter rule drops out
+
+	def test_fabrication_unknown_basis(self):
+		with self.assertRaises(costing.CostingError):
+			costing.fabrication_cost([{"rule_name": "x", "basis": "Per Moon", "rate": 1}], None, None, {})
+
+	def test_pick_pricing_rule_specificity(self):
+		rules = [
+			{"name": "general", "price_tier": "Dealer"},
+			{"name": "alu", "price_tier": "Dealer", "material_type": "Aluminium"},
+			{"name": "alu-win", "price_tier": "Dealer", "material_type": "Aluminium", "product_category": "Window"},
+			{"name": "retail", "price_tier": "Retail"},
+			{"name": "off", "price_tier": "Dealer", "material_type": "uPVC", "disabled": 1},
+		]
+		pick = lambda *a: (costing.pick_pricing_rule(rules, *a) or {}).get("name")
+		self.assertEqual(pick("Dealer", "Aluminium", "Window"), "alu-win")
+		self.assertEqual(pick("Dealer", "Aluminium", "Door"), "alu")
+		self.assertEqual(pick("Dealer", "uPVC", "Window"), "general")
+		self.assertEqual(pick("Retail", "Aluminium", "Window"), "retail")
+		self.assertIsNone(pick("Contractor", "Aluminium", "Window"))
+
+
+class TestDesignMetrics(unittest.TestCase):
+	def test_metrics(self):
+		m = costing.design_metrics(150, 120, ["Slide", "Slide", "Fixed", None])
+		self.assertEqual(m, {"area_m2": 1.8, "perimeter_m": 5.4, "panels": 4, "panels_by_opening": {"Slide": 2, "Fixed": 1}})
+		self.assertEqual(costing.design_metrics(None, None, [])["panels"], 0)

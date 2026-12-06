@@ -12,6 +12,16 @@
   "qty",
   "overhead_percent",
   "margin_percent",
+  "pricing_section",
+  "price_tier",
+  "pricing_rule",
+  "cbp",
+  "wastage_percent",
+  "discount_percent",
+  "tax_percent",
+  "cbp2",
+  "installation_rate_per_sqm",
+  "installation_fixed",
   "calculated_on",
   "rows_section",
   "rows",
@@ -19,13 +29,24 @@
   "material",
   "colour_surcharge",
   "labour",
+  "wastage",
+  "fabrication",
+  "installation",
   "overhead",
   "cb2",
   "unit_cost",
   "margin",
+  "price_before_discount",
+  "discount",
+  "net_price",
+  "tax",
   "unit_price",
   "total_cost",
-  "total_price"
+  "total_price",
+  "total_net",
+  "total_tax",
+  "detail_section",
+  "fabrication_detail"
  ],
  "fields": [
   {
@@ -47,8 +68,7 @@
    "fieldtype": "Link",
    "options": "Price List",
    "label": "Price List",
-   "reqd": 1,
-   "description": "Item Price rates; a Profile's own cost per metre is the fallback. Valuation Rate is never used."
+   "description": "Filled from the Pricing Rule when one is chosen"
   },
   {
    "fieldname": "colour",
@@ -75,6 +95,59 @@
    "fieldname": "margin_percent",
    "fieldtype": "Percent",
    "label": "Margin %"
+  },
+  {
+   "fieldname": "pricing_section",
+   "fieldtype": "Section Break",
+   "label": "Pricing Rule"
+  },
+  {
+   "fieldname": "price_tier",
+   "fieldtype": "Select",
+   "label": "Price Tier",
+   "options": "\nDealer\nContractor\nRetail",
+   "description": "With no Pricing Rule chosen, the most specific rule for this tier is picked"
+  },
+  {
+   "fieldname": "pricing_rule",
+   "fieldtype": "Link",
+   "label": "Pricing Rule",
+   "options": "Window Pricing Rule"
+  },
+  {
+   "fieldname": "cbp",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "wastage_percent",
+   "fieldtype": "Percent",
+   "label": "Extra Wastage %"
+  },
+  {
+   "fieldname": "discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount %"
+  },
+  {
+   "fieldname": "tax_percent",
+   "fieldtype": "Percent",
+   "label": "Tax / VAT %"
+  },
+  {
+   "fieldname": "cbp2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "installation_rate_per_sqm",
+   "fieldtype": "Currency",
+   "label": "Installation Rate per m2"
+  },
+  {
+   "fieldname": "installation_fixed",
+   "fieldtype": "Currency",
+   "label": "Installation per Unit"
   },
   {
    "fieldname": "calculated_on",
@@ -108,13 +181,31 @@
   {
    "fieldname": "colour_surcharge",
    "fieldtype": "Currency",
-   "label": "Colour Surcharge",
+   "label": "Coating (Colour Surcharge)",
    "read_only": 1
   },
   {
    "fieldname": "labour",
    "fieldtype": "Currency",
    "label": "Labour (routing)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wastage",
+   "fieldtype": "Currency",
+   "label": "Wastage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fabrication",
+   "fieldtype": "Currency",
+   "label": "Fabrication",
+   "read_only": 1
+  },
+  {
+   "fieldname": "installation",
+   "fieldtype": "Currency",
+   "label": "Installation",
    "read_only": 1
   },
   {
@@ -141,9 +232,33 @@
    "read_only": 1
   },
   {
+   "fieldname": "price_before_discount",
+   "fieldtype": "Currency",
+   "label": "Price before Discount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "discount",
+   "fieldtype": "Currency",
+   "label": "Discount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "net_price",
+   "fieldtype": "Currency",
+   "label": "Net Price (excl. tax)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax",
+   "fieldtype": "Currency",
+   "label": "Tax",
+   "read_only": 1
+  },
+  {
    "fieldname": "unit_price",
    "fieldtype": "Currency",
-   "label": "Unit Selling Price",
+   "label": "Unit Selling Price (incl. tax)",
    "read_only": 1,
    "in_list_view": 1
   },
@@ -156,7 +271,30 @@
   {
    "fieldname": "total_price",
    "fieldtype": "Currency",
-   "label": "Total Price",
+   "label": "Total Price (incl. tax)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_net",
+   "fieldtype": "Currency",
+   "label": "Total Net (excl. tax)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_tax",
+   "fieldtype": "Currency",
+   "label": "Total Tax",
+   "read_only": 1
+  },
+  {
+   "fieldname": "detail_section",
+   "fieldtype": "Section Break",
+   "label": "Fabrication Detail"
+  },
+  {
+   "fieldname": "fabrication_detail",
+   "fieldtype": "Small Text",
+   "label": "Fabrication Rules Applied",
    "read_only": 1
   }
  ],

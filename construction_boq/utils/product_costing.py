@@ -45,8 +45,40 @@ def _route_operations(design_doc):
 	return [{"time_in_mins": flt(o.time_in_mins), "hour_rate": rates.get(o.workstation, 0)} for o in route.operations]
 
 
+def _pricing_rules():
+	return frappe.get_all("Window Pricing Rule", filters={"disabled": 0}, fields=["name", "price_tier", "material_type", "product_category", "disabled"])
+
+
+RULE_FIELDS = ("price_list", "wastage_percent", "overhead_percent", "margin_percent", "discount_percent", "tax_percent",
+	"installation_rate_per_sqm", "installation_fixed")
+
+
+def apply_pricing_rule(doc, design=None):
+	"""Copy a Window Pricing Rule into the sheet. With only a tier set, pick the most specific rule for the design."""
+	if not doc.pricing_rule and doc.price_tier:
+		design = design or frappe.get_doc("Product Design", doc.product_design)
+		r = costing.pick_pricing_rule(_pricing_rules(), doc.price_tier, design.material_type, design.product_category)
+		if not r:
+			frappe.throw(_("No {0} Window Pricing Rule for {1} / {2}").format(doc.price_tier, design.material_type or "-", design.product_category or "-"))
+		doc.pricing_rule = r["name"]
+	if not doc.pricing_rule:
+		return
+	rule = frappe.get_doc("Window Pricing Rule", doc.pricing_rule)
+	if rule.disabled:
+		frappe.throw(_("Pricing Rule {0} is disabled").format(rule.name))
+	doc.price_tier = rule.price_tier
+	for f in RULE_FIELDS:
+		doc.set(f, rule.get(f))
+
+
+def _fabrication_rules():
+	return frappe.get_all("Fabrication Rule", filters={"disabled": 0}, fields=["rule_name", "basis", "rate", "material_type", "product_category", "opening_type", "disabled"])
+
+
 def calculate(doc):
 	design = frappe.get_doc("Product Design", doc.product_design)
+	if not doc.price_list:
+		frappe.throw(_("Choose a Price List or a Pricing Rule"))
 	rows = materials_for_design(design.name)
 	prices, missing = costing.price_rows(rows, _list_prices(doc.price_list, rows), _profile_fallback(rows))
 	if missing:
@@ -55,12 +87,21 @@ def calculate(doc):
 	ops = _route_operations(design)
 	if not ops:
 		frappe.msgprint(_("No Fabrication Route for {0}: labour is 0.").format(design.material_type), indicator="orange", alert=True)
-	s = costing.cost_sheet(prices, costing.labour_cost(ops), surcharge, flt(doc.overhead_percent), flt(doc.margin_percent), max(cint(doc.qty), 1))
+	metrics = costing.design_metrics(flt(design.width), flt(design.height), [c.opening_type for c in design.cells])
+	try:
+		fab, fab_lines = costing.fabrication_cost(_fabrication_rules(), design.material_type, design.product_category, metrics)
+		s = costing.breakdown(prices, costing.labour_cost(ops), fab, flt(doc.installation_rate_per_sqm), flt(doc.installation_fixed), metrics["area_m2"],
+			surcharge, flt(doc.wastage_percent), flt(doc.overhead_percent), flt(doc.margin_percent), flt(doc.discount_percent), flt(doc.tax_percent), max(cint(doc.qty), 1))
+	except costing.CostingError as e:
+		frappe.throw(str(e))
 	doc.set("rows", [])
 	for r in prices:
 		doc.append("rows", {"item_code": r["item_code"], "source": r["source"], "qty": r["qty"], "uom": r["uom"], "rate": r["rate"], "rate_source": r["rate_source"], "amount": r["amount"]})
-	for k in ("material", "colour_surcharge", "labour", "overhead", "unit_cost", "margin", "unit_price", "total_cost", "total_price"):
+	doc.colour_surcharge = s["coating"]
+	for k in ("material", "wastage", "labour", "fabrication", "installation", "overhead", "unit_cost", "margin", "price_before_discount", "discount",
+			"net_price", "tax", "unit_price", "total_cost", "total_price", "total_net", "total_tax"):
 		doc.set(k, s[k])
+	doc.fabrication_detail = "\n".join("{rule}: {quantity:g} x {rate:g} ({basis}) = {amount:,.2f}".format(**l) for l in fab_lines)
 	doc.design_revision, doc.calculated_on = design.revision, now_datetime()
 
 

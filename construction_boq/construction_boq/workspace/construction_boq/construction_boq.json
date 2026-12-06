@@ -340,7 +340,7 @@
   {
    "type": "Card Break",
    "label": "Windows & Doors Masters",
-   "link_count": 10,
+   "link_count": 13,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -441,6 +441,36 @@
    "label": "Hardware Set",
    "link_type": "DocType",
    "link_to": "Hardware Set",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Window Pricing Rule",
+   "link_type": "DocType",
+   "link_to": "Window Pricing Rule",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Fabrication Rule",
+   "link_type": "DocType",
+   "link_to": "Fabrication Rule",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0,
+   "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Cutting Rule Template",
+   "link_type": "DocType",
+   "link_to": "Cutting Rule Template",
    "is_query_report": 0,
    "hidden": 0,
    "onboard": 0,
