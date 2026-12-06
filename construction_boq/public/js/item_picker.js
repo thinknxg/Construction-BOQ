@@ -18,7 +18,10 @@ construction_boq.item_picker.open = function (opts) {
 			{ fieldname: "item_group", fieldtype: "Link", options: "Item Group", label: __("Item Group"), change: () => { st.page = 1; load(); } },
 			{ fieldname: "col", fieldtype: "Column Break" },
 			{ fieldname: "variant", fieldtype: "Link", options: "Estimate Variant", label: __("Variant (applied to all added)") },
-		].concat(opts.extra_fields || []).concat([
+		].concat(opts.restrict ? [
+			{ fieldname: "restrict", fieldtype: "Check", default: 1, label: __("Only items suitable for this work"),
+				description: opts.restrict.label || "", change: () => { st.page = 1; load(); } },
+		] : []).concat(opts.extra_fields || []).concat([
 			{ fieldname: "sec", fieldtype: "Section Break" },
 			{ fieldname: "list", fieldtype: "HTML" },
 		]),

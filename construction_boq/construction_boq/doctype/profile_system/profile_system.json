@@ -6,6 +6,7 @@
  "field_order": [
   "system_name",
   "material_type",
+  "product_category",
   "manufacturer",
   "series",
   "image",
@@ -42,6 +43,13 @@
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Link",
+   "options": "Product Category",
+   "label": "Product Category",
+   "description": "Leave blank if this system suits every category"
   },
   {
    "fieldname": "manufacturer",

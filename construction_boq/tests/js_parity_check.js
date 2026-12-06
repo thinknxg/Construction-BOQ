@@ -13,4 +13,4 @@ const E = sandbox.construction_boq.estimate;
 const { works, rules } = JSON.parse(fs.readFileSync(0, "utf8"));
 const dims = E.work_dimensions(works), qty = {};
 Object.keys(dims).forEach((t) => { qty[t] = {}; Object.keys(rules).forEach((g) => { qty[t][g] = E.auto_qty({ work_title: t, item_group: g }, dims, { rules }); }); });
-console.log(JSON.stringify({ dims, qty, row: works.map((w) => [E.total_lm(w.width, w.height, w.qty), E.perimeter(w.width, w.height)]) }));
+console.log(JSON.stringify({ dims, qty, row: works.map((w) => [E.total_lm(w.width, w.height, w.qty), E.perimeter(w.width, w.height)]), unit: works.map((w) => E.unit_rate(w.net, w.qty)) }));

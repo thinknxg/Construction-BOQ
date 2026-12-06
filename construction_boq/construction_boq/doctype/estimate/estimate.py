@@ -2,7 +2,7 @@ import frappe
 from frappe.model.document import Document
 from frappe.utils import flt
 
-from construction_boq.utils import works_profile
+from construction_boq.utils import estimate_calc, works_profile
 
 
 class Estimate(Document):
@@ -45,6 +45,8 @@ class Estimate(Document):
 			profit = work.total_mat * flt(work.profit_percent) / 100
 
 			work.net_amount = work.total_mat + work.oh_amount + profit
+			work.amount = work.net_amount
+			work.unit_rate = estimate_calc.unit_rate(work.net_amount, work.qty)
 			grand_total += work.net_amount
 
 		self.grand_total = grand_total

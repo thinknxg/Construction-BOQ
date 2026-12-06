@@ -13,6 +13,12 @@ class TestEstimateCalc(unittest.TestCase):
 		self.assertEqual(c.total_lm(200, 150, 2), 7.00)
 		self.assertEqual(c.perimeter(200, 150), 7.00)
 
+	def test_unit_rate(self):
+		self.assertEqual(c.unit_rate(1000, 4), 250.0)
+		self.assertEqual(c.unit_rate(100, 3), 33.333)
+		self.assertEqual(c.unit_rate(100, 0), 0.0)
+		self.assertEqual(c.unit_rate(None, None), 0.0)
+
 	def test_perimeter_ignores_quantity(self):
 		self.assertEqual(c.perimeter(120, 100), c.perimeter(120, 100))
 		self.assertNotEqual(c.total_lm(120, 100, 1), c.total_lm(120, 100, 5))
@@ -91,5 +97,11 @@ class TestJsParity(unittest.TestCase):
 		for title in dims:
 			for g in rules:
 				self.assertEqual(out["qty"][title][g], c.auto_component_qty(g, title, dims, rules), (title, g))
+		for i, w in enumerate(works):
+			w["net"] = round(random.uniform(0, 5000), 3)
+		out = json.loads(subprocess.run(["node", script], input=json.dumps({"works": works, "rules": rules}),
+			capture_output=True, text=True, check=True).stdout)
+		for i, w in enumerate(works):
+			self.assertEqual(out["unit"][i], c.unit_rate(w["net"], w["qty"]), w)
 		for w in works[:50]:
 			self.assertEqual(out["row"][works.index(w)], [c.total_lm(w["width"], w["height"], w["qty"]), c.perimeter(w["width"], w["height"])])

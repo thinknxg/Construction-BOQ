@@ -17,6 +17,7 @@ frappe.provide("construction_boq.estimate");
 	};
 	E.total_lm = (w, h, q) => E.round(((flt(w) * flt(q)) + (flt(h) * flt(q))) / 100, 2);
 	E.perimeter = (w, h) => E.round((2 * (flt(w) + flt(h))) / 100, 2);
+	E.unit_rate = (net, qty) => (flt(qty) ? E.round(flt(net) / flt(qty), 3) : 0);
 	E.perimeter_qty = (per, div) => E.round(flt(per) / (flt(div) || 4), 3);
 	E.lm_qty = (lm) => E.round(lm, 3);
 
@@ -104,6 +105,8 @@ frappe.provide("construction_boq.estimate");
 				w.total_mat = w.mat_price + w.labour + w.transport + flt(w.misc);
 				w.oh_amount = w.total_mat * flt(w.oh_percent) / 100;
 				w.net_amount = w.total_mat + w.oh_amount + w.total_mat * flt(w.profit_percent) / 100;
+				w.amount = w.net_amount;
+				w.unit_rate = E.unit_rate(w.net_amount, w.qty);
 				grand += w.net_amount;
 			});
 			doc.grand_total = grand;
@@ -486,12 +489,37 @@ frappe.provide("construction_boq.estimate");
 		}
 	};
 
+	// The category / material / system a Work Title was given; components are restricted to items that fit it.
+	E.work_filter = function (frm, wt) {
+		const w = (frm.doc.works || []).find((r) => r.work_title === wt && (r.material_type || r.product_category || r.profile_system))
+			|| (frm.doc.works || []).find((r) => r.work_title === wt) || {};
+		const f = { material_type: w.material_type || "", product_category: w.product_category || "", profile_system: w.profile_system || "" };
+		f.active = !!(f.material_type || f.product_category || f.profile_system);
+		f.label = [f.product_category, f.material_type, f.profile_system].filter(Boolean).join(" / ");
+		f.key = [f.material_type, f.product_category, f.profile_system].join("|");
+		return f;
+	};
+
+	// Unsuitable item codes per filter key, cached for the form (used by the components grid Item query).
+	E.load_exclusions = function (frm) {
+		frm._boq_excl = frm._boq_excl || {};
+		(frm.doc.works || []).forEach((w) => {
+			const f = E.work_filter(frm, w.work_title);
+			if (!f.active || frm._boq_excl[f.key] !== undefined) return;
+			frm._boq_excl[f.key] = [];
+			frappe.call({ method: "construction_boq.utils.item_picker.unsuitable_items", args: { material_type: f.material_type, product_category: f.product_category, profile_system: f.profile_system }, silent: true })
+				.then((r) => { frm._boq_excl[f.key] = r.message || []; });
+		});
+	};
+
 	// Add Component dialog: shared bulk item picker, added to the active Work Title.
 	E.add_component_dialog = function (frm) {
 		const wt = frm._boq_active;
 		if (!wt) return frappe.msgprint(__("Select a Work Title first."));
+		const wf = E.work_filter(frm, wt);
 		construction_boq.item_picker.open({
 			title: __("Select Items to add to {0}", [E.work_label(frm, wt)]),
+			restrict: wf.active ? wf : null,
 			on_add: (lines) => E.add_components(frm, wt, lines),
 		});
 	};
@@ -559,6 +587,11 @@ frappe.provide("construction_boq.estimate");
 			E.inject_css();
 			E.bind_global();
 			frm.set_query("works_profile_template", () => ({ filters: { disabled: 0 } }));
+			frm.set_query("item_code", "components", (doc, cdt, cdn) => {
+				const f = E.work_filter(frm, locals[cdt][cdn].work_title);
+				const out = f.active && frm._boq_excl && frm._boq_excl[f.key];
+				return { filters: Object.assign({ disabled: 0 }, out && out.length ? { name: ["not in", out] } : {}) };
+			});
 			frm.set_query("product_design", "works", () => ({ filters: { status: "Approved" } }));
 			if (window.MutationObserver) {
 				let t;
@@ -577,6 +610,8 @@ frappe.provide("construction_boq.estimate");
 		},
 		refresh: function (frm) {
 			frm._boq_draw = {};
+			frm._boq_excl = {};
+			E.load_exclusions(frm);
 			E.load_drawings(frm);
 			frm._boq_loaded_template = frm.doc.works_profile_template;
 			frm._boq_structure = null;
@@ -644,7 +679,10 @@ frappe.provide("construction_boq.estimate");
 		width: (frm) => E.recalc(frm),
 		height: (frm) => E.recalc(frm),
 		qty: (frm) => E.recalc(frm),
-		work_title: (frm) => { E.recalc(frm); E.render_view(frm); },
+		work_title: (frm) => { E.recalc(frm); E.render_view(frm); E.load_exclusions(frm); },
+		product_category: (frm) => E.load_exclusions(frm),
+		material_type: (frm) => E.load_exclusions(frm),
+		profile_system: (frm) => E.load_exclusions(frm),
 		product_design: async function (frm, cdt, cdn) {
 			const row = locals[cdt][cdn];
 			if (!row.product_design) { E.decorate_images(frm); E.render_view(frm); return; }
@@ -654,6 +692,7 @@ frappe.provide("construction_boq.estimate");
 			if (!flt(row.width)) row.width = d.width;
 			if (!flt(row.height)) row.height = d.height;
 			["product_category", "material_type", "profile_system"].forEach((f) => { if (!row[f] && d[f]) row[f] = d[f]; });
+			E.load_exclusions(frm);
 			E.recalc(frm);
 		},
 		profile_image: (frm) => { E.decorate_images(frm); E.render_view(frm); },

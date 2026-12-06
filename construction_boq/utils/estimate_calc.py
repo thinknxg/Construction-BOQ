@@ -55,6 +55,12 @@ def component_amount(weight, qty, rate, variant_amount):
 	return (_num(weight) * _num(qty) * unit) if _num(weight) else (_num(qty) * unit)
 
 
+def unit_rate(net_amount, qty):
+	"""Selling rate per item: Net Amount / Qty (0 when there is no quantity)."""
+	q = _num(qty)
+	return round_half_up(_num(net_amount) / q, 3) if q else 0.0
+
+
 BASES = ("Total LM", "Perimeter", "Area", "Quantity")
 
 
