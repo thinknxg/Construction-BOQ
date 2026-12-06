@@ -84,7 +84,7 @@ function open_bulk(frm) {
 		on_add: async (lines, v) => {
 			const codes = lines.map((l) => l.item_code);
 			const items = {};
-			(await frappe.db.get_list("Item", { fields: ["name", "item_name", "item_group"], filters: { name: ["in", codes] }, limit: codes.length }) || [])
+			(await frappe.db.get_list("Item", { fields: ["name", "item_name", "item_group", "profile"], filters: { name: ["in", codes] }, limit: codes.length }) || [])
 				.forEach((i) => { items[i.name] = i; });
 			const own = {};
 			(frm.doc.colour_rates || []).forEach((r) => { own[r.colour] = flt(r.amount); });
@@ -97,7 +97,7 @@ function open_bulk(frm) {
 				const it = items[l.item_code];
 				if (!it) return;
 				frm.add_child("components", {
-					work_title: v.work_title, item_code: l.item_code, item_name: it.item_name, item_group: it.item_group,
+					work_title: v.work_title, item_code: l.item_code, item_name: it.item_name, item_group: it.item_group, profile: it.profile || null,
 					qty: flt(l.qty) || 1, colour: l.colour || null,
 					colour_amount: l.colour ? (own[l.colour] !== undefined ? own[l.colour] : vs[l.colour]) : 0,
 				});

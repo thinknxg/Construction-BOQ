@@ -24,7 +24,7 @@ def unsuitable_items(material_type=None, product_category=None, profile_system=N
 
 @frappe.whitelist()
 def search_items(search=None, item_group=None, sort="name", direction="asc", start=0, page_length=20,
-		material_type=None, product_category=None, profile_system=None):
+		material_type=None, product_category=None, profile_system=None, profile=None):
 	"""One page of enabled Items for the Estimate 'Add Component' dialog, plus the total match count."""
 	frappe.has_permission("Item", "read", throw=True)
 	sort = sort if sort in SORTABLE else "name"
@@ -35,6 +35,9 @@ def search_items(search=None, item_group=None, sort="name", direction="asc", sta
 		filters["name"] = ["not in", out]
 	if item_group:
 		filters["item_group"] = item_group
+	has_profile = frappe.get_meta("Item").has_field("profile")
+	if profile and has_profile:
+		filters["profile"] = profile
 	or_filters = None
 	q = (search or "").strip()
 	if q:
@@ -44,7 +47,7 @@ def search_items(search=None, item_group=None, sort="name", direction="asc", sta
 	total = len(frappe.get_all("Item", filters=filters, or_filters=or_filters, pluck="name", limit_page_length=0))
 	rows = frappe.get_all(
 		"Item", filters=filters, or_filters=or_filters,
-		fields=["name", "item_name", "item_group", "stock_uom", "image"],
+		fields=["name", "item_name", "item_group", "stock_uom", "image"] + (["profile"] if has_profile else []),
 		order_by="{0} {1}".format(sort, direction),
 		limit_start=cint(start), limit_page_length=min(cint(page_length) or 20, 100),
 	)

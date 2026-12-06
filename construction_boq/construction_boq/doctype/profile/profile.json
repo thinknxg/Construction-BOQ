@@ -142,7 +142,12 @@
    "label": "Disabled"
   }
  ],
- "links": [],
+ "links": [
+  {
+   "link_doctype": "Item",
+   "link_fieldname": "profile"
+  }
+ ],
  "modified": "2026-12-05 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",

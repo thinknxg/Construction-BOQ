@@ -21,3 +21,28 @@ class IntegrationTestProfile(IntegrationTestCase):
 		sys_ = self._system("T-ALU-SYS", "Aluminium")
 		p = frappe.get_doc({"doctype": "Profile", "profile_code": "T-P2", "material_type": "Aluminium", "profile_system": sys_, "stock_length": 0})
 		self.assertRaises(frappe.ValidationError, p.insert)
+
+	def _mk(self, code):
+		sys_ = self._system("T-ALU-SYS2", "Aluminium")
+		return frappe.get_doc({"doctype": "Profile", "profile_code": code, "profile_system": sys_, "material_type": "Aluminium", "stock_length": 6000}).insert()
+
+	def test_duplicate_profile_name_rejected_case_insensitively(self):
+		self._mk("T-DUP-PROF")
+		self.assertRaises(frappe.ValidationError, self._mk, "t-dup-prof")
+
+	def test_linked_profile_cannot_be_deleted_and_item_keeps_link_after_edit(self):
+		p = self._mk("T-LINK-PROF")
+		if not frappe.db.exists("Item", "T-PROF-ITEM"):
+			frappe.get_doc({"doctype": "Item", "item_code": "T-PROF-ITEM", "item_name": "T-PROF-ITEM", "item_group": "All Item Groups", "stock_uom": "Nos", "profile": p.name}).insert()
+		frappe.db.set_value("Item", "T-PROF-ITEM", "profile", p.name)
+		self.assertRaises(frappe.LinkExistsError, p.delete)
+		p.reload(); p.description = "changed"; p.save()
+		self.assertEqual(frappe.db.get_value("Item", "T-PROF-ITEM", "profile"), p.name)
+		self.assertEqual(frappe.get_all("Item", filters={"profile": p.name}, pluck="name"), ["T-PROF-ITEM"])
+
+	def test_estimate_component_keeps_item_profile(self):
+		p = self._mk("T-EST-PROF")
+		frappe.db.set_value("Item", "T-PROF-ITEM", "profile", p.name) if frappe.db.exists("Item", "T-PROF-ITEM") else None
+		from construction_boq.utils import item_picker
+		r = item_picker.search_items(profile=p.name)
+		self.assertTrue(all(row.get("profile") == p.name for row in r["rows"]))

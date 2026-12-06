@@ -124,6 +124,12 @@ def add_custom_fields():
 		"Purchase Receipt Item": boq_link_fields(True),
 		"Purchase Invoice Item": boq_link_fields(True),
 		"Stock Entry Detail": boq_link_fields(True),
+		"Item": [
+			dict(fieldname="boq_profile_section", label="Profile", fieldtype="Section Break", insert_after="brand", collapsible=0),
+			dict(fieldname="profile", label="Profile", fieldtype="Link", options="Profile", insert_after="boq_profile_section",
+				 in_standard_filter=1, search_index=1, print_hide=1,
+				 description="Aluminium / uPVC / steel profile this item is (or is made from). Many items can share one Profile."),
+		],
 		"Purchase Order": [
 			dict(fieldname="tender", label="Tender", fieldtype="Link", options="Tender",
 				 insert_after="supplier", read_only=1, no_copy=1, print_hide=1),

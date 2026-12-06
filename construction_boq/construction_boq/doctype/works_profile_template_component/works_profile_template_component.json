@@ -7,6 +7,7 @@
   "work_title",
   "item_group",
   "item_code",
+  "profile",
   "item_name",
   "qty",
   "colour",
@@ -64,6 +65,15 @@
    "fieldtype": "Currency",
    "label": "Colour Amount",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "options": "Profile",
+   "label": "Profile",
+   "fetch_from": "item_code.profile",
+   "read_only": 1,
+   "in_list_view": 0
   }
  ],
  "links": [],

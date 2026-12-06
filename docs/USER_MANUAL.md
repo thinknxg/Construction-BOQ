@@ -337,3 +337,6 @@ Gaskets add to the BOM, the Estimate quantities and the cost sheet by Item. **Cu
 
 ## 8. Glossary
 **LM** linear metres of frame. **Perimeter** 2×(W+H) in metres. **Mullion / Transom** vertical / horizontal divider. **Panel** one glazed or sliding cell. **Remnant** reusable offcut kept for later plans. **Kerf** material lost to the saw cut. **Route** the ordered operations and workstations for a material type. **Revision** a numbered version of a Product Design.
+
+## Profile on Items
+Open an **Item** and use the **Profile** section to link it to a Profile (many Items can share one Profile). The Item list can be filtered by Profile. Profiles are unique by name (case-insensitive) and cannot be deleted while Items use them; disable them instead. In an Estimate, the *Add Component* dialog has a Profile filter and column, and each component keeps the Profile of its Item.

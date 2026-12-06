@@ -592,7 +592,7 @@ frappe.provide("construction_boq.estimate");
 		const codes = lines.map((l) => l.item_code);
 		const items = {};
 		(await frappe.db.get_list("Item", {
-			fields: ["name", "item_name", "item_group", "stock_uom", "weight_per_unit"],
+			fields: ["name", "item_name", "item_group", "stock_uom", "weight_per_unit", "profile"],
 			filters: { name: ["in", codes] }, limit: codes.length,
 		}) || []).forEach((i) => { items[i.name] = i; });
 		const rates = E.group_rates(frm);
@@ -608,7 +608,7 @@ frappe.provide("construction_boq.estimate");
 			const it = items[l.item_code];
 			if (!it) return;
 			const row = frm.add_child("components", {
-				work_title: wt, item_code: l.item_code, item_name: it.item_name, item_group: it.item_group, uom: it.stock_uom,
+				work_title: wt, item_code: l.item_code, item_name: it.item_name, item_group: it.item_group, profile: it.profile || null, uom: it.stock_uom,
 				weight: it.weight_per_unit, qty: flt(l.qty) || 1, colour: l.colour || null, colour_amount: 0,
 				rate: rates[it.item_group] !== undefined ? rates[it.item_group] : (fallback[l.item_code] || 0),
 			});

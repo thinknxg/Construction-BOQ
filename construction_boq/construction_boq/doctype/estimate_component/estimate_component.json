@@ -11,6 +11,7 @@
   "item_code",
   "item_name",
   "item_group",
+  "profile",
   "weight",
   "qty",
   "uom",
@@ -134,6 +135,15 @@
    "label": "From Engineering",
    "read_only": 1,
    "description": "Quantity comes from the work's Product Design (Apply Engineering Quantities). It is not recalculated by the automatic quantity rules."
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "options": "Profile",
+   "label": "Profile",
+   "fetch_from": "item_code.profile",
+   "read_only": 1,
+   "in_list_view": 0
   }
  ],
  "grid_page_length": 50,

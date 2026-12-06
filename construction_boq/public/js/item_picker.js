@@ -16,6 +16,7 @@ construction_boq.item_picker.open = function (opts) {
 		fields: [
 			{ fieldname: "search", fieldtype: "Data", label: __("Search"), description: __("Use % for wildcard"), change: () => { clearTimeout(timer); timer = setTimeout(() => { st.page = 1; load(); }, 300); } },
 			{ fieldname: "item_group", fieldtype: "Link", options: "Item Group", label: __("Item Group"), change: () => { st.page = 1; load(); } },
+			{ fieldname: "profile", fieldtype: "Link", options: "Profile", label: __("Profile"), change: () => { st.page = 1; load(); } },
 			{ fieldname: "col", fieldtype: "Column Break" },
 			{ fieldname: "colour", fieldtype: "Link", options: "Colour", label: __("Colour (applied to all added)") },
 		].concat(opts.restrict ? [
@@ -56,7 +57,7 @@ construction_boq.item_picker.open = function (opts) {
 				<td style="width:30px"><input type="checkbox" class="boq-ad-chk" ${on ? "checked" : ""}></td>
 				<td style="width:90px"><input type="number" step="any" min="0" class="form-control input-xs boq-ad-qty" value="${on ? picked[i.name] : 0}"></td>
 				<td style="width:48px">${i.image ? `<img src="${esc(i.image)}" style="height:28px;width:28px;object-fit:cover;border-radius:3px">` : ""}</td>
-				<td>${esc(i.name)}</td><td>${esc(i.item_name)}</td><td class="text-muted">${esc(i.item_group)}</td><td class="text-muted">${esc(i.stock_uom)}</td></tr>`;
+				<td>${esc(i.name)}</td><td>${esc(i.item_name)}</td><td class="text-muted">${esc(i.item_group)}</td><td class="text-muted">${esc(i.profile)}</td><td class="text-muted">${esc(i.stock_uom)}</td></tr>`;
 		}).join("");
 		$w().html(`
 			<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -75,7 +76,7 @@ construction_boq.item_picker.open = function (opts) {
 				<th><input type="checkbox" class="boq-ad-all"></th><th>${__("Qty")}</th><th>${__("Img")}</th>
 				<th class="boq-ad-sort" data-f="name" style="cursor:pointer">${__("Item Code")}${arrow("name")}</th>
 				<th class="boq-ad-sort" data-f="item_name" style="cursor:pointer">${__("Description")}${arrow("item_name")}</th>
-				<th>${__("Item Group")}</th><th>${__("UOM")}</th></tr></thead>
+				<th>${__("Item Group")}</th><th>${__("Profile")}</th><th>${__("UOM")}</th></tr></thead>
 			<tbody>${body || `<tr><td colspan="7" class="text-muted">${__("No items found")}</td></tr>`}</tbody></table></div>
 			<div style="margin-top:8px;padding:10px 14px;background:#1b1f3b;color:#fff;border-radius:6px">
 				${__("Selected:")} <b class="boq-ad-sel">0</b> &nbsp;&nbsp; ${__("Total Qty:")} <b class="boq-ad-tq">0.00</b>
@@ -85,7 +86,7 @@ construction_boq.item_picker.open = function (opts) {
 	const load = async () => {
 		const r = await frappe.call({
 			method: "construction_boq.utils.item_picker.search_items",
-			args: { search: d.get_value("search") || "", item_group: d.get_value("item_group") || "",
+			args: { search: d.get_value("search") || "", item_group: d.get_value("item_group") || "", profile: d.get_value("profile") || "",
 				sort: st.sort, direction: st.dir, start: (st.page - 1) * PAGE, page_length: PAGE },
 		});
 		const m = r.message || {};

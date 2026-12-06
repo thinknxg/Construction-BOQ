@@ -105,6 +105,18 @@ class IntegrationTestEstimate(IntegrationTestCase):
 		self.est.save()
 		self.assertEqual(self.comp("SW", "AL").rate, 10)
 
+	def test_component_keeps_the_items_profile(self):
+		if not frappe.db.exists("Material Type", "Aluminium"):
+			frappe.get_doc({"doctype": "Material Type", "material_type": "Aluminium"}).insert()
+		if not frappe.db.exists("Profile System", "T-EST-SYS"):
+			frappe.get_doc({"doctype": "Profile System", "system_name": "T-EST-SYS", "material_type": "Aluminium"}).insert()
+		if not frappe.db.exists("Profile", "T-EST-P1"):
+			frappe.get_doc({"doctype": "Profile", "profile_code": "T-EST-P1", "profile_system": "T-EST-SYS", "material_type": "Aluminium", "stock_length": 6000}).insert()
+		frappe.db.set_value("Item", self.items["AL"], "profile", "T-EST-P1")
+		self.est.reload()
+		self.est.save()
+		self.assertEqual(self.comp("SW", "AL").profile, "T-EST-P1")
+
 	def test_colour_amount_is_project_specific(self):
 		if not frappe.db.exists("Colour", "t-polish"):
 			frappe.get_doc({"doctype": "Colour", "colour_name": "t-polish", "estimate_amount": 7}).insert()
