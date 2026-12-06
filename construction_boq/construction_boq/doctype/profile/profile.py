@@ -20,6 +20,6 @@ class Profile(Document):
 				frappe.throw(_("{0} cannot be negative").format(self.meta.get_label(f)))
 
 	def on_trash(self):
-		n = frappe.db.count("Item", {"profile": self.name}) if frappe.get_meta("Item").has_field("profile") else 0
+		n = frappe.db.count("Item", {"profile": self.name, "name": ["!=", self.item or ""], "is_profile": 0}) if frappe.get_meta("Item").has_field("profile") else 0
 		if n:
 			frappe.throw(_("Profile {0} is linked to {1} Item(s) and cannot be deleted. Disable it instead, or clear it on those Items first.").format(self.name, n), frappe.LinkExistsError)
