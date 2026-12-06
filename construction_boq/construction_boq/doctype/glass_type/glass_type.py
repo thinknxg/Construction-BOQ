@@ -11,6 +11,11 @@ class GlassType(Document):
 		for f in ("thickness_mm", "cost_per_sqm", "selling_rate_per_sqm", "wastage_percent", "processing_charge_per_sqm"):
 			if flt(self.get(f)) < 0:
 				frappe.throw(_("{0} cannot be negative").format(self.meta.get_label(f)))
+		for f in ("sheet_width_mm", "sheet_height_mm"):
+			if flt(self.get(f)) < 0:
+				frappe.throw(_("{0} cannot be negative").format(self.meta.get_label(f)))
+		if bool(flt(self.sheet_width_mm)) != bool(flt(self.sheet_height_mm)):
+			frappe.throw(_("Give both the sheet width and the sheet height, or neither"))
 		self.validate_build_up()
 
 	def validate_build_up(self):

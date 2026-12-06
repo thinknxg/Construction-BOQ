@@ -82,7 +82,8 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Workstations and Fabrication Routes | ⬜ plant-specific, configure per site (BOM is created without operations if no route exists) |
 | Glass Type and Profile need a Stock Item link; glass/profile UOM must be metre, square-metre or Nos type | note |
 | Work Order creation, Job Card generation, stock transactions | standard ERPNext (not re-implemented) |
-| Scrap/remnant return to stock, per-operation time tracking dashboards | ⬜ Phase 6 / 8 |
+| Per-operation time tracking: Operation Time Tracking report (actual vs planned minutes per log, efficiency, group by operation / workstation / employee / work order / design / day / month, chart and summary cards) | ✅ calculation unit-tested; report unverified on site |
+| Scrap return to stock | ⬜ (remnants stay in Profile Remnant) |
 ## Phase 6 – Cutting optimization and CNC 🟡  (1-D optimiser, remnants, export adapters)
 | Item | Status |
 |---|---|
@@ -90,8 +91,11 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Cutting Plan (from an Estimate or a Product Design x units): bars per profile, utilisation, reusable offcuts, scrap | ✅ unverified on site |
 | Profile Remnant stock: consumed on Release, created from reusable offcuts, restored on Cancel Plan | ✅ unverified on site |
 | Export adapters: Generic CSV, Saw List (text), JSON; registry for further adapters | ✅ unit-tested |
-| Vendor machine formats (Elumatec, Schirmer, Emmegi ...) | ⬜ need the machine's format specification; add with `@adapter` |
-| Optimality: heuristic, not a proven optimum; no exact (ILP) solver, no 2-D sheet nesting for glass | ⬜ |
+| Machine Format doctype: line templates (header / profile / bar / piece / footer, field placeholders, number formats, CRLF, decimal comma, extension) so any plain-text machine format can be defined from its specification, appears in the Export menu | ✅ renderer unit-tested; doctype unverified on site |
+| Built-in Elumatec / Schirmer / Emmegi files | ⬜ none shipped: each needs the machine's own specification (binary or checksummed formats cannot be templated) |
+| Optimality: lower bound and "proven optimal" flag on every plan; branch-and-bound search (up to 60 pieces per profile, node-limited) that can find fewer bars or prove the count | ✅ unit-tested (beats the heuristic on a test case) |
+| 2-D glass sheet nesting: Glass Cutting Plan (guillotine heuristic, best of up to 80 variants, trim, gap, rotation per Glass Type, sheet drawings, CSV) | ✅ unit-tested (no overlaps, bounds, clearance); doctype unverified on site |
+| Exact (ILP) solver; offcut optimisation among equal-bar plans; glass offcuts to stock; glass machine formats | ⬜ |
 | Remnants are not Stock Ledger entries (tracked in Profile Remnant only) | note |
 ## Phase 7 – Procurement, inventory, quotation, dispatch, installation 🟡
 | Item | Status |

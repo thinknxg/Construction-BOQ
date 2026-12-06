@@ -62,3 +62,45 @@ class TestOptimizer(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TestExactSearch(unittest.TestCase):
+	PCS = [24, 25, 66, 26, 39, 40, 35, 37]
+
+	def _pcs(self):
+		return [{"length_mm": x} for x in self.PCS]
+
+	def test_exact_beats_the_heuristic_and_proves_it(self):
+		heur = co.optimise(self._pcs(), 100)
+		self.assertEqual(heur["summary"]["stock_bars"], 4)
+		self.assertEqual(heur["summary"]["lower_bound_bars"], 3)
+		self.assertFalse(heur["summary"]["proven_optimal"])                       # heuristic alone: not proven
+		ex = co.optimise(self._pcs(), 100, exact=True)
+		self.assertEqual(ex["summary"]["stock_bars"], 3)
+		self.assertTrue(ex["summary"]["proven_optimal"] and ex["summary"]["exact_ran"])
+		self.assertEqual(sorted(p["length_mm"] for b in ex["bars"] for p in b["pieces"]), sorted(self.PCS))
+		for b in ex["bars"]:
+			self.assertLessEqual(b["used_mm"], b["length_mm"])
+
+	def test_node_limit_leaves_the_heuristic_unproven(self):
+		r = co.optimise(self._pcs(), 100, exact=True, node_limit=3)
+		self.assertEqual(r["summary"]["stock_bars"], 4)
+		self.assertFalse(r["summary"]["proven_optimal"])
+
+	def test_bound_meets_heuristic(self):
+		r = co.optimise([{"length_mm": 50}, {"length_mm": 50}], 100)
+		self.assertTrue(r["summary"]["proven_optimal"] and not r["summary"]["exact_ran"])
+
+	def test_exact_with_remnants_and_kerf(self):
+		pcs = [{"length_mm": x} for x in (60, 60, 45, 45, 30, 30, 20)]
+		r = co.optimise(pcs, 100, kerf=2, remnants=[70, 40], exact=True)
+		self.assertTrue(r["summary"]["proven_optimal"])
+		self.assertLessEqual(r["summary"]["stock_bars"], co.optimise(pcs, 100, kerf=2, remnants=[70, 40])["summary"]["stock_bars"])
+		self.assertEqual(sum(len(b["pieces"]) for b in r["bars"]), 7)
+		for b in r["bars"]:
+			self.assertLessEqual(sum(p["length_mm"] + 2 for p in b["pieces"]), b["length_mm"] + 1e-9)
+
+	def test_large_plans_skip_the_search(self):
+		pcs = [{"length_mm": 30 + i % 40} for i in range(80)]
+		r = co.optimise(pcs, 100, exact=True, max_exact_pieces=60)
+		self.assertFalse(r["summary"]["exact_ran"])

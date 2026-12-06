@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-06 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "name": "Glass Cutting Plan Sheet",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "glass_type",
+  "sheet_no",
+  "sheet_width_mm",
+  "sheet_height_mm",
+  "pieces_text",
+  "used_area_m2",
+  "utilisation_percent",
+  "largest_offcut",
+  "placements_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "glass_type",
+   "fieldtype": "Link",
+   "options": "Glass Type",
+   "label": "Glass Type",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sheet_no",
+   "fieldtype": "Int",
+   "label": "Sheet",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sheet_width_mm",
+   "fieldtype": "Float",
+   "label": "Sheet Width (mm)"
+  },
+  {
+   "fieldname": "sheet_height_mm",
+   "fieldtype": "Float",
+   "label": "Sheet Height (mm)"
+  },
+  {
+   "fieldname": "pieces_text",
+   "fieldtype": "Small Text",
+   "label": "Panes",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "used_area_m2",
+   "fieldtype": "Float",
+   "label": "Used (m2)",
+   "precision": 3
+  },
+  {
+   "fieldname": "utilisation_percent",
+   "fieldtype": "Percent",
+   "label": "Utilisation",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "largest_offcut",
+   "fieldtype": "Data",
+   "label": "Largest Offcut (mm)"
+  },
+  {
+   "fieldname": "placements_json",
+   "fieldtype": "Long Text",
+   "label": "Placements",
+   "hidden": 1
+  }
+ ]
+}

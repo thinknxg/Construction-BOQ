@@ -27,3 +27,16 @@ class TestCuttingPlan(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Profile Remnant", rem.name, "status") in ("Available", "Used"), True)
 		plan.cancel_plan()
 		self.assertEqual(frappe.db.get_value("Profile Remnant", rem.name, "status"), "Available")
+
+
+class TestCuttingPlanOptimality(IntegrationTestCase):
+	def test_plan_reports_its_bound(self):
+		design = frappe.get_all("Product Design", pluck="name", limit=1)
+		if not design:
+			return
+		plan = frappe.get_doc({"doctype": "Cutting Plan", "product_design": design[0], "exact_search": 1}).insert()
+		plan.generate()
+		self.assertGreaterEqual(plan.stock_bars, plan.lower_bound_bars)
+		self.assertTrue(plan.optimality_note)
+		if plan.proven_optimal:
+			self.assertIn("proven minimum", plan.optimality_note)

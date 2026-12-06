@@ -203,8 +203,20 @@ Review and **submit** the BOM (Work Orders need a submitted BOM). Profile/glass 
 2. Set *End trim per bar* and *Minimum reusable offcut*, keep *Use Available Remnants* ticked, **Save**, then **Generate Plan**.
 3. Read the result: new stock bars, remnant bars used, utilisation %, reusable and scrap metres, and each bar's pieces.
 4. **Actions ▸ Release** consumes the remnants used and records the reusable offcuts as new **Profile Remnants**. **Actions ▸ Cancel Plan** reverses it (not possible if a remnant it created has already been used).
-5. **Export** menu: *Generic CSV*, *Saw List (text)*, *JSON*. Print with **Cutting Plan Sheet**.
-The optimiser is a good heuristic, not a proven optimum.
+5. **Export** menu: *Generic CSV*, *Saw List (text)*, *JSON*, and every **Machine Format** you have defined (below). Print with **Cutting Plan Sheet**.
+
+**How good is the plan?** The quick optimiser is a heuristic. The plan shows **Fewest Possible New Bars** (a mathematical lower bound) and whether the bar count is **proven optimal**:
+* When the heuristic plan meets the bound, it is proven.
+* Otherwise, with *Search for the Fewest Bars* ticked (default), a branch-and-bound search runs on each profile of up to 60 pieces. If it finishes it either finds a plan with fewer bars or proves none exists; if it runs out of its search budget, the heuristic plan stays and the note lists the profiles that are not proven.
+* "Optimal" means the fewest new bars. Among plans with that many bars the offcuts are not optimised, and there is no linear-programming solver.
+
+**Machine Formats (Elumatec, Schirmer, Emmegi and similar).** No vendor format is built in: each machine's format must come from its own specification. Open **Machine Format ▸ New**, type each line of the file as a template (header, per profile, per bar, per piece, end lines, footer) using fields in braces such as `{length_mm:.1f}`, `{angle_1:.0f}`, `{bar_no:03d}`, choose the line ending (LF / CRLF), decimal separator and file extension. The format then appears in the Cutting Plan **Export** menu. Test the first file on the machine with one bar before a production run; templates are checked for unknown fields when you save. Machine formats that are not plain text lines (binary, or needing calculated checksums) cannot be described this way.
+
+### 4.6a Glass Cutting Plan (sheet nesting)
+1. Give each Glass Type its stock **Sheet Width / Height** (and untick *Panes May Be Rotated* for patterned or coated glass).
+2. **Glass Cutting Plan ▸ New**: choose an Estimate (all works x quantity) or a Product Design with units; set the **edge trim** and the **gap between panes**; **Save**, then **Generate Layout**.
+3. The panes of each Glass Type (the component glass of double-glazed units, cut to size) are packed onto sheets with guillotine cuts. The result lists every sheet, its panes, utilisation and largest offcut, with **Fewest Possible by Area** for comparison. **Show Sheets** draws every sheet; **Download CSV** gives every pane position.
+4. This is a heuristic (the best of several orderings and cut rules), not a proven optimum. Curved or sloping glass is nested on its bounding rectangle. Machine-specific glass formats and releasing offcuts to stock are not built.
 
 ### 4.7 Quotation and Sales Order
 Quotation is created from the Estimate (one line per work, with its Product Design). Print with **Window Quotation** to include each drawing. Convert to a Sales Order in the normal way; the design carries across. Review the quotation rate logic with your accountant: it uses the work's material price.
@@ -216,6 +228,8 @@ On the Estimate or Sales Order: **Production ▸ Material Shortage** shows requi
 1. Sales Order (submitted) ▸ **Production ▸ Create Work Orders**: one per design-linked line, needing a submitted BOM and the Manufacturing Settings warehouses. Lines it cannot process are listed with the reason.
 2. Submit the Work Order and create Job Cards the standard thinkNXG ERP way.
 3. A Job Card for *Profile Cutting* shows the **cutting list**, *Hardware Installation* the **hardware list**, *Glass Installation / Glazing* the **glass list**, scaled to the card quantity (field *Fabrication Instructions*).
+
+**Time tracking.** The report **Operation Time Tracking** (workspace ▸ Production) compares the time logged on Job Cards with the planned time of the Fabrication Route. Choose a period and group by Operation, Workstation, Employee, Work Order, Product Design, Day or Month. A card worked by several people is split by time log: each log's planned time is the card's planned minutes per unit x the quantity that log completed. Efficiency is planned divided by actual (100% on plan, above is faster; below 80% is shown red). The cards show actual and planned hours, the difference, and the Job Cards that have no time logged yet. Only cards with logs inside the period count; planned time needs the Job Card's Expected Time, which comes from the BOM operation times.
 
 ### 4.10 Quality inspection
 Job Card ▸ **Quality ▸ Create Inspection**: the checklist is filled from the QC template. For *Measurement* checks the expected size comes from the design (width, height in mm; diagonal difference 0); enter the **actual** and the result (Pass/Fail) is set against the tolerance. Pass/fail checks you tick. A failed check needs a corrective action. Overall status becomes **Passed** or **Failed**. **Reload Checklist** rebuilds readings. Print with **Fabrication Inspection Report**.

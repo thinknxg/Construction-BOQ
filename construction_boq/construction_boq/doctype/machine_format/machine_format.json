@@ -1,0 +1,169 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-06 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "name": "Machine Format",
+ "autoname": "field:format_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "field_order": [
+  "format_name",
+  "machine",
+  "disabled",
+  "cb",
+  "extension",
+  "line_ending",
+  "decimal_separator",
+  "templates_section",
+  "header",
+  "profile_start",
+  "bar_start",
+  "piece",
+  "bar_end",
+  "profile_end",
+  "footer",
+  "help_section",
+  "help_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "format_name",
+   "fieldtype": "Data",
+   "label": "Format Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "machine",
+   "fieldtype": "Data",
+   "label": "Machine / Vendor",
+   "in_list_view": 1,
+   "description": "For your reference, e.g. the saw model"
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "extension",
+   "fieldtype": "Data",
+   "label": "File Extension",
+   "default": "txt",
+   "reqd": 1
+  },
+  {
+   "fieldname": "line_ending",
+   "fieldtype": "Select",
+   "label": "Line Ending",
+   "options": "LF\nCRLF",
+   "default": "LF"
+  },
+  {
+   "fieldname": "decimal_separator",
+   "fieldtype": "Select",
+   "label": "Decimal Separator",
+   "options": ".\n,",
+   "default": "."
+  },
+  {
+   "fieldname": "templates_section",
+   "fieldtype": "Section Break",
+   "label": "Line Templates (from the machine's format specification)"
+  },
+  {
+   "fieldname": "header",
+   "fieldtype": "Small Text",
+   "label": "File Header (once)"
+  },
+  {
+   "fieldname": "profile_start",
+   "fieldtype": "Small Text",
+   "label": "Profile Start (per profile)"
+  },
+  {
+   "fieldname": "bar_start",
+   "fieldtype": "Small Text",
+   "label": "Bar Start (per bar)"
+  },
+  {
+   "fieldname": "piece",
+   "fieldtype": "Small Text",
+   "label": "Piece Line (per piece)"
+  },
+  {
+   "fieldname": "bar_end",
+   "fieldtype": "Small Text",
+   "label": "Bar End (per bar)"
+  },
+  {
+   "fieldname": "profile_end",
+   "fieldtype": "Small Text",
+   "label": "Profile End (per profile)"
+  },
+  {
+   "fieldname": "footer",
+   "fieldtype": "Small Text",
+   "label": "File Footer (once)"
+  },
+  {
+   "fieldname": "help_section",
+   "fieldtype": "Section Break",
+   "label": "Fields you can use",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "help_html",
+   "fieldtype": "HTML",
+   "label": "Help",
+   "options": "<p>Write each line exactly as the machine expects it. Put a field in braces: <code>{length_mm}</code>. Numbers take a format: <code>{length_mm:.1f}</code>, <code>{bar_no:03d}</code>. Use <code>{{</code> and <code>}}</code> for literal braces.</p><ul><li><b>Header / Footer</b>: plan, profile_count, bar_count, piece_count, today</li><li><b>Profile Start / End</b>: profile, bar_count, piece_count</li><li><b>Bar Start / End</b>: profile, bar_no, seq, bar_source, bar_length_mm, bar_piece_count, offcut_mm</li><li><b>Piece Line</b>: profile, bar_no, seq, piece, length_mm, angle_1, angle_2, joint, refs, bar_length_mm</li></ul><p>No vendor format is shipped: take the layout from your machine's own specification and check the first file on the machine with a test bar.</p>"
+  }
+ ]
+}

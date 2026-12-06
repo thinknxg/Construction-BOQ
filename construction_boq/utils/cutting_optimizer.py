@@ -4,7 +4,14 @@ Each piece occupies  length + allowance + kerf  of a bar (the same footprint use
 in engineering_core), and a bar offers  length - end_trim  of usable space. Remnants (reusable offcuts) are tried
 first, shortest sufficient one first. Several heuristics run and the best plan (fewest new bars, then least waste) wins.
 Heuristics: first-fit-decreasing, best-fit-decreasing, and best-fit-decreasing that fills each new bar greedily.
+
+Optimality: every plan reports a **lower bound** on the number of new stock bars (total footprint less the remnants, divided by the
+usable bar length, rounded up). When the heuristic plan meets it the bar count is proven optimal. With exact=True and a plan small
+enough (max_exact_pieces), a branch-and-bound search then tries to beat the heuristic; if it finishes within node_limit the result is
+proven optimal in bar COUNT, otherwise the heuristic plan stands and is reported as "not proven" with its gap to the bound.
+Optimal means fewest new bars; among plans with that many bars the offcuts are not optimised.
 """
+import math
 
 
 class CuttingError(ValueError):
@@ -47,9 +54,81 @@ def _plan(pieces, stock_mm, remnants, kerf, allowance, end_trim, strategy):
 	return [b for b in bars if b["pieces"]]
 
 
-def optimise(pieces, stock_mm, kerf=0.0, allowance=0.0, end_trim=0.0, remnants=(), min_remnant_mm=500.0):
+def lower_bound(pieces, stock_mm, kerf=0.0, allowance=0.0, end_trim=0.0, remnants=()):
+	"""Fewest new stock bars any plan can need: total footprint minus all remnant space, over the usable stock length."""
+	cap = stock_mm - end_trim
+	if cap <= 0 or not pieces:
+		return 0
+	total = sum(p["length_mm"] + allowance + kerf for p in pieces)
+	free = sum(max(r - end_trim, 0) for r in remnants)
+	return max(0, int(math.ceil((total - free) / cap - 1e-9)))
+
+
+def _exact(pieces, stock_mm, remnants, kerf, allowance, end_trim, target, node_limit):
+	"""Branch and bound for a plan with fewer than `target` new stock bars. Returns (bars or None, finished, nodes).
+	finished=True means the search space was exhausted: no such plan exists (when bars is None) or it was found."""
+	foot = lambda p: p["length_mm"] + allowance + kerf
+	items = sorted(pieces, key=lambda p: -p["length_mm"])
+	cap_stock = stock_mm - end_trim
+	suffix = [0.0] * (len(items) + 1)
+	for i in range(len(items) - 1, -1, -1):
+		suffix[i] = suffix[i + 1] + foot(items[i])
+	bins = [{"source": "Remnant", "length_mm": r, "cap": r - end_trim, "used": 0.0, "pieces": []} for r in sorted(remnants)]
+	state = {"nodes": 0, "best": None, "target": target, "stop": False}
+
+	def free_space():
+		return sum(b["cap"] - b["used"] for b in bins)
+
+	def stock_count():
+		return sum(1 for b in bins if b["source"] == "Stock")
+
+	def rec(i):
+		if state["stop"]:
+			return
+		state["nodes"] += 1
+		if state["nodes"] > node_limit:
+			state["stop"] = True
+			return
+		if i == len(items):
+			state["best"] = [dict(b, pieces=list(b["pieces"])) for b in bins if b["pieces"]]
+			state["target"] = stock_count()                   # only strictly better plans from now on
+			return
+		used_stock = stock_count()
+		need = suffix[i] - free_space()
+		if used_stock + max(0, int(math.ceil(need / cap_stock - 1e-9))) >= state["target"]:
+			return
+		p = items[i]
+		f = foot(p)
+		tried = set()
+		for b in bins:
+			room = b["cap"] - b["used"]
+			if room < f - 1e-9:
+				continue
+			key = (b["source"], round(room, 6))
+			if key in tried:                                  # a bin in the same state gives the same sub-problem
+				continue
+			tried.add(key)
+			b["used"] += f
+			b["pieces"].append(p)
+			rec(i + 1)
+			b["pieces"].pop()
+			b["used"] -= f
+			if state["stop"]:
+				return
+		if used_stock + 1 < state["target"] and f <= cap_stock + 1e-9:
+			nb = {"source": "Stock", "length_mm": stock_mm, "cap": cap_stock, "used": f, "pieces": [p]}
+			bins.append(nb)
+			rec(i + 1)
+			bins.pop()
+
+	rec(0)
+	return state["best"], not state["stop"], state["nodes"]
+
+
+def optimise(pieces, stock_mm, kerf=0.0, allowance=0.0, end_trim=0.0, remnants=(), min_remnant_mm=500.0, exact=False, node_limit=200000, max_exact_pieces=60):
 	"""pieces: flat list from expand(); remnants: lengths (mm) of reusable offcuts.
-	Returns {"bars": [...], "summary": {...}}. Each bar: source, length_mm, pieces, used_mm, offcut_mm, reusable."""
+	Returns {"bars": [...], "summary": {...}}. Each bar: source, length_mm, pieces, used_mm, offcut_mm, reusable.
+	The summary also holds lower_bound_bars, proven_optimal (fewest new bars proven), exact_ran and search_nodes."""
 	if not pieces:
 		return {"bars": [], "summary": _summary([], 0)}
 	if stock_mm <= 0:
@@ -62,21 +141,35 @@ def optimise(pieces, stock_mm, kerf=0.0, allowance=0.0, end_trim=0.0, remnants=(
 				sum(b["source"] == "Remnant" for b in plan) * -1)
 			if best is None or key < best[0]:
 				best = (key, plan)
+	plan = best[1]
+	lb = lower_bound(pieces, stock_mm, kerf, allowance, end_trim, remnants)
+	have = sum(b["source"] == "Stock" for b in plan)
+	proven, ran, nodes = have <= lb, False, 0
+	if exact and not proven and len(pieces) <= max_exact_pieces:
+		found, finished, nodes = _exact(pieces, stock_mm, list(remnants), kerf, allowance, end_trim, have, node_limit)
+		ran = True
+		if found:
+			plan = found
+			have = sum(b["source"] == "Stock" for b in plan)
+		proven = finished or have <= lb                       # finished and nothing better found: the heuristic count is optimal
 	bars = []
-	for i, b in enumerate(best[1], 1):
+	for i, b in enumerate(plan, 1):
 		offcut = b["length_mm"] - b["used"]
 		bars.append({"bar_no": i, "source": b["source"], "length_mm": b["length_mm"], "pieces": sorted(b["pieces"], key=lambda p: -p["length_mm"]),
 			"used_mm": round(b["used"], 2), "offcut_mm": round(offcut, 2), "reusable": offcut >= min_remnant_mm - 1e-9 and b["source"] == "Stock" or
 			(b["source"] == "Remnant" and offcut >= min_remnant_mm - 1e-9)})
 	piece_mm = sum(p["length_mm"] for p in pieces)
-	return {"bars": bars, "summary": _summary(bars, piece_mm)}
+	summary = _summary(bars, piece_mm)
+	summary.update({"lower_bound_bars": lb, "proven_optimal": bool(proven), "exact_ran": ran, "search_nodes": nodes})
+	return {"bars": bars, "summary": summary}
 
 
 def _summary(bars, piece_mm):
 	stock = [b for b in bars if b["source"] == "Stock"]
 	total = sum(b["length_mm"] for b in bars)
 	waste = sum(b["offcut_mm"] for b in bars if not b["reusable"])
-	return {"stock_bars": len(stock), "remnant_bars": len(bars) - len(stock), "pieces": sum(len(b["pieces"]) for b in bars),
+	return {"lower_bound_bars": 0, "proven_optimal": True, "exact_ran": False, "search_nodes": 0,
+		"stock_bars": len(stock), "remnant_bars": len(bars) - len(stock), "pieces": sum(len(b["pieces"]) for b in bars),
 		"piece_mm": round(piece_mm, 2), "bar_mm": round(total, 2), "reusable_mm": round(sum(b["offcut_mm"] for b in bars if b["reusable"]), 2),
 		"scrap_mm": round(waste, 2), "utilisation_percent": round(piece_mm / total * 100, 2) if total else 0}
 

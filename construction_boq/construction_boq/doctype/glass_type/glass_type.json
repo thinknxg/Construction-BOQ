@@ -17,7 +17,11 @@
   "buildup_section",
   "edge_process",
   "build_thickness_mm",
-  "layers"
+  "layers",
+  "sheet_section",
+  "sheet_width_mm",
+  "sheet_height_mm",
+  "can_rotate"
  ],
  "fields": [
   {
@@ -105,10 +109,34 @@
    "fieldtype": "Table",
    "options": "Glass Type Layer",
    "label": "Layers"
+  },
+  {
+   "fieldname": "sheet_section",
+   "fieldtype": "Section Break",
+   "label": "Stock Sheet (for the Glass Cutting Plan)",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "sheet_width_mm",
+   "fieldtype": "Float",
+   "label": "Sheet Width (mm)",
+   "description": "e.g. your supplier's jumbo or split-size sheet"
+  },
+  {
+   "fieldname": "sheet_height_mm",
+   "fieldtype": "Float",
+   "label": "Sheet Height (mm)"
+  },
+  {
+   "fieldname": "can_rotate",
+   "fieldtype": "Check",
+   "label": "Panes May Be Rotated",
+   "default": "1",
+   "description": "Untick for patterned, coated or directional glass"
   }
  ],
  "links": [],
- "modified": "2026-12-06 18:00:00.000000",
+ "modified": "2026-12-06 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Glass Type",

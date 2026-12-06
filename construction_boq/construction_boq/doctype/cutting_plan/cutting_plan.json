@@ -13,6 +13,7 @@
   "use_remnants",
   "end_trim_mm",
   "min_remnant_mm",
+  "exact_search",
   "sum_section",
   "stock_bars",
   "remnant_bars",
@@ -20,6 +21,9 @@
   "utilisation_percent",
   "reusable_m",
   "scrap_m",
+  "lower_bound_bars",
+  "proven_optimal",
+  "optimality_note",
   "bars_section",
   "bars"
  ],
@@ -86,6 +90,13 @@
    "default": "500"
   },
   {
+   "fieldname": "exact_search",
+   "fieldtype": "Check",
+   "label": "Search for the Fewest Bars",
+   "default": "1",
+   "description": "After the quick heuristic, a branch-and-bound search tries to use fewer new bars on plans of up to 60 pieces per profile. It can prove the bar count optimal; otherwise the heuristic plan is kept."
+  },
+  {
    "fieldname": "sum_section",
    "fieldtype": "Section Break",
    "label": "Result"
@@ -129,6 +140,25 @@
    "precision": "3"
   },
   {
+   "fieldname": "lower_bound_bars",
+   "fieldtype": "Int",
+   "label": "Fewest Possible New Bars",
+   "read_only": 1,
+   "description": "Mathematical lower bound over all profiles"
+  },
+  {
+   "fieldname": "proven_optimal",
+   "fieldtype": "Check",
+   "label": "Bar Count Proven Optimal",
+   "read_only": 1
+  },
+  {
+   "fieldname": "optimality_note",
+   "fieldtype": "Small Text",
+   "label": "Optimality",
+   "read_only": 1
+  },
+  {
    "fieldname": "bars_section",
    "fieldtype": "Section Break",
    "label": "Bars"
@@ -142,7 +172,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-06 14:00:00.000000",
+ "modified": "2026-12-06 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Cutting Plan",

@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt
 
-from construction_boq.utils import cnc_export, cutting_optimizer as co
+from construction_boq.utils import cnc_export, cutting_optimizer as co, machine_format
 from construction_boq.utils import engineering
 
 
@@ -35,7 +35,8 @@ def generate(doc):
 	if not doc.company:
 		doc.company = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults", "default_company")
 	doc.set("bars", [])
-	totals = {"stock_bars": 0, "remnant_bars": 0, "piece_mm": 0.0, "bar_mm": 0.0, "reusable_mm": 0.0, "scrap_mm": 0.0}
+	totals = {"stock_bars": 0, "remnant_bars": 0, "piece_mm": 0.0, "bar_mm": 0.0, "reusable_mm": 0.0, "scrap_mm": 0.0, "lower_bound_bars": 0}
+	unproven, all_proven = [], True
 	for code in codes:
 		p = profiles[code]
 		rem = []
@@ -44,7 +45,8 @@ def generate(doc):
 				if not r.company or r.company == doc.company]  # a blank company means shared
 		try:
 			res = co.optimise(co.expand([r for r in rows if r["profile"] == code]), flt(p.stock_length) * 1000, kerf=flt(p.saw_kerf_mm),
-				allowance=flt(p.cutting_allowance_mm), end_trim=flt(doc.end_trim_mm), remnants=[r.length_mm for r in rem], min_remnant_mm=flt(doc.min_remnant_mm))
+				allowance=flt(p.cutting_allowance_mm), end_trim=flt(doc.end_trim_mm), remnants=[r.length_mm for r in rem], min_remnant_mm=flt(doc.min_remnant_mm),
+				exact=bool(cint(doc.exact_search)))
 		except co.CuttingError as e:
 			frappe.throw(_("{0}: {1}").format(code, str(e)))
 		pool = list(rem)
@@ -62,8 +64,14 @@ def generate(doc):
 		s = res["summary"]
 		for k in totals:
 			totals[k] += s[k]
+		if not s["proven_optimal"]:
+			all_proven = False
+			unproven.append(_("{0}: {1} new bars, at least {2} needed").format(code, s["stock_bars"], s["lower_bound_bars"]))
 	doc.stock_bars, doc.remnant_bars = totals["stock_bars"], totals["remnant_bars"]
 	doc.utilisation_percent = round(totals["piece_mm"] / totals["bar_mm"] * 100, 2) if totals["bar_mm"] else 0
+	doc.lower_bound_bars, doc.proven_optimal = totals["lower_bound_bars"], 1 if all_proven else 0
+	doc.optimality_note = (_("The number of new bars is the proven minimum for every profile.") if all_proven else
+		_("Heuristic result, not proven optimal ({0}). Offcuts are not optimised in either case.").format("; ".join(unproven)))
 	doc.reusable_m, doc.scrap_m = round(totals["reusable_mm"] / 1000, 3), round(totals["scrap_mm"] / 1000, 3)
 
 
@@ -114,6 +122,13 @@ def export(doc, fmt):
 	if not doc.bars:
 		frappe.throw(_("Generate the plan first"))
 	frappe.has_permission("Cutting Plan", "read", doc.name, throw=True)
+	custom = _custom_format(fmt)
+	if custom:
+		try:
+			text = machine_format.render(custom, plans_for_export(doc), today=frappe.utils.nowdate())
+		except machine_format.FormatError as e:
+			frappe.throw(str(e))
+		return {"filename": "{0}.{1}".format(doc.name, custom["extension"]), "content": text}
 	try:
 		text = cnc_export.export(fmt, plans_for_export(doc))
 	except ValueError as e:
@@ -121,6 +136,14 @@ def export(doc, fmt):
 	return {"filename": "{0}-{1}.{2}".format(doc.name, fmt.split()[0].lower(), "json" if fmt == "JSON" else "txt" if "text" in fmt else "csv"), "content": text}
 
 
+def _custom_format(name):
+	if name in cnc_export.ADAPTERS or not frappe.db.exists("Machine Format", {"name": name, "disabled": 0}):
+		return None
+	d = frappe.get_doc("Machine Format", name)
+	return {k: d.get(k) for k in machine_format.SECTIONS + ("line_ending", "decimal_separator", "extension")}
+
+
 @frappe.whitelist()
 def export_formats():
-	return sorted(cnc_export.ADAPTERS)
+	"""Built-in formats plus the Machine Formats the company has defined."""
+	return sorted(cnc_export.ADAPTERS) + sorted(frappe.get_all("Machine Format", filters={"disabled": 0}, pluck="name"))

@@ -1,0 +1,184 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-06 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "name": "Glass Cutting Plan",
+ "autoname": "format:GCP-{#####}",
+ "naming_rule": "Expression (old style)",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "field_order": [
+  "estimate",
+  "product_design",
+  "units",
+  "company",
+  "cb",
+  "trim_mm",
+  "gap_mm",
+  "allow_rotate",
+  "sum_section",
+  "sheet_count",
+  "utilisation_percent",
+  "waste_m2",
+  "cb2",
+  "pane_count",
+  "lower_bound_sheets",
+  "note",
+  "sheets_section",
+  "sheets"
+ ],
+ "fields": [
+  {
+   "fieldname": "estimate",
+   "fieldtype": "Link",
+   "options": "Estimate",
+   "label": "Estimate",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "product_design",
+   "fieldtype": "Link",
+   "options": "Product Design",
+   "label": "Product Design",
+   "description": "Use either an Estimate or a Product Design"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Int",
+   "label": "Units (Product Design only)",
+   "default": "1"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "trim_mm",
+   "fieldtype": "Float",
+   "label": "Sheet Edge Trim (mm)",
+   "default": "10",
+   "description": "Unusable border on every side of the sheet"
+  },
+  {
+   "fieldname": "gap_mm",
+   "fieldtype": "Float",
+   "label": "Gap between Panes (mm)",
+   "default": "0"
+  },
+  {
+   "fieldname": "allow_rotate",
+   "fieldtype": "Check",
+   "label": "Allow Rotation",
+   "default": "1",
+   "description": "Panes of a Glass Type that does not allow rotation (pattern, coating) are never turned"
+  },
+  {
+   "fieldname": "sum_section",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "sheet_count",
+   "fieldtype": "Int",
+   "label": "Sheets",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "utilisation_percent",
+   "fieldtype": "Percent",
+   "label": "Utilisation",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "waste_m2",
+   "fieldtype": "Float",
+   "label": "Waste (m2)",
+   "read_only": 1,
+   "precision": 3
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pane_count",
+   "fieldtype": "Int",
+   "label": "Panes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lower_bound_sheets",
+   "fieldtype": "Int",
+   "label": "Fewest Possible by Area",
+   "read_only": 1,
+   "description": "Heuristic layout: the real optimum lies between this figure and Sheets"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Notes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sheets_section",
+   "fieldtype": "Section Break",
+   "label": "Sheets"
+  },
+  {
+   "fieldname": "sheets",
+   "fieldtype": "Table",
+   "options": "Glass Cutting Plan Sheet",
+   "label": "Sheets"
+  }
+ ]
+}

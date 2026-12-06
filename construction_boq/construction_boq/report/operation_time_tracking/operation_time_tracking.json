@@ -1,0 +1,10 @@
+{
+ "doctype": "Report",
+ "name": "Operation Time Tracking",
+ "report_name": "Operation Time Tracking",
+ "ref_doctype": "Job Card",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "module": "Construction BOQ",
+ "roles": []
+}
