@@ -12,3 +12,4 @@ construction_boq.patches.project_rates_variant
 construction_boq.patches.works_amounts_masters
 construction_boq.patches.opening_type_attributes
 construction_boq.patches.designer_phase3b
+construction_boq.patches.profile_colour_link

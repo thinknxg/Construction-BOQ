@@ -58,6 +58,7 @@ def _prepare(kind, text, on_duplicate):
 		existing = set(frappe.get_all("Profile", pluck="name"))
 		clean, errs = ci.validate(rows, mats, systems, existing, on_duplicate)
 		clean = _check_links(clean, rows, "item", "Item", errs)
+		clean = _check_links(clean, rows, "colour", "Colour", errs)
 		return rows, clean, errs, "profile_code"
 	rows, errors = gi.parse(text)
 	if errors:

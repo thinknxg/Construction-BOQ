@@ -83,8 +83,9 @@
   },
   {
    "fieldname": "colour",
-   "fieldtype": "Data",
-   "label": "Colour / Finish"
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "Colour"
   },
   {
    "fieldname": "surface_treatment",
