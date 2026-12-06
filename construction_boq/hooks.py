@@ -342,3 +342,6 @@ app_include_js = list(globals().get("app_include_js") or []) + ["/assets/constru
 # --- Catalogue import (Profile, Glass Type; CSV or Excel) ---
 app_include_js = list(globals().get("app_include_js") or []) + ["/assets/construction_boq/js/catalogue_ui.js"]
 doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{"Glass Type": "public/js/glass_type_list.js"})
+
+# --- Component / hardware set / cutting rule / supplier price import menus ---
+doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{d: "public/js/component_import_list.js" for d in ("Item", "Hardware Set", "Cutting Rule Template", "Item Price")})

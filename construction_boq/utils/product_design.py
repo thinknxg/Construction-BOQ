@@ -92,3 +92,16 @@ def drawing_svg(design):
 	"""SVG drawing of a Product Design, for thumbnails and hover previews on the Estimate Works grid."""
 	frappe.has_permission("Product Design", "read", doc=design, throw=True)
 	return svg_for(frappe.get_doc("Product Design", design))
+
+
+def opening_problems(doc):
+	"""Opening Type rules (size limits, required direction, category) checked against the resolved panels."""
+	from construction_boq.utils import opening_rules
+	names = {c.opening_type for c in doc.cells if c.opening_type}
+	if not names:
+		return []
+	rules = {r.name: r for r in frappe.get_all("Opening Type", filters={"name": ["in", list(names)]},
+		fields=["name", "min_width_mm", "max_width_mm", "min_height_mm", "max_height_mm", "requires_direction", "product_category"])}
+	panels = [{"column_no": c.column_no, "row_no": c.row_no, "width": c.panel_width, "height": c.panel_height,
+		"opening_type": c.opening_type, "direction": c.direction} for c in doc.cells]
+	return opening_rules.check_panels(panels, rules, doc.product_category)

@@ -17,6 +17,9 @@ class ProductDesign(Document):
 		if before and before.status == "Approved" and svc.geometry_signature(before) != svc.geometry_signature(self):
 			frappe.throw(_("This design is Approved. Create a new revision to change it."))
 		svc.resolve(self)
+		problems = svc.opening_problems(self)
+		if problems:
+			frappe.msgprint("<br>".join(problems), title=_("Opening Type rules"), indicator="orange")
 
 	@frappe.whitelist()
 	def quick_layout(self, columns=2, rows=1, opening_type="Fixed"):
@@ -42,6 +45,9 @@ class ProductDesign(Document):
 			frappe.throw(_("Save the design first"))
 		self.check_permission("write")
 		svc.resolve(self)
+		problems = svc.opening_problems(self)
+		if problems:
+			frappe.throw("<br>".join(problems), title=_("Fix these before approving"))
 		self.db_set("status", "Approved")
 
 	@frappe.whitelist()

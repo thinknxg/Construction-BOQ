@@ -161,4 +161,6 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Fabrication Rule master (per unit / m² / perimeter / panel) feeding the cost sheet; Cutting Rule Template master with Apply to Profile System | ✅ unverified on site |
 | Catalogue import: Excel (.xlsx) and CSV, duplicate detection (exact, similar spelling, in-file) with update / skip / error policy; Glass Types added | ✅ pure parts unit-tested incl. real xlsx; DB step unverified |
 | Glass formulas per Opening Type and/or Glass Type on a Profile System; Glass Order report (by type and size, wastage, processing, supplier) | ✅ unit-tested; report unverified on site |
-| Still open from Phase 2: catalogue import for hardware, gaskets, accessories, cutting rules; Excel import of supplier prices; costing is still not fed back into Estimate / Quotation rates; Opening Type has no further attributes | ⬜ |
+| Import from CSV / Excel: hardware, gaskets, accessories (Items), Hardware Sets, Cutting Rule Templates, supplier prices into a chosen Price List (branch `feature/thinknxg-erp-phase2c-imports-opening-types`) | ✅ pure parts unit-tested incl. real xlsx; DB step unverified |
+| Opening Type attributes: description, product category, requires direction, min / max panel size; rules checked in Product Design (warn on save, block on Approve); patch sets direction on sliding / hinged types | ✅ rule checker unit-tested; UI unverified |
+| Still open: costing is not yet fed back into Estimate / Quotation rates | ⬜ |

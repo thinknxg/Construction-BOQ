@@ -10,3 +10,4 @@ construction_boq.patches.sales_flow_masters
 construction_boq.patches.costing_portal_masters
 construction_boq.patches.project_rates_variant
 construction_boq.patches.works_amounts_masters
+construction_boq.patches.opening_type_attributes

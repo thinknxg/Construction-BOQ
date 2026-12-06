@@ -7,7 +7,17 @@
   "opening_type",
   "symbol",
   "is_movable",
-  "disabled"
+  "disabled",
+  "description",
+  "applies_section",
+  "product_category",
+  "requires_direction",
+  "limits_section",
+  "min_width_mm",
+  "max_width_mm",
+  "col_break",
+  "min_height_mm",
+  "max_height_mm"
  ],
  "fields": [
   {
@@ -36,10 +46,66 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "applies_section",
+   "fieldtype": "Section Break",
+   "label": "Suitability"
+  },
+  {
+   "fieldname": "product_category",
+   "fieldtype": "Link",
+   "label": "Meant For Product Category",
+   "options": "Product Category",
+   "description": "Leave empty when it suits every category."
+  },
+  {
+   "fieldname": "requires_direction",
+   "fieldtype": "Check",
+   "label": "Requires Direction",
+   "description": "Every panel of this type must say which side it hinges or slides."
+  },
+  {
+   "fieldname": "limits_section",
+   "fieldtype": "Section Break",
+   "label": "Panel Size Limits (mm, 0 = no limit)"
+  },
+  {
+   "fieldname": "min_width_mm",
+   "fieldtype": "Float",
+   "label": "Min Width (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_width_mm",
+   "fieldtype": "Float",
+   "label": "Max Width (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "min_height_mm",
+   "fieldtype": "Float",
+   "label": "Min Height (mm)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "max_height_mm",
+   "fieldtype": "Float",
+   "label": "Max Height (mm)",
+   "non_negative": 1
   }
  ],
  "links": [],
- "modified": "2026-12-05 22:00:00.000000",
+ "modified": "2026-12-06 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Opening Type",

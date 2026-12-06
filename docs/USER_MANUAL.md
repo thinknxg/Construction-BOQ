@@ -84,6 +84,16 @@ A Hardware Set belongs to a Profile System and an Opening Type; each row is an I
 (for example `2` per panel, or `NC`). Classify hardware, gasket and accessory Items with the Item field
 *Window / Door Component*.
 
+**Importing from a file.** Hardware, gaskets, accessories, Hardware Sets and cutting rules can be loaded from CSV or Excel (first sheet), checked first and imported all-or-nothing, like the Profile catalogue. Each list has the menu item and a template download:
+* **Item list ▸ Import Hardware / Gaskets / Accessories**: columns `item_code, item_name, component_type` (Hardware, Gasket, Accessory or Consumable), optional `item_group, stock_uom, description`. A *new* item needs item group and UOM; an existing item only has its name, type and description updated.
+* **Hardware Set list ▸ Import Hardware Sets**: one row per set item: `set_name, profile_system, opening_type, item_code`, optional `qty_formula` (default 1). Rows with the same set name form one set; they must agree on system and opening type. Updating a set replaces its items. Only one enabled set may cover a system and opening type.
+* **Cutting Rule Template list ▸ Import Cutting Rules**: one row per rule: `template_name, scope, piece, profile, length_formula`, optional `material_type, opening_type, component_type, qty_formula, angle_1, angle_2, joint_type`. Rows with the same template name form one template. Formulas are checked for syntax here; the Profile System checks them in full when you apply the template.
+* **Item Price list ▸ Import Supplier Prices**: pick the **Price List**, then upload `item_code, rate`, optional `uom, valid_from, valid_upto, supplier, min_qty`. Dates are YYYY-MM-DD or DD/MM/YYYY (day first). A price is identified by item + UOM + valid-from date; an existing one follows the chosen policy (update / skip / stop).
+
+For all of them, names that differ only by spacing or punctuation (`HN-1` / `hn 1`) are always rejected as duplicates.
+
+**Opening Type attributes.** Besides the drawing symbol, an Opening Type can have a description, a *Meant For Product Category*, **Requires Direction**, and minimum / maximum panel width and height in mm (0 = no limit). The Product Design shows a warning when it is saved and **Approve is blocked** while a panel breaks a rule (too small / too large, direction missing, wrong category). Existing designs that use a sliding or hinged type without a direction must have one chosen before they can be approved.
+
 ### 3.7 Colours and Price Lists
 *Colour*: name, code, **profile surcharge %**. Price rates come from standard **Price Lists / Item Prices** for profiles,
 glass and hardware. Valuation Rate is never used.
