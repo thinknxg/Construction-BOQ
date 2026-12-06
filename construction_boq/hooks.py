@@ -347,3 +347,5 @@ doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{d: "public/js/
 
 after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.branding.setup"]
 after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.optional_fields.setup"]
+
+doc_events.setdefault("Item", {})["on_update"] = "construction_boq.utils.item_profile.link_profile_item"
