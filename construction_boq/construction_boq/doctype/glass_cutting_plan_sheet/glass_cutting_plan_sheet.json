@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-06 20:00:00.000000",
+ "modified": "2026-12-06 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "owner": "Administrator",
@@ -17,13 +17,19 @@
  "field_order": [
   "glass_type",
   "sheet_no",
+  "source",
+  "remnant",
   "sheet_width_mm",
   "sheet_height_mm",
   "pieces_text",
   "used_area_m2",
   "utilisation_percent",
   "largest_offcut",
-  "placements_json"
+  "placements_json",
+  "offcut_w",
+  "offcut_h",
+  "reusable",
+  "new_remnant"
  ],
  "fields": [
   {
@@ -38,6 +44,19 @@
    "fieldtype": "Int",
    "label": "Sheet",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "options": "Stock\nRemnant",
+   "label": "Source",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "remnant",
+   "fieldtype": "Link",
+   "options": "Glass Remnant",
+   "label": "Remnant"
   },
   {
    "fieldname": "sheet_width_mm",
@@ -77,6 +96,28 @@
    "fieldtype": "Long Text",
    "label": "Placements",
    "hidden": 1
+  },
+  {
+   "fieldname": "offcut_w",
+   "fieldtype": "Float",
+   "label": "Offcut Width (mm)"
+  },
+  {
+   "fieldname": "offcut_h",
+   "fieldtype": "Float",
+   "label": "Offcut Height (mm)"
+  },
+  {
+   "fieldname": "reusable",
+   "fieldtype": "Check",
+   "label": "Reusable Offcut"
+  },
+  {
+   "fieldname": "new_remnant",
+   "fieldtype": "Link",
+   "options": "Glass Remnant",
+   "label": "New Remnant",
+   "read_only": 1
   }
  ]
 }

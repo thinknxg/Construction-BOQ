@@ -1,6 +1,6 @@
 {
  "creation": "2026-09-26 00:00:00.000000",
- "modified": "2026-12-06 13:00:00.000000",
+ "modified": "2026-12-06 22:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "idx": 0,
@@ -77,6 +77,33 @@
    "fieldtype": "Check",
    "label": "Require Passed Fabrication Inspection Before Dispatch",
    "description": "A Delivery Note line from a Sales Order item with a Work Order can be submitted only when that Work Order has a Passed inspection and no Failed one."
+  },
+  {
+   "fieldname": "stock_return_section",
+   "fieldtype": "Section Break",
+   "label": "Offcuts and Scrap Back to Stock"
+  },
+  {
+   "fieldname": "return_offcuts_to_stock",
+   "fieldtype": "Check",
+   "label": "Draft a Stock Entry when a Cutting Plan is Released",
+   "description": "Releasing a Cutting Plan or Glass Cutting Plan then creates a DRAFT Material Receipt for the usable offcuts and the scrap of new bars and sheets. Assumes the full bars / sheets were issued to the job. You review and submit it."
+  },
+  {
+   "fieldname": "offcut_warehouse",
+   "fieldtype": "Link",
+   "options": "Warehouse",
+   "label": "Offcut Warehouse",
+   "depends_on": "return_offcuts_to_stock",
+   "mandatory_depends_on": "return_offcuts_to_stock"
+  },
+  {
+   "fieldname": "scrap_warehouse",
+   "fieldtype": "Link",
+   "options": "Warehouse",
+   "label": "Scrap Warehouse",
+   "depends_on": "return_offcuts_to_stock",
+   "description": "Optional. Without one, scrap is not posted."
   }
  ],
  "permissions": [

@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-06 20:00:00.000000",
+ "modified": "2026-12-06 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "owner": "Administrator",
@@ -52,6 +52,7 @@
   "format_name",
   "machine",
   "disabled",
+  "applies_to",
   "cb",
   "extension",
   "line_ending",
@@ -63,6 +64,9 @@
   "piece",
   "bar_end",
   "profile_end",
+  "sheet_start",
+  "glass_piece",
+  "sheet_end",
   "footer",
   "help_section",
   "help_html"
@@ -87,6 +91,15 @@
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled"
+  },
+  {
+   "fieldname": "applies_to",
+   "fieldtype": "Select",
+   "options": "Profile Cutting Plan\nGlass Cutting Plan",
+   "default": "Profile Cutting Plan",
+   "label": "For",
+   "reqd": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "cb",
@@ -126,27 +139,50 @@
   {
    "fieldname": "profile_start",
    "fieldtype": "Small Text",
-   "label": "Profile Start (per profile)"
+   "label": "Profile Start (per profile)",
+   "depends_on": "eval:doc.applies_to!='Glass Cutting Plan'"
   },
   {
    "fieldname": "bar_start",
    "fieldtype": "Small Text",
-   "label": "Bar Start (per bar)"
+   "label": "Bar Start (per bar)",
+   "depends_on": "eval:doc.applies_to!='Glass Cutting Plan'"
   },
   {
    "fieldname": "piece",
    "fieldtype": "Small Text",
-   "label": "Piece Line (per piece)"
+   "label": "Piece Line (per piece)",
+   "depends_on": "eval:doc.applies_to!='Glass Cutting Plan'"
   },
   {
    "fieldname": "bar_end",
    "fieldtype": "Small Text",
-   "label": "Bar End (per bar)"
+   "label": "Bar End (per bar)",
+   "depends_on": "eval:doc.applies_to!='Glass Cutting Plan'"
   },
   {
    "fieldname": "profile_end",
    "fieldtype": "Small Text",
-   "label": "Profile End (per profile)"
+   "label": "Profile End (per profile)",
+   "depends_on": "eval:doc.applies_to!='Glass Cutting Plan'"
+  },
+  {
+   "fieldname": "sheet_start",
+   "fieldtype": "Small Text",
+   "label": "Sheet Start (per sheet)",
+   "depends_on": "eval:doc.applies_to=='Glass Cutting Plan'"
+  },
+  {
+   "fieldname": "glass_piece",
+   "fieldtype": "Small Text",
+   "label": "Pane Line (per pane)",
+   "depends_on": "eval:doc.applies_to=='Glass Cutting Plan'"
+  },
+  {
+   "fieldname": "sheet_end",
+   "fieldtype": "Small Text",
+   "label": "Sheet End (per sheet)",
+   "depends_on": "eval:doc.applies_to=='Glass Cutting Plan'"
   },
   {
    "fieldname": "footer",
@@ -163,7 +199,7 @@
    "fieldname": "help_html",
    "fieldtype": "HTML",
    "label": "Help",
-   "options": "<p>Write each line exactly as the machine expects it. Put a field in braces: <code>{length_mm}</code>. Numbers take a format: <code>{length_mm:.1f}</code>, <code>{bar_no:03d}</code>. Use <code>{{</code> and <code>}}</code> for literal braces.</p><ul><li><b>Header / Footer</b>: plan, profile_count, bar_count, piece_count, today</li><li><b>Profile Start / End</b>: profile, bar_count, piece_count</li><li><b>Bar Start / End</b>: profile, bar_no, seq, bar_source, bar_length_mm, bar_piece_count, offcut_mm</li><li><b>Piece Line</b>: profile, bar_no, seq, piece, length_mm, angle_1, angle_2, joint, refs, bar_length_mm</li></ul><p>No vendor format is shipped: take the layout from your machine's own specification and check the first file on the machine with a test bar.</p>"
+   "options": "<p>Write each line exactly as the machine expects it. Put a field in braces: <code>{length_mm}</code>. Numbers take a format: <code>{length_mm:.1f}</code>, <code>{bar_no:03d}</code>. Use <code>{{</code> and <code>}}</code> for literal braces.</p><ul><li><b>Header / Footer</b>: plan, profile_count, bar_count, piece_count, today</li><li><b>Profile Start / End</b>: profile, bar_count, piece_count</li><li><b>Bar Start / End</b>: profile, bar_no, seq, bar_source, bar_length_mm, bar_piece_count, offcut_mm</li><li><b>Piece Line</b>: profile, bar_no, seq, piece, length_mm, angle_1, angle_2, joint, refs, bar_length_mm</li></ul><p><b>Glass Cutting Plan formats</b>: <i>Header / Footer</i>: plan, sheet_count, piece_count, today. <i>Sheet Start / End</i>: glass_type, sheet_no, seq, source, sheet_width_mm, sheet_height_mm, sheet_piece_count, utilisation_percent. <i>Pane Line</i>: glass_type, sheet_no, seq, x_mm, y_mm (from the sheet's top-left corner), width_mm, height_mm, rotated (0 or 1), label.</p><p>No vendor format is shipped: take the layout from your machine's own specification and check the first file on the machine with a test bar.</p>"
   }
  ]
 }

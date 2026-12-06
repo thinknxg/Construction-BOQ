@@ -102,6 +102,78 @@ def _pack(pieces, sheet_w, sheet_h, trim, gap, order, fit, split, rotate_ok):
 	return sheets
 
 
+def _fill(pieces, sheet_w, sheet_h, trim, gap, order, fit, split, rotate_ok):
+	"""Pack as many pieces as fit on ONE fixed sheet. Returns (placements, free rectangles, unplaced pieces)."""
+	uw, uh = sheet_w - 2 * trim + gap, sheet_h - 2 * trim + gap
+	free, placed, left = [(trim, trim, uw, uh)], [], []
+	if uw <= gap or uh <= gap:
+		return placed, free, list(pieces)
+	for p in sorted(pieces, key=ORDERS[order]):
+		w, h = p["width_mm"], p["height_mm"]
+		options = [(w, h, False)]
+		if rotate_ok and p.get("rotate", True) and w != h:
+			options.append((h, w, True))
+		best = None
+		for fi, f in enumerate(free):
+			for pw, ph, rot in options:
+				if pw + gap <= f[2] + 1e-9 and ph + gap <= f[3] + 1e-9:
+					sc = _score(f, pw + gap, ph + gap, fit)
+					if best is None or sc < best[0]:
+						best = (sc, fi, pw, ph, rot)
+		if best is None:
+			left.append(p)
+			continue
+		_sc, fi, pw, ph, rot = best
+		f = free.pop(fi)
+		placed.append({"x": f[0], "y": f[1], "w": pw, "h": ph, "rotated": rot, "label": p.get("label") or "", "glass_type": p.get("glass_type")})
+		free += _split(f, pw + gap, ph + gap, split)
+	return placed, free, left
+
+
+def fill_remnant(pieces, w, h, trim=0.0, gap=0.0, allow_rotate=True):
+	"""Best use of ONE offcut: the variant that places the most glass area. Returns (sheet dict or None, unplaced pieces)."""
+	best = None
+	for order, fit, split, rot in itertools.product(ORDERS, FITS, SPLITS, (False, True) if allow_rotate else (False,)):
+		placed, free, left = _fill(pieces, w, h, trim, gap, order, fit, split, rot)
+		area = sum(p["w"] * p["h"] for p in placed)
+		if placed and (best is None or area > best[0]):
+			best = (area, placed, free, left)
+	if best is None:
+		return None, list(pieces)
+	area, placed, free, left = best
+	return {"width_mm": w, "height_mm": h, "placements": sorted(placed, key=lambda p: (p["y"], p["x"])), "used_area_m2": round(area / 1e6, 4),
+		"utilisation_percent": round(area / (w * h) * 100, 2), "largest_offcut_mm": _largest(free, gap), "free": free}, left
+
+
+def nest_with_remnants(pieces, sheet_w, sheet_h, remnants=(), trim=0.0, gap=0.0, allow_rotate=True):
+	"""Use the offcuts first (smallest first), then new stock sheets for what is left.
+	remnants: [(width_mm, height_mm, name)]. Returns {"sheets": [...], "summary": {...}}; each sheet has source Remnant / Stock and, for
+	a remnant, its "remnant" name. Sheets are numbered in that order."""
+	left = list(pieces)
+	sheets = []
+	for w, h, name in sorted(remnants, key=lambda r: r[0] * r[1]):
+		if not left:
+			break
+		sh, left = fill_remnant(left, w, h, trim, gap, allow_rotate)
+		if sh:
+			sh.update({"source": "Remnant", "remnant": name})
+			sheets.append(sh)
+	stock = nest(left, sheet_w, sheet_h, trim, gap, allow_rotate) if left else {"sheets": []}
+	for s in stock["sheets"]:
+		s.update({"source": "Stock", "remnant": None})
+		sheets.append(s)
+	for i, s in enumerate(sheets, 1):
+		s["sheet_no"] = i
+		s.pop("free", None)
+	used = sum(s["used_area_m2"] for s in sheets)
+	total = sum(s["width_mm"] * s["height_mm"] for s in sheets) / 1e6
+	n_stock = sum(1 for s in sheets if s["source"] == "Stock")
+	summary = {"sheets": len(sheets), "stock_sheets": n_stock, "remnant_sheets": len(sheets) - n_stock, "pieces": len(pieces),
+		"pane_area_m2": round(used, 4), "sheet_area_m2": round(total, 4), "utilisation_percent": round(used / total * 100, 2) if total else 0,
+		"waste_m2": round(total - used, 4)}
+	return {"sheets": sheets, "summary": summary}
+
+
 def nest(pieces, sheet_w, sheet_h, trim=0.0, gap=0.0, allow_rotate=True):
 	"""pieces: flat list from expand(). Returns {"sheets": [...], "summary": {...}}."""
 	if sheet_w <= 0 or sheet_h <= 0 or trim < 0 or gap < 0 or 2 * trim >= min(sheet_w, sheet_h):

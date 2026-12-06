@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "links": [],
+ "modified": "2026-12-06 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "owner": "Administrator",
+ "states": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "naming_rule": "Expression (old style)",
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "BOQ Estimator",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "name": "Glass Remnant",
+ "autoname": "format:GREM-{#####}",
+ "field_order": [
+  "glass_type",
+  "width_mm",
+  "height_mm",
+  "status",
+  "warehouse",
+  "company",
+  "source_plan",
+  "used_in_plan"
+ ],
+ "fields": [
+  {
+   "fieldname": "glass_type",
+   "fieldtype": "Link",
+   "options": "Glass Type",
+   "label": "Glass Type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "width_mm",
+   "fieldtype": "Float",
+   "label": "Width (mm)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height_mm",
+   "fieldtype": "Float",
+   "label": "Height (mm)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "options": "Available\nUsed",
+   "default": "Available",
+   "label": "Status",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "options": "Warehouse",
+   "label": "Warehouse"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "label": "Company",
+   "description": "Blank = shared by every company"
+  },
+  {
+   "fieldname": "source_plan",
+   "fieldtype": "Link",
+   "options": "Glass Cutting Plan",
+   "label": "Created by Plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "used_in_plan",
+   "fieldtype": "Link",
+   "options": "Glass Cutting Plan",
+   "label": "Used in Plan",
+   "read_only": 1
+  }
+ ]
+}

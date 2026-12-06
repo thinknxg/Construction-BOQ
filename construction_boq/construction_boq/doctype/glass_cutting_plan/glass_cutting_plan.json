@@ -4,7 +4,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "links": [],
- "modified": "2026-12-06 20:00:00.000000",
+ "modified": "2026-12-06 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "owner": "Administrator",
@@ -53,18 +53,23 @@
   "product_design",
   "units",
   "company",
+  "status",
   "cb",
   "trim_mm",
   "gap_mm",
   "allow_rotate",
+  "use_remnants",
+  "min_remnant_mm",
   "sum_section",
   "sheet_count",
+  "remnant_sheets",
   "utilisation_percent",
   "waste_m2",
   "cb2",
   "pane_count",
   "lower_bound_sheets",
   "note",
+  "stock_entry",
   "sheets_section",
   "sheets"
  ],
@@ -97,6 +102,16 @@
    "in_standard_filter": 1
   },
   {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nReleased\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
    "fieldname": "cb",
    "fieldtype": "Column Break"
   },
@@ -121,6 +136,19 @@
    "description": "Panes of a Glass Type that does not allow rotation (pattern, coating) are never turned"
   },
   {
+   "fieldname": "use_remnants",
+   "fieldtype": "Check",
+   "label": "Use Available Glass Remnants",
+   "default": "1"
+  },
+  {
+   "fieldname": "min_remnant_mm",
+   "fieldtype": "Float",
+   "label": "Minimum Reusable Offcut (mm)",
+   "default": "300",
+   "description": "Both sides must be at least this long for the largest leftover rectangle of a sheet to be kept as a remnant"
+  },
+  {
    "fieldname": "sum_section",
    "fieldtype": "Section Break",
    "label": "Result"
@@ -128,9 +156,15 @@
   {
    "fieldname": "sheet_count",
    "fieldtype": "Int",
-   "label": "Sheets",
+   "label": "New Stock Sheets",
    "read_only": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "remnant_sheets",
+   "fieldtype": "Int",
+   "label": "Remnants Used",
+   "read_only": 1
   },
   {
    "fieldname": "utilisation_percent",
@@ -167,6 +201,13 @@
    "fieldname": "note",
    "fieldtype": "Small Text",
    "label": "Notes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "options": "Stock Entry",
+   "label": "Stock Entry (offcuts / scrap)",
    "read_only": 1
   },
   {

@@ -87,3 +87,33 @@ class TestNesting(unittest.TestCase):
 			res = gn.nest(pcs, 1800, 1200, trim=10, gap=3)
 			self.assertLessEqual(res["summary"]["sheets"], len(pcs))
 			check_layout(self, res, 1800, 1200, 10, 3, len(pcs))
+
+
+class TestRemnants(unittest.TestCase):
+	def test_offcuts_are_used_first(self):
+		pcs = gn.expand([{"width_mm": 600, "height_mm": 400, "qty": 3}, {"width_mm": 1000, "height_mm": 1000, "qty": 1}])
+		res = gn.nest_with_remnants(pcs, 2000, 1500, remnants=[(700, 1300, "R1")], trim=5, gap=0)
+		src = [(s["source"], s.get("remnant")) for s in res["sheets"]]
+		self.assertEqual(src[0], ("Remnant", "R1"))
+		self.assertEqual(sum(len(s["placements"]) for s in res["sheets"]), 4)
+		r1 = res["sheets"][0]
+		for p in r1["placements"]:
+			self.assertTrue(p["x"] >= 5 and p["y"] >= 5 and p["x"] + p["w"] <= 695 and p["y"] + p["h"] <= 1295)
+		self.assertEqual(res["summary"]["remnant_sheets"] + res["summary"]["stock_sheets"], res["summary"]["sheets"])
+		self.assertEqual([s["sheet_no"] for s in res["sheets"]], list(range(1, len(res["sheets"]) + 1)))
+
+	def test_unusable_remnant_is_not_listed(self):
+		pcs = gn.expand([{"width_mm": 600, "height_mm": 600, "qty": 2}])
+		res = gn.nest_with_remnants(pcs, 2000, 1500, remnants=[(300, 300, "TINY")], trim=0)
+		self.assertEqual([s["source"] for s in res["sheets"]], ["Stock"])
+
+	def test_remnant_only_when_everything_fits_it(self):
+		pcs = gn.expand([{"width_mm": 500, "height_mm": 500, "qty": 2}])
+		res = gn.nest_with_remnants(pcs, 2000, 1500, remnants=[(1100, 600, "R")], trim=0)
+		self.assertEqual(res["summary"]["stock_sheets"], 0)
+		self.assertEqual(res["sheets"][0]["largest_offcut_mm"][0] > 0, True)
+
+	def test_remnant_rotation_flag(self):
+		pcs = gn.expand([{"width_mm": 1200, "height_mm": 400, "qty": 1, "rotate": False}])
+		res = gn.nest_with_remnants(pcs, 2000, 1500, remnants=[(500, 1300, "R")], trim=0, allow_rotate=True)
+		self.assertEqual([s["source"] for s in res["sheets"]], ["Stock"])                       # would only fit the remnant if turned

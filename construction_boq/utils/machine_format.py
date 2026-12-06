@@ -12,6 +12,12 @@ Sections (each optional, each may be several lines):
 	bar_end        per bar                    as bar_start
 	profile_end    per profile                as profile_start
 	footer         once at the bottom         as header
+A format has one kind: a Profile Cutting Plan (the sections above) or a Glass Cutting Plan:
+	header         once at the top            plan, sheet_count, piece_count, today
+	sheet_start    per sheet                  glass_type, sheet_no, seq (sheet position in the file), source (Stock / Remnant), sheet_width_mm, sheet_height_mm, sheet_piece_count, utilisation_percent
+	glass_piece    per pane on the sheet      glass_type, sheet_no, seq, x_mm, y_mm (pane's top-left corner from the sheet's top-left), width_mm, height_mm, rotated (0 / 1), label
+	sheet_end      per sheet                  as sheet_start
+	footer         once at the bottom         as header
 A format also sets the line ending (LF or CRLF), the decimal separator (. or ,) and the file extension.
 """
 import re
@@ -24,7 +30,13 @@ BAR_VARS = ("profile", "bar_no", "seq", "bar_source", "bar_length_mm", "bar_piec
 PIECE_VARS = ("profile", "bar_no", "seq", "piece", "length_mm", "angle_1", "angle_2", "joint", "refs", "bar_length_mm")
 VARS = {"header": FILE_VARS, "footer": FILE_VARS, "profile_start": PROFILE_VARS, "profile_end": PROFILE_VARS,
 	"bar_start": BAR_VARS, "bar_end": BAR_VARS, "piece": PIECE_VARS}
-TEXT_VARS = {"plan", "profile", "bar_source", "piece", "joint", "refs", "today"}
+GLASS_SECTIONS = ("header", "sheet_start", "glass_piece", "sheet_end", "footer")
+GLASS_FILE_VARS = ("plan", "sheet_count", "piece_count", "today")
+SHEET_VARS = ("glass_type", "sheet_no", "seq", "source", "sheet_width_mm", "sheet_height_mm", "sheet_piece_count", "utilisation_percent")
+GLASS_PIECE_VARS = ("glass_type", "sheet_no", "seq", "x_mm", "y_mm", "width_mm", "height_mm", "rotated", "label")
+GLASS_VARS = {"header": GLASS_FILE_VARS, "footer": GLASS_FILE_VARS, "sheet_start": SHEET_VARS, "sheet_end": SHEET_VARS, "glass_piece": GLASS_PIECE_VARS}
+GLASS_KIND = "Glass Cutting Plan"
+TEXT_VARS = {"plan", "profile", "bar_source", "piece", "joint", "refs", "today", "glass_type", "source", "label"}
 
 _TOKEN = re.compile(r"\{\{|\}\}|\{([A-Za-z_][A-Za-z0-9_]*)(?::([^{}]*))?\}|[{}]")
 _SPEC = re.compile(r"^[<>^]?[+ ]?0?\d*(\.\d+)?[dfg]?$")
@@ -53,22 +65,27 @@ def _tokens(template):
 		yield "text", template[pos:], None
 
 
+def _tables(fmt):
+	return (GLASS_SECTIONS, GLASS_VARS) if fmt.get("applies_to") == GLASS_KIND else (SECTIONS, VARS)
+
+
 def validate(fmt):
-	"""Problems with a format definition (empty list = usable)."""
+	"""Problems with a format definition (empty list = usable). fmt["applies_to"] = "Glass Cutting Plan" selects the glass sections."""
 	problems = []
-	if not any((fmt.get(s) or "").strip() for s in SECTIONS):
+	sections, table = _tables(fmt)
+	if not any((fmt.get(s) or "").strip() for s in sections):
 		problems.append("Fill in at least one template")
 	if (fmt.get("line_ending") or "LF") not in ("LF", "CRLF"):
 		problems.append("Line ending must be LF or CRLF")
 	if (fmt.get("decimal_separator") or ".") not in (".", ","):
 		problems.append("Decimal separator must be . or ,")
-	for s in SECTIONS:
+	for s in sections:
 		try:
 			for kind, name, spec in _tokens(fmt.get(s)):
 				if kind != "var":
 					continue
-				if name not in VARS[s]:
-					problems.append("{0}: unknown field {{{1}}} (available: {2})".format(s, name, ", ".join(VARS[s])))
+				if name not in table[s]:
+					problems.append("{0}: unknown field {{{1}}} (available: {2})".format(s, name, ", ".join(table[s])))
 				elif spec is not None:
 					if name in TEXT_VARS:
 						if not re.fullmatch(r"[<>^]?\d*", spec):
@@ -138,5 +155,36 @@ def render(fmt, plans, today=""):
 					"bar_length_mm": b["length_mm"]})
 			emit("bar_end", bv)
 		emit("profile_end", pv)
+	emit("footer", top)
+	return nl.join(lines) + (nl if lines else "")
+
+
+def render_glass(fmt, plan, sheets, today=""):
+	"""plan: Glass Cutting Plan name; sheets: [{"glass_type","sheet_no","source","width_mm","height_mm","utilisation_percent",
+	"placements": [{"x","y","w","h","rotated","label"}]}]. Returns the file text."""
+	fmt = dict(fmt, applies_to=GLASS_KIND)
+	problems = validate(fmt)
+	if problems:
+		raise FormatError("; ".join(problems))
+	nl = "\r\n" if (fmt.get("line_ending") or "LF") == "CRLF" else "\n"
+	dec = fmt.get("decimal_separator") or "."
+	lines = []
+
+	def emit(section, values):
+		t = fmt.get(section)
+		if t and t.strip():
+			for ln in str(t).replace("\r\n", "\n").split("\n"):
+				lines.append(_line(ln, values, dec))
+
+	top = {"plan": plan, "sheet_count": len(sheets), "piece_count": sum(len(s["placements"]) for s in sheets), "today": today}
+	emit("header", top)
+	for i, sh in enumerate(sheets, 1):
+		sv = {"glass_type": sh["glass_type"], "sheet_no": sh["sheet_no"], "seq": i, "source": sh.get("source") or "Stock", "sheet_width_mm": sh["width_mm"],
+			"sheet_height_mm": sh["height_mm"], "sheet_piece_count": len(sh["placements"]), "utilisation_percent": sh.get("utilisation_percent")}
+		emit("sheet_start", sv)
+		for j, p in enumerate(sh["placements"], 1):
+			emit("glass_piece", {"glass_type": sh["glass_type"], "sheet_no": sh["sheet_no"], "seq": j, "x_mm": p["x"], "y_mm": p["y"], "width_mm": p["w"],
+				"height_mm": p["h"], "rotated": 1 if p.get("rotated") else 0, "label": p.get("label")})
+		emit("sheet_end", sv)
 	emit("footer", top)
 	return nl.join(lines) + (nl if lines else "")

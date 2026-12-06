@@ -24,6 +24,7 @@
   "lower_bound_bars",
   "proven_optimal",
   "optimality_note",
+  "stock_entry",
   "bars_section",
   "bars"
  ],
@@ -159,6 +160,13 @@
    "read_only": 1
   },
   {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "options": "Stock Entry",
+   "label": "Stock Entry (offcuts / scrap)",
+   "read_only": 1
+  },
+  {
    "fieldname": "bars_section",
    "fieldtype": "Section Break",
    "label": "Bars"
@@ -172,7 +180,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-06 20:00:00.000000",
+ "modified": "2026-12-06 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Cutting Plan",

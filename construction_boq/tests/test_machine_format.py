@@ -50,3 +50,29 @@ class TestFormat(unittest.TestCase):
 
 	def test_empty_plans(self):
 		self.assertEqual(mf.render({"header": "H"}, []), "H\n")
+
+
+GLASS_SHEETS = [{"glass_type": "G6", "sheet_no": 1, "source": "Stock", "width_mm": 3210.0, "height_mm": 2250.0, "utilisation_percent": 61.5,
+	"placements": [{"x": 10, "y": 10, "w": 1000.0, "h": 500.55, "rotated": False, "label": "A"}, {"x": 1020, "y": 10, "w": 500, "h": 1000, "rotated": True, "label": "B"}]},
+	{"glass_type": "G6", "sheet_no": 2, "source": "Remnant", "width_mm": 900, "height_mm": 800, "utilisation_percent": 50, "placements": [{"x": 5, "y": 5, "w": 400, "h": 300, "rotated": False}]}]
+GFMT = {"applies_to": "Glass Cutting Plan", "header": "GLASS {plan} {sheet_count}", "sheet_start": "SHEET {sheet_no:02d} {glass_type} {sheet_width_mm:.0f}x{sheet_height_mm:.0f} {source}",
+	"glass_piece": "{seq},{x_mm:.0f},{y_mm:.0f},{width_mm:.1f},{height_mm:.1f},{rotated}", "sheet_end": "END", "footer": "PIECES {piece_count}"}
+
+
+class TestGlassFormat(unittest.TestCase):
+	def test_render_glass(self):
+		out = mf.render_glass(GFMT, "GCP-00001", GLASS_SHEETS).splitlines()
+		self.assertEqual(out[0], "GLASS GCP-00001 2")
+		self.assertEqual(out[1], "SHEET 01 G6 3210x2250 Stock")
+		self.assertEqual(out[2], "1,10,10,1000.0,500.6,0")
+		self.assertEqual(out[3], "2,1020,10,500.0,1000.0,1")
+		self.assertEqual(out[-1], "PIECES 3")
+		self.assertIn("SHEET 02 G6 900x800 Remnant", out)
+
+	def test_glass_validation_uses_glass_fields(self):
+		self.assertEqual(mf.validate(GFMT), [])
+		self.assertTrue(any("unknown field" in p for p in mf.validate(dict(GFMT, glass_piece="{length_mm}"))))   # a profile field
+		self.assertTrue(mf.validate({"applies_to": "Glass Cutting Plan", "piece": "{length_mm}"}))                # profile section filled, nothing for glass
+		self.assertEqual(mf.validate(dict(FMT, applies_to="Profile Cutting Plan")), [])
+		with self.assertRaises(mf.FormatError):
+			mf.render_glass({"glass_piece": "{bar_no}"}, "X", GLASS_SHEETS)

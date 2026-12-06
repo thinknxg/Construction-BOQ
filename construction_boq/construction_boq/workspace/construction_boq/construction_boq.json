@@ -612,7 +612,7 @@
   {
    "type": "Card Break",
    "label": "Cutting Optimisation",
-   "link_count": 4,
+   "link_count": 5,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -651,6 +651,15 @@
    "label": "Profile Remnant",
    "link_type": "DocType",
    "link_to": "Profile Remnant",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Glass Remnant",
+   "link_type": "DocType",
+   "link_to": "Glass Remnant",
    "is_query_report": 0,
    "hidden": 0,
    "onboard": 0

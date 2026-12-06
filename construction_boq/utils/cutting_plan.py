@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt
 
-from construction_boq.utils import cnc_export, cutting_optimizer as co, machine_format
+from construction_boq.utils import cnc_export, cutting_optimizer as co, machine_format, stock_return
 from construction_boq.utils import engineering
 
 
@@ -91,11 +91,15 @@ def release(doc):
 			b.new_remnant = r.name
 	doc.status = "Released"
 	doc.save()
+	if stock_return.enabled():
+		rows, problems = stock_return.profile_rows(doc)
+		stock_return.post(doc, rows, problems)
 
 
 def cancel(doc):
 	if doc.status != "Released":
 		frappe.throw(_("Only a Released plan can be cancelled"))
+	stock_return.undo(doc)
 	made = [b.new_remnant for b in doc.bars if b.new_remnant]
 	for name in made:
 		if frappe.db.exists("Profile Remnant", name) and frappe.db.get_value("Profile Remnant", name, "status") != "Available":
@@ -137,7 +141,7 @@ def export(doc, fmt):
 
 
 def _custom_format(name):
-	if name in cnc_export.ADAPTERS or not frappe.db.exists("Machine Format", {"name": name, "disabled": 0}):
+	if name in cnc_export.ADAPTERS or not frappe.db.exists("Machine Format", {"name": name, "disabled": 0, "applies_to": "Profile Cutting Plan"}):
 		return None
 	d = frappe.get_doc("Machine Format", name)
 	return {k: d.get(k) for k in machine_format.SECTIONS + ("line_ending", "decimal_separator", "extension")}
@@ -146,4 +150,4 @@ def _custom_format(name):
 @frappe.whitelist()
 def export_formats():
 	"""Built-in formats plus the Machine Formats the company has defined."""
-	return sorted(cnc_export.ADAPTERS) + sorted(frappe.get_all("Machine Format", filters={"disabled": 0}, pluck="name"))
+	return sorted(cnc_export.ADAPTERS) + sorted(frappe.get_all("Machine Format", filters={"disabled": 0, "applies_to": "Profile Cutting Plan"}, pluck="name"))

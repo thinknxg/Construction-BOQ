@@ -10,6 +10,6 @@ class MachineFormat(Document):
 		if self.format_name in cnc_export.ADAPTERS:
 			frappe.throw(_("{0} is the name of a built-in format; choose another name").format(self.format_name))
 		self.extension = (self.extension or "txt").lstrip(".").strip() or "txt"
-		problems = machine_format.validate(self.as_dict())
+		problems = machine_format.validate(self.as_dict())     # as_dict carries applies_to: glass formats are checked against the glass fields
 		if problems:
 			frappe.throw("<br>".join(problems), title=_("Format templates"))
