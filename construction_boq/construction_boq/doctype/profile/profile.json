@@ -37,7 +37,8 @@
    "fieldname": "description",
    "fieldtype": "Data",
    "label": "Description",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "allow_in_quick_entry": 1
   },
   {
    "fieldname": "material_type",
@@ -62,7 +63,8 @@
    "fieldtype": "Select",
    "label": "Profile Category",
    "in_standard_filter": 1,
-   "options": "\nOuter Frame\nSash\nMullion\nTransom\nInterlock\nMeeting Stile\nBeading\nCoupler\nReinforcement\nThreshold\nTrack\nOther"
+   "options": "\nOuter Frame\nSash\nMullion\nTransom\nInterlock\nMeeting Stile\nBeading\nCoupler\nReinforcement\nThreshold\nTrack\nOther",
+   "allow_in_quick_entry": 1
   },
   {
    "fieldname": "item",
@@ -108,7 +110,8 @@
    "fieldtype": "Float",
    "label": "Standard Stock Length (m)",
    "default": "6",
-   "precision": "3"
+   "precision": "3",
+   "allow_in_quick_entry": 1
   },
   {
    "fieldname": "cost_per_metre",
@@ -159,7 +162,7 @@
  "autoname": "field:profile_code",
  "naming_rule": "By fieldname",
  "track_changes": 1,
- "quick_entry": 0,
+ "quick_entry": 1,
  "image_field": "image",
  "title_field": "description",
  "search_fields": "profile_code,description,profile_system",
