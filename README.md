@@ -133,6 +133,7 @@ See INSTALLATION.md for setup steps.
 - **Automatic quantities**: BOQ Settings > Estimate Quantity Rules map an Item Group to Total LM, Perimeter, Area or Quantity
   (divisor / multiplier). Defaults: *Fasteners & Gaskets* = Total LM, *Silicone* = Perimeter / 4, per Work Title.
 - Roadmap and architecture: `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`.
+- Demo data (load, reset, validate): `docs/DEMO_DATA.md`.
 - **Components by Work Title** view with an active-section highlight; the classic grid remains under "Components (grid view)".
 - Tests: `python -m unittest construction_boq.tests.test_estimate_calc` (no site needed) and
   `bench --site <site> run-tests --app construction_boq` for the integration tests.

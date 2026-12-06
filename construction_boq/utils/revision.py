@@ -39,10 +39,15 @@ def ensure_fields():
 
 def ensure_dimension():
     """Register Project Revision as an thinkNXG ERP Accounting Dimension so every transaction line and GL entry can carry it."""
-    if frappe.db.exists("Accounting Dimension", {"document_type": "Project Revision"}):
-        return
-    frappe.get_doc({"doctype": "Accounting Dimension", "document_type": "Project Revision",
-                    "label": "Project Revision"}).insert(ignore_permissions=True)
+    name = frappe.db.get_value("Accounting Dimension", {"document_type": "Project Revision"})
+    if not name:
+        name = frappe.get_doc({"doctype": "Accounting Dimension", "document_type": "Project Revision",
+                               "label": "Project Revision"}).insert(ignore_permissions=True).name
+    # thinkNXG ERP adds the dimension column to every accounting doctype in a queued job. Without a running worker the
+    # Budget table keeps no project_revision column and every GL posting fails in the budget check, so run it now (idempotent).
+    if not frappe.get_meta("Budget").has_field("project_revision"):
+        from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import make_dimension_in_accounting_doctypes
+        make_dimension_in_accounting_doctypes(frappe.get_doc("Accounting Dimension", name))
 
 
 def apply_project_revision(doc, method=None):

@@ -23,16 +23,24 @@ def setup():
 
 
 # ------------------------------------------------------------------ Sales Order -> Work Orders
+def work_order_warehouses(company):
+	"""(WIP, Finished Goods) warehouses: v16 keeps them on the Company; older Manufacturing Settings are the fallback."""
+	wip, fg = frappe.db.get_value("Company", company, ["default_wip_warehouse", "default_fg_warehouse"]) or (None, None)
+	if not (wip and fg):
+		ms = frappe.get_single("Manufacturing Settings")
+		wip, fg = wip or ms.get("default_wip_warehouse"), fg or ms.get("default_fg_warehouse")
+	return wip, fg
+
+
 @frappe.whitelist()
 def make_work_orders(sales_order):
 	frappe.has_permission("Work Order", "create", throw=True)
 	so = frappe.get_doc("Sales Order", sales_order)
 	if so.docstatus != 1:
 		frappe.throw(_("Submit the Sales Order first"))
-	ms = frappe.get_single("Manufacturing Settings")
-	wip, fg = ms.get("default_wip_warehouse"), ms.get("default_fg_warehouse")
+	wip, fg = work_order_warehouses(so.company)
 	if not (wip and fg):
-		frappe.throw(_("Set the default WIP and Finished Goods warehouses in Manufacturing Settings"))
+		frappe.throw(_("Set the default Work-in-Progress and Finished Goods warehouses on Company {0}").format(so.company))
 	made, problems = [], []
 	for i in so.items:
 		if not i.get("product_design"):
@@ -46,6 +54,7 @@ def make_work_orders(sales_order):
 		wo = frappe.get_doc({"doctype": "Work Order", "production_item": i.item_code, "bom_no": bom, "qty": flt(i.qty), "company": so.company,
 			"sales_order": so.name, "sales_order_item": i.name, "project": so.get("project"), "fg_warehouse": fg, "wip_warehouse": wip,
 			"planned_start_date": so.get("delivery_date") and getdate(so.delivery_date)})
+		wo.get_items_and_operations_from_bom()  # the Work Order form does this on the client; without it there are no required items or operations, hence no Job Cards
 		wo.insert()
 		made.append(wo.name)
 	if problems and not made:
