@@ -249,6 +249,9 @@ Job Card ▸ **Quality ▸ Create Inspection**: the checklist is filled from the
 * With the gate switched on, a **Delivery Note** cannot be submitted unless each Work Order of its lines has a Passed inspection and no Failed one.
 * **Installation Note**: the checklist (frame level, fixing, sealant, hardware, glass, drainage, site cleaned) is pre-filled. It cannot be submitted until every check is *Pass* or *Not Applicable* and the **customer sign-off name and date** are entered.
 
+### 4.11a Quotation from an Estimate or a Product Costing sheet
+Costing can start from either source. From an **Estimate**, *Create ▸ Quotation* quotes each works row: its cost sheet price if the row uses it, otherwise the Estimate's own price, and if the Estimate has no price for that row but a cost sheet exists, the cost sheet price. From a calculated **Product Costing** sheet, *Create ▸ Quotation* makes a one-line quotation at the sheet's Net Price per unit and its quantity; pick the customer on the Quotation. Either quotation carries the Product Design, so Sales Order, Work Order, cutting and dispatch work the same from both.
+
 ### 4.12 Customer portal
 A customer user (a Contact of the Customer with a portal User) opens **My Window & Door Orders**: progress for each order (confirmed, in production, ready for dispatch, delivered, installed) and the approved drawings.
 

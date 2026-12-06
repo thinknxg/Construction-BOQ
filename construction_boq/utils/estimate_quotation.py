@@ -1,6 +1,8 @@
 import frappe
 from frappe.utils import cint, flt
 
+from construction_boq.utils.quote_source import quote_rate, sheet_ready
+
 ITEM_CODE = "Estimate Work"
 
 
@@ -29,6 +31,11 @@ def setup():
         frappe.get_doc({
             "doctype": "Custom Field", "dt": "Quotation", "fieldname": "estimate", "label": "Estimate",
             "fieldtype": "Link", "options": "Estimate", "insert_after": "party_name", "no_copy": 1,
+        }).insert(ignore_permissions=True)
+    if not frappe.db.exists("Custom Field", "Quotation-product_costing"):
+        frappe.get_doc({
+            "doctype": "Custom Field", "dt": "Quotation", "fieldname": "product_costing", "label": "Product Costing",
+            "fieldtype": "Link", "options": "Product Costing", "insert_after": "estimate", "no_copy": 1, "read_only": 1,
         }).insert(ignore_permissions=True)
     for _dt in ("Stock Settings", "Selling Settings"):
         if frappe.get_meta(_dt).has_field("auto_insert_price_list_rate_if_missing"):
@@ -65,7 +72,7 @@ def make_quotation(source_name, target_doc=None):
         info = frappe.db.get_value("Item", code, ["item_name", "stock_uom"], as_dict=True) if has_item else None
         label = (info.item_name if info else w.work_title) or code
         # A work that uses its cost sheet price quotes that price; other works keep the existing material-price rule.
-        rate = flt(w.costing_price) if w.get("use_costing_rate") and flt(w.get("costing_price")) > 0 else flt(w.mat_price)
+        rate, _src = quote_rate(w.get("use_costing_rate"), flt(w.get("costing_price")), flt(w.mat_price))
         qty = flt(w.get("qty")) or 1
         q.append("items", {
             "item_code": code, "item_name": label, "description": label,
@@ -74,6 +81,25 @@ def make_quotation(source_name, target_doc=None):
             "size_width": flt(w.get("width")), "size_height": flt(w.get("height")),
             "product_design": w.get("product_design"),
         })
+    return q
+
+
+@frappe.whitelist()
+def make_quotation_from_costing(source_name, target_doc=None):
+    """Product Costing as the source of truth: one quotation line at the sheet's Net Price per unit. Customer is chosen on the Quotation."""
+    pc = frappe.get_doc("Product Costing", source_name)
+    problems = sheet_ready(flt(pc.net_price), cint(pc.qty))
+    if problems:
+        frappe.throw("<br>".join(problems))
+    dsn = frappe.db.get_value("Product Design", pc.product_design, ["design_title", "status"], as_dict=True)
+    code = ensure_item()
+    label = (dsn.design_title if dsn and dsn.get("design_title") else pc.product_design)
+    q = frappe.new_doc("Quotation")
+    q.product_costing = pc.name
+    q.quotation_to = "Customer"
+    q.company = frappe.db.get_single_value("Global Defaults", "default_company") or frappe.defaults.get_user_default("Company")
+    q.append("items", {"item_code": code, "item_name": label, "description": label, "qty": cint(pc.qty), "uom": "Nos",
+        "price_list_rate": flt(pc.net_price), "rate": flt(pc.net_price), "work_type": label, "product_design": pc.product_design})
     return q
 
 
