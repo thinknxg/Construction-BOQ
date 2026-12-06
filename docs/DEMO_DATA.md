@@ -17,6 +17,12 @@ bench --site <site> execute construction_boq.demo.validate.run
 
 Changes the seeder makes outside its own records: it enables *Enable Operations & Job Cards* in Manufacturing Settings and *Require QC before dispatch* in BOQ Settings. It creates the Company "NXG Demo Fabricators" (abbreviation NDF, INR, India) with its warehouses and chart of accounts.
 
+## From the desk (no shell needed)
+
+System Managers get a **Demo Data** button group in **BOQ Settings**: *Load Demo Data*, *Validate Demo Data*, *Remove Demo Data*. Each starts a background job (long queue, up to one hour) and reports progress and the result on screen. Only one job runs at a time. This needs a running background worker, which thinkNXG Cloud provides.
+
+Safety: the buttons refuse to load or remove when the site already holds submitted sales, purchase or stock records of another Company. To override on a site you know is a test site, set `allow_demo_data` to 1 in the site config. The same confirmation text as the shell route applies, and the buttons call the same code, so the results are identical.
+
 ## Reset
 
 ```bash

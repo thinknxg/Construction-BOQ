@@ -15,6 +15,9 @@ LOG = []
 def log(msg):
 	LOG.append(msg)
 	print(msg)
+	cb = frappe.flags.get("demo_progress")
+	if cb:
+		cb(msg)
 
 
 def ensure(doctype, name, values=None, **kw):
