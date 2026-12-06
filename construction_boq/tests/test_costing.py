@@ -119,3 +119,16 @@ class TestDesignMetrics(unittest.TestCase):
 		m = costing.design_metrics(150, 120, ["Slide", "Slide", "Fixed", None])
 		self.assertEqual(m, {"area_m2": 1.8, "perimeter_m": 5.4, "panels": 4, "panels_by_opening": {"Slide": 2, "Fixed": 1}})
 		self.assertEqual(costing.design_metrics(None, None, [])["panels"], 0)
+
+
+class TestSurchargeChoice(unittest.TestCase):
+	def test_percent_and_amount_combined(self):
+		self.assertEqual(costing.surcharges([None, {"surcharge_type": "Percent", "surcharge_percent": 5}, {"surcharge_type": "Amount", "surcharge_amount": 12.5, "surcharge_percent": 99}]), (5, 12.5))
+		self.assertEqual(costing.surcharges([{"surcharge_percent": 3}]), (3, 0))
+
+	def test_amount_added_once_per_unit(self):
+		rows = [{"item_code": "P", "source": "Profile A", "amount": 100.0}]
+		self.assertEqual(costing.breakdown(rows, coating_amount=12.5)["coating"], 12.5)
+		self.assertEqual(costing.breakdown(rows, colour_surcharge_percent=10, coating_amount=12.5)["coating"], 22.5)
+		with self.assertRaises(costing.CostingError):
+			costing.breakdown(rows, coating_amount=-1)

@@ -88,8 +88,9 @@ def calculate(doc):
 		doc.colour = design.colour                      # the design's own colour / finish is the default for its cost sheet
 	if not doc.get("surface_treatment") and design.get("surface_treatment"):
 		doc.surface_treatment = design.surface_treatment
-	surcharge = (flt(frappe.db.get_value("Colour", doc.colour, "surcharge_percent")) if doc.colour else 0) \
-		+ (flt(frappe.db.get_value("Surface Treatment", doc.surface_treatment, "surcharge_percent")) if doc.get("surface_treatment") else 0)   # colour + treatment, on profile rows
+	recs = [frappe.db.get_value("Colour", doc.colour, ["surcharge_type", "surcharge_percent", "surcharge_amount"], as_dict=True) if doc.colour else None,
+		frappe.db.get_value("Surface Treatment", doc.surface_treatment, ["surcharge_type", "surcharge_percent", "surcharge_amount"], as_dict=True) if doc.get("surface_treatment") else None]
+	surcharge, surcharge_amount = costing.surcharges(recs)    # percent of profile cost + fixed amount per unit, colour and treatment together
 	ops = _route_operations(design)
 	if not ops:
 		frappe.msgprint(_("No Fabrication Route for {0}: labour is 0.").format(design.material_type), indicator="orange", alert=True)
@@ -98,7 +99,7 @@ def calculate(doc):
 	try:
 		fab, fab_lines = costing.fabrication_cost(_fabrication_rules(), design.material_type, design.product_category, metrics)
 		s = costing.breakdown(prices, costing.labour_cost(ops), fab, flt(doc.installation_rate_per_sqm), flt(doc.installation_fixed), metrics["area_m2"],
-			surcharge, flt(doc.wastage_percent), flt(doc.overhead_percent), flt(doc.margin_percent), flt(doc.discount_percent), flt(doc.tax_percent), max(cint(doc.qty), 1))
+			surcharge, flt(doc.wastage_percent), flt(doc.overhead_percent), flt(doc.margin_percent), flt(doc.discount_percent), flt(doc.tax_percent), max(cint(doc.qty), 1), surcharge_amount)
 	except costing.CostingError as e:
 		frappe.throw(str(e))
 	doc.set("rows", [])

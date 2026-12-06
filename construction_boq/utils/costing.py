@@ -102,9 +102,22 @@ def fabrication_cost(rules, material_type, product_category, metrics):
 	return rnd(total, 2), lines
 
 
+def surcharges(records):
+	"""Combine Colour / Surface Treatment records [{surcharge_type, surcharge_percent, surcharge_amount}] into (percent, amount per unit)."""
+	pct = amt = 0.0
+	for r in records:
+		if not r:
+			continue
+		if (r.get("surcharge_type") or "Percent") == "Amount":
+			amt += r.get("surcharge_amount") or 0
+		else:
+			pct += r.get("surcharge_percent") or 0
+	return pct, amt
+
+
 def breakdown(priced_rows, labour=0.0, fabrication=0.0, installation_rate_per_m2=0.0, installation_fixed=0.0, area_m2=0.0,
 		colour_surcharge_percent=0.0, wastage_percent=0.0, overhead_percent=0.0, margin_percent=0.0,
-		discount_percent=0.0, tax_percent=0.0, qty=1):
+		discount_percent=0.0, tax_percent=0.0, qty=1, coating_amount=0.0):
 	"""Full cost and price of ONE unit and of `qty` units, split into:
 	material, wastage (% of material), coating (colour surcharge % of profile rows), labour, fabrication, installation,
 	overhead (% of the sum), margin (% of cost), discount (% of price) and tax (% of the discounted price).
@@ -121,7 +134,9 @@ def breakdown(priced_rows, labour=0.0, fabrication=0.0, installation_rate_per_m2
 	material = rnd(sum(r["amount"] for r in priced_rows), 2)
 	profile = sum(r["amount"] for r in priced_rows if str(r.get("source", "")).startswith("Profile"))
 	wastage = rnd(material * wastage_percent / 100.0, 2)
-	coating = rnd(profile * colour_surcharge_percent / 100.0, 2)
+	if (coating_amount or 0) < 0:
+		raise CostingError("Surcharge amount cannot be negative")
+	coating = rnd(profile * colour_surcharge_percent / 100.0 + (coating_amount or 0), 2)
 	installation = rnd((area_m2 or 0) * (installation_rate_per_m2 or 0) + (installation_fixed or 0), 2)
 	subtotal = rnd(material + wastage + coating + (labour or 0) + (fabrication or 0) + installation, 2)
 	overhead = rnd(subtotal * overhead_percent / 100.0, 2)

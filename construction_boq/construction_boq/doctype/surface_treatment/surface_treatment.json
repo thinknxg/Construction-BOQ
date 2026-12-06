@@ -6,7 +6,9 @@
  "field_order": [
   "treatment_name",
   "treatment_code",
+  "surcharge_type",
   "surcharge_percent",
+  "surcharge_amount",
   "disabled"
  ],
  "fields": [
@@ -25,10 +27,27 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "surcharge_type",
+   "fieldtype": "Select",
+   "options": "Percent\nAmount",
+   "default": "Percent",
+   "label": "Surcharge Type",
+   "in_list_view": 1,
+   "description": "Percent: a % of the unit's profile cost. Amount: a fixed amount added once per unit."
+  },
+  {
    "fieldname": "surcharge_percent",
    "fieldtype": "Percent",
    "label": "Profile Surcharge %",
    "description": "Added to the profile cost of a unit with this treatment (anodising, powder coat, wood grain, thermal break finish...)",
+   "in_list_view": 1,
+   "depends_on": "eval:doc.surcharge_type!='Amount'"
+  },
+  {
+   "fieldname": "surcharge_amount",
+   "fieldtype": "Currency",
+   "label": "Profile Surcharge Amount (per unit)",
+   "depends_on": "eval:doc.surcharge_type=='Amount'",
    "in_list_view": 1
   },
   {

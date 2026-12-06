@@ -54,7 +54,7 @@ Approved Product Designs are locked for everyone. Shop-floor roles are not prede
 * Optional: tick *Require Passed Fabrication Inspection Before Dispatch* to enable the dispatch gate (section 4.11).
 
 ### 3.1a Colour / Finish and Surface Treatment
-Both are masters in the *Windows & Doors Masters* card. Each has a **Profile Surcharge %**. Set them on a Profile, a Product Design and a Product Costing sheet (the sheet takes the design's values by default). On the cost sheet the two surcharges are added together and applied to profile rows only. Estimate Components can also carry a colour and treatment. Existing free-text surface treatments on Profiles are converted to Surface Treatment records by the migration.
+Both are masters in the *Windows & Doors Masters* card. Each has a **Surcharge Type**: *Percent* (a % of the unit's profile cost) or *Amount* (a fixed amount added once per unit). Set them on a Profile, a Product Design and a Product Costing sheet (the sheet takes the design's values by default). On the cost sheet the percent surcharges are added together and applied to profile rows only, and any fixed amounts are added once per unit. Estimate Components can also carry a colour and treatment. Existing free-text surface treatments on Profiles are converted to Surface Treatment records by the migration.
 
 ### 3.2 Material Types and Product Categories
 *Material Type* (Aluminium, uPVC, Wood…) and *Product Category* (window, door, partition…) are seeded; add your own.
