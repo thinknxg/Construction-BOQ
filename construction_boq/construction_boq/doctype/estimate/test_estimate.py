@@ -105,6 +105,14 @@ class IntegrationTestEstimate(IntegrationTestCase):
 		self.est.save()
 		self.assertEqual(self.comp("SW", "AL").rate, 10)
 
+	def test_work_without_title_takes_the_designs_finished_item(self):
+		from construction_boq.construction_boq.doctype.product_design.test_product_design import make_design
+		d = make_design()
+		frappe.db.set_value("Product Design", d.name, "finished_item", self.items["SW"])
+		e = frappe.get_doc({"doctype": "Estimate", "project_title": "fin item", "works": [{"product_design": d.name, "qty": 1}]})
+		e.insert()
+		self.assertEqual(e.works[0].work_title, self.items["SW"])
+
 	def test_component_keeps_the_items_profile(self):
 		if not frappe.db.exists("Material Type", "Aluminium"):
 			frappe.get_doc({"doctype": "Material Type", "material_type": "Aluminium"}).insert()

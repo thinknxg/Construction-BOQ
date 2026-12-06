@@ -753,8 +753,9 @@ frappe.provide("construction_boq.estimate");
 			const row = locals[cdt][cdn];
 			if (!row.product_design) { E.decorate_images(frm); E.render_view(frm); return; }
 			E.load_drawings(frm);
-			const r = await frappe.db.get_value("Product Design", row.product_design, ["width", "height", "product_category", "material_type", "profile_system"]);
+			const r = await frappe.db.get_value("Product Design", row.product_design, ["width", "height", "product_category", "material_type", "profile_system", "finished_item"]);
 			const d = r.message || {};
+			if (!row.work_title && d.finished_item) frappe.model.set_value(cdt, cdn, "work_title", d.finished_item);
 			if (!flt(row.width)) row.width = d.width;
 			if (!flt(row.height)) row.height = d.height;
 			["product_category", "material_type", "profile_system"].forEach((f) => { if (!row[f] && d[f]) row[f] = d[f]; });

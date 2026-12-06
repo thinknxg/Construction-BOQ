@@ -43,7 +43,12 @@ frappe.ui.form.on("Product Design", {
 			[["Profile Cutting List"], ["Glass Cutting List"], ["Glazing Schedule"], ["Hardware Schedule"], ["Profile Consumption"]].forEach(([r]) => {
 				frm.add_custom_button(__(r), () => frappe.set_route("query-report", r, { product_design: frm.doc.name }), __("Engineering"));
 			});
-			frm.add_custom_button(__("New Cost Sheet"), () => frappe.new_doc("Product Costing", { product_design: frm.doc.name }), __("Engineering"));
+			if (!frm.is_new() && frm.doc.status === "Approved" && frm.doc.finished_item) {
+			frm.add_custom_button(__("Create BOM"), () => frappe.call({
+				method: "construction_boq.utils.production.make_bom_for_design", args: { product_design: frm.doc.name }, freeze: true,
+			}).then((r) => r.message && frappe.set_route("Form", "BOM", r.message)), __("Engineering"));
+		}
+		frm.add_custom_button(__("New Cost Sheet"), () => frappe.new_doc("Product Costing", { product_design: frm.doc.name }), __("Engineering"));
 		}
 		if (combo && (frm.doc.parts || []).length) draw(frm);
 		else if (frm.doc.cells && frm.doc.cells.length && frm.doc.width && frm.doc.height) draw(frm);

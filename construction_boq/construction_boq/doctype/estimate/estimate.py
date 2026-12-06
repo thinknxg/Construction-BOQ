@@ -7,6 +7,12 @@ from construction_boq.utils import estimate_calc, estimate_feed, works_profile
 
 
 class Estimate(Document):
+	def before_validate(self):
+		# A Work with a Product Design but no Work Title takes the design's Default Finished Item
+		for w in self.works:
+			if w.get("product_design") and not w.get("work_title"):
+				w.work_title = frappe.db.get_value("Product Design", w.product_design, "finished_item") or None
+
 	def validate(self):
 		work_totals = {}
 		only = [w.work_title for w in self.works if w.work_title]

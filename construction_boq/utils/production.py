@@ -52,9 +52,13 @@ def _stock_info(items):
 	return {r.name: r.stock_uom for r in frappe.get_all("Item", filters={"name": ["in", items or [""]]}, fields=["name", "stock_uom"])}
 
 
-def make_bom(product_design, item, company=None):
-	"""Draft BOM for ONE unit of `item`, from the engineering output of an approved Product Design."""
+def make_bom(product_design, item=None, company=None):
+	"""Draft BOM for ONE unit of `item` (default: the design's Default Finished Item), from the engineering output of an approved Product Design."""
+	from construction_boq.utils.finished_item import resolve_item
 	d = frappe.get_doc("Product Design", product_design)
+	item = resolve_item(item, d.get("finished_item"))
+	if not item:
+		frappe.throw(_("Product Design {0} has no Default Finished Item; set one on the design or give the Item").format(d.name))
 	if d.status != "Approved":
 		frappe.throw(_("Product Design {0} must be Approved before production").format(d.name))
 	existing = frappe.db.exists("BOM", {"item": item, "product_design": d.name, "docstatus": ["<", 2], "is_active": 1})
@@ -89,6 +93,13 @@ def make_bom(product_design, item, company=None):
 
 
 @frappe.whitelist()
+def make_bom_for_design(product_design, item=None):
+	"""Create (or return) the draft BOM of a Product Design for its Default Finished Item."""
+	frappe.has_permission("BOM", "create", throw=True)
+	return make_bom(product_design, item)
+
+
+@frappe.whitelist()
 def make_boms_for_estimate(estimate):
 	"""One draft BOM per Work linked to an Approved Product Design."""
 	frappe.has_permission("Estimate", "read", estimate, throw=True)
@@ -97,7 +108,7 @@ def make_boms_for_estimate(estimate):
 	out = []
 	for w in est.works:
 		if w.get("product_design"):
-			out.append({"work_title": w.work_title, "bom": make_bom(w.product_design, w.work_title)})
+			out.append({"work_title": w.work_title, "bom": make_bom(w.product_design, w.work_title or None)})
 	if not out:
 		frappe.throw(_("No Work in this Estimate is linked to a Product Design"))
 	return out

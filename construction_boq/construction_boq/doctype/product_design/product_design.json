@@ -13,6 +13,7 @@
   "product_category",
   "material_type",
   "profile_system",
+  "finished_item",
   "colour",
   "surface_treatment",
   "default_glass_type",
@@ -272,6 +273,15 @@
    "fieldname": "drawing_html",
    "fieldtype": "HTML",
    "label": "Drawing"
+  },
+  {
+   "fieldname": "finished_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Default Finished Item",
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "The sellable Item this design produces. Fills the Work Title of an Estimate Work and the Item of its BOM."
   }
  ],
  "links": [],

@@ -340,3 +340,6 @@ Gaskets add to the BOM, the Estimate quantities and the cost sheet by Item. **Cu
 
 ## Profile on Items
 Open an **Item** and use the **Profile** section to link it to a Profile (many Items can share one Profile). To make a new Profile while creating the Item, type its name in the Profile field and choose **Create a new Profile**: a quick-entry form (code, material, system, category, stock length) opens and the new Profile is filled in on the Item automatically. The Item list can be filtered by Profile. Profiles are unique by name (case-insensitive) and cannot be deleted while Items use them; disable them instead. In an Estimate, the *Add Component* dialog has a Profile filter and column, and each component keeps the Profile of its Item.
+
+## Default Finished Item on a Product Design
+Each Product Design has a **Default Finished Item** (the sellable Item it produces, e.g. "Sliding Window"). Choosing the design on an Estimate Work fills an empty **Work Title** with it, and **Create BOM** (on the Estimate, or on an Approved design) builds the draft BOM for that Item. A Work Title typed by hand always wins.
