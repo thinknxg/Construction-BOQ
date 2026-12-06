@@ -2,6 +2,14 @@
 // Item Group comes from the item, variant amount defaults from the Estimate Variant master.
 frappe.ui.form.on("Works Profile Template", {
 	setup: function (frm) {
+		// Drawing thumbnail + hover popup in the works grid: shared with the Estimate (public/js/estimate_enhance.js).
+		const E = construction_boq.estimate;
+		E.inject_css();
+		E.bind_global();
+		if (window.MutationObserver) {
+			let t;
+			frm._boq_obs = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => E.decorate_images(frm), 80); });
+		}
 		frm.set_query("work_title", "components", () => ({
 			filters: { name: ["in", (frm.doc.works || []).map((w) => w.work_title).filter(Boolean)] },
 		}));
@@ -13,6 +21,9 @@ frappe.ui.form.on("Works Profile Template", {
 		frm.set_query("variant", "components", () => ({ filters: { disabled: 0 } }));
 	},
 	refresh: function (frm) {
+		frm._boq_draw = {};
+		construction_boq.estimate.load_drawings(frm);
+		construction_boq.estimate.decorate_images(frm);
 		const grid = frm.fields_dict.components && frm.fields_dict.components.grid;
 		if (grid && !grid.wrapper.find(".boq-bulk-add").length) {
 			grid.add_custom_button(__("Bulk Selection"), () => open_bulk(frm)).addClass("boq-bulk-add");
@@ -56,7 +67,10 @@ frappe.ui.form.on("Works Profile Template Work", {
 		if (!flt(row.height)) row.height = d.height;
 		["product_category", "material_type", "profile_system"].forEach((f) => { if (!row[f] && d[f]) row[f] = d[f]; });
 		frm.refresh_field("works");
+		construction_boq.estimate.load_drawings(frm);
 	},
+	profile_image: (frm) => construction_boq.estimate.decorate_images(frm),
+	works_remove: (frm) => construction_boq.estimate.decorate_images(frm),
 });
 
 // Bulk-add components: pick many items at once for one of this template's Work Titles.

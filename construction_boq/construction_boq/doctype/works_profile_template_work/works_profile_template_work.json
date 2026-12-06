@@ -44,7 +44,8 @@
   {
    "fieldname": "profile_image",
    "fieldtype": "Attach Image",
-   "label": "Profile Image"
+   "label": "Profile Image",
+   "in_list_view": 1
   },
   {
    "fieldname": "width",
@@ -87,11 +88,12 @@
    "fieldname": "product_design",
    "fieldtype": "Link",
    "options": "Product Design",
-   "label": "Product Design"
+   "label": "Product Design",
+   "in_list_view": 1
   }
  ],
  "links": [],
- "modified": "2026-12-06 12:00:00.000000",
+ "modified": "2026-12-06 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Works Profile Template Work",

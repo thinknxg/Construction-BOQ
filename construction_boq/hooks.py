@@ -64,7 +64,7 @@ doctype_js = {
 	"BOQ": ["public/js/boq_payment_terms.js", "public/js/boq_sub_project.js"],
 	"Project": "public/js/project_create_buttons.js",
 	"Estimate": "public/js/estimate_enhance.js",
-	"Works Profile Template": "public/js/works_profile_template.js",
+	"Works Profile Template": ["public/js/estimate_enhance.js", "public/js/works_profile_template.js"],
 	"Product Design": "public/js/product_design.js",
 	"Material Request": "public/js/budget_check.js",
 	"Purchase Order": "public/js/budget_check.js",
