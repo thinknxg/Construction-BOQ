@@ -69,7 +69,7 @@
    "fieldtype": "Link",
    "options": "Item",
    "label": "Stock Item",
-   "description": "ERPNext Item used for stock, purchasing and BOMs"
+   "description": "thinkNXG ERP Item used for stock, purchasing and BOMs"
   },
   {
    "fieldname": "image",

@@ -63,8 +63,22 @@ PRINT_FORMAT_HTML = """<style>
 """
 
 
+SEED_PATCHES = ("estimate_quantity_rules", "product_designer_masters", "opening_type_attributes", "production_masters", "costing_portal_masters")
+
+
+def seed_masters():
+	"""A fresh install marks every entry in patches.txt as already run without running it, so the master data those
+	patches seed (Opening Types, Material Types, Product Categories, fabrication Operations, QC checklist, e-mail
+	templates, quantity rules) would be missing. All of them are idempotent: run them here too."""
+	import importlib
+
+	for name in SEED_PATCHES:
+		importlib.import_module("construction_boq.patches." + name).execute()
+
+
 def after_install():
 	setup()
+	seed_masters()
 
 
 def after_migrate():
@@ -119,7 +133,7 @@ def add_custom_fields():
 
 def create_budget_head_dimension():
 	"""
-	Register Budget Head as an ERPNext Accounting Dimension. ERPNext then adds budget_head to GL Entry,
+	Register Budget Head as an thinkNXG ERP Accounting Dimension. thinkNXG ERP then adds budget_head to GL Entry,
 	Journal Entry Account and the other accounting doctypes, and copies it from transaction lines into
 	the GL. That lets several budget heads share one GL account (e.g. Cost of Goods Sold) without
 	double-counting. Item tables where this app already created budget_head keep that field.

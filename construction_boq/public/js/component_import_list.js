@@ -1,5 +1,5 @@
 /* Import menus for the lists that take component, hardware set, cutting rule and supplier price files.
- * Wraps any existing onload instead of replacing it (Item and Item Price already have list settings in ERPNext). */
+ * Wraps any existing onload instead of replacing it (Item and Item Price already have list settings in thinkNXG ERP). */
 (function () {
 	const M = "construction_boq.utils.component_importer.";
 	const add = (doctype, fn) => {

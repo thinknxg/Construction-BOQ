@@ -18,9 +18,10 @@ class TestCuttingPlan(IntegrationTestCase):
 		if not prof:
 			return
 		rem = frappe.get_doc({"doctype": "Profile Remnant", "profile": prof[0], "length_mm": 1500}).insert()
-		plan = frappe.get_doc({"doctype": "Cutting Plan", "product_design": frappe.get_all("Product Design", pluck="name", limit=1) or None})
-		if not plan.product_design:
+		design = frappe.get_all("Product Design", pluck="name", limit=1)
+		if not design:
 			return
+		plan = frappe.get_doc({"doctype": "Cutting Plan", "product_design": design[0]})
 		plan.insert()
 		plan.generate()
 		plan.release()

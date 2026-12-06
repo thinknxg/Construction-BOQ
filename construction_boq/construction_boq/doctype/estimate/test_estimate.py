@@ -23,7 +23,12 @@ def setup_catalog():
 	return items
 
 
-def make_template(items, name="T Windows"):
+_COUNT = [0]
+
+
+def make_template(items, name=None):
+	_COUNT[0] += 1
+	name = name or "T Windows {0}".format(_COUNT[0])
 	comps = [{"work_title": items[w], "item_code": items[k], "item_group": GROUPS[k], "qty": 1} for w in ("SW", "FW") for k in GROUPS]
 	return frappe.get_doc({
 		"doctype": "Works Profile Template", "template_name": name,

@@ -38,7 +38,7 @@ def ensure_fields():
 
 
 def ensure_dimension():
-    """Register Project Revision as an ERPNext Accounting Dimension so every transaction line and GL entry can carry it."""
+    """Register Project Revision as an thinkNXG ERP Accounting Dimension so every transaction line and GL entry can carry it."""
     if frappe.db.exists("Accounting Dimension", {"document_type": "Project Revision"}):
         return
     frappe.get_doc({"doctype": "Accounting Dimension", "document_type": "Project Revision",

@@ -2,14 +2,15 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from construction_boq.utils import portal
 from construction_boq.utils.portal import user_can_view_boq
 
 no_cache = 1
 
 
 def get_context(context):
-	if frappe.session.user == "Guest":
-		frappe.throw(_("You need to be logged in to view this page"), frappe.PermissionError)
+	portal.require_login("/boq_portal")
+	context.show_sidebar = True
 
 	name = frappe.form_dict.get("name")
 	if not name or not frappe.db.exists("BOQ", name):

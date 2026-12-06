@@ -29,6 +29,8 @@ class TestCostingMasters(IntegrationTestCase):
 	def test_fabrication_rule_negative_rate_and_opening_reset(self):
 		r = frappe.get_doc({"doctype": "Fabrication Rule", "rule_name": "_T neg", "basis": "Per Unit", "rate": -1})
 		self.assertRaises(frappe.ValidationError, r.insert)
+		if not frappe.db.exists("Opening Type", "Fixed"):
+			frappe.get_doc({"doctype": "Opening Type", "opening_type": "Fixed", "symbol": "Fixed"}).insert()
 		ok = frappe.get_doc({"doctype": "Fabrication Rule", "rule_name": "_T ok", "basis": "Per Unit", "rate": 1, "opening_type": "Fixed"}).insert()
 		self.assertFalse(ok.opening_type)       # opening type only applies to Per Panel
 		ok.delete()

@@ -7,16 +7,16 @@ checked in the authoring environment (no bench / MariaDB / browser was available
 
 | Question | Finding |
 |---|---|
-| App type | A proper **Frappe custom app** (`construction_boq`, module "Construction BOQ", `hooks.py`, `patches.txt`, fixtures). `required_apps = frappe, erpnext`. No standalone-app migration is needed. |
+| App type | A proper **thinkNXG custom app** (`construction_boq`, module "Construction BOQ", `hooks.py`, `patches.txt`, fixtures). `required_apps = frappe, erpnext`. No standalone-app migration is needed. |
 | Packaging | `setup.py` + `MANIFEST.in` were replaced by `pyproject.toml` (flit) so bench v16 recognises the app. |
-| Frontend | No SPA. Native Frappe Desk: form scripts (`doctype/*/*.js`, `public/js/*.js` via `doctype_js`/`app_include_js`), jQuery/Frappe UI. New UI follows the same approach. |
-| Database | MariaDB through the Frappe ORM; schema comes from DocType JSON, data fixes from `patches/`. |
+| Frontend | No SPA. Native thinkNXG Desk: form scripts (`doctype/*/*.js`, `public/js/*.js` via `doctype_js`/`app_include_js`), jQuery/thinkNXG UI. New UI follows the same approach. |
+| Database | MariaDB through the thinkNXG ORM; schema comes from DocType JSON, data fixes from `patches/`. |
 | Existing Estimate | `Estimate` (autoname `EST-#####`) with child tables `Estimate Work` (one row per Work Title: size, qty, labour, transport, OH %, profit %) and `Estimate Component` (item, qty, rate, variant, amount, work title). Totals are computed in `Estimate.validate`. Quotation is created by `utils/estimate_quotation.make_quotation`, one line per work. Lead → Estimate → Quotation → Project flow in `utils/lead_flow.py`. |
 | Masters already present | `Estimate Variant` (fixture), BOQ Section, Labour/Equipment Rate, Cost Component, Rate Analysis, Budget Head. |
-| ERPNext integration already present | BOM override (`overrides/bom.py`, weight-based amounts), budget checks on Material Request / PO / PR / PI / Stock Entry, Project revision wiring, custom fields on Quotation / Project / Lead. |
+| thinkNXG ERP integration already present | BOM override (`overrides/bom.py`, weight-based amounts), budget checks on Material Request / PO / PR / PI / Stock Entry, Project revision wiring, custom fields on Quotation / Project / Lead. |
 | Reports / print formats | BOQ, budget, tender and procurement reports; Door-Window Schedule report + print formats; Job Order print format. |
-| Tests | Almost none upstream (empty Estimate test). This work adds pure-Python tests that run without a site and Frappe integration tests. |
-| Frappe / ERPNext v16 compatibility | Declared (`>=16.0.0-dev,<17`) and code follows v16 conventions, but **unverified on a running v16 bench**. First action on a real site: `bench migrate` + `bench run-tests --app construction_boq`. |
+| Tests | Almost none upstream (empty Estimate test). This work adds pure-Python tests that run without a site and thinkNXG integration tests. |
+| thinkNXG / thinkNXG ERP v16 compatibility | Declared (`>=16.0.0-dev,<17`) and code follows v16 conventions, but **unverified on a running v16 bench**. First action on a real site: `bench migrate` + `bench run-tests --app construction_boq`. |
 
 ## 2. Layering
 
@@ -29,7 +29,7 @@ Services (pure, no DB, unit-testable)         Services (DB aware)
   utils/estimate_calc.py  ← mirrored 1:1 in JS    utils/works_profile.py  (templates, rates, sync)
   [planned] engineering/ (cutting, glass, hardware) [planned] pricing/ (costing, price lists)
         │
-ERPNext standard documents: Item, BOM, Work Order, Job Card, Stock Entry, Material Request, PO, Quotation, Sales Order
+thinkNXG ERP standard documents: Item, BOM, Work Order, Job Card, Stock Entry, Material Request, PO, Quotation, Sales Order
 ```
 
 Rules: engineering calculations (geometry, quantities) never import pricing code; pricing consumes their output.
@@ -78,15 +78,15 @@ utils/formula.py (safe evaluator) → utils/engineering_core.py (pure) → utils
 ```
 Rules are data, never code: nothing assumes one manufacturer's dimensions, and formulas are validated on save.
 
-## 4. ERPNext integration policy
+## 4. thinkNXG ERP integration policy
 Use standard BOM, Work Order, Job Card, Stock Entry, Material Request, Purchase Order, Sales Order. Extend them with
 custom fields / child data (cutting instructions, drawing revision, work title) rather than parallel doctypes.
-ERPNext core is not modified. The existing `ConstructionBOM` override is kept.
+thinkNXG ERP core is not modified. The existing `ConstructionBOM` override is kept.
 
 Production (Phase 5): `utils/bom_builder.py` (pure) converts engineering output to BOM rows in each Item's stock UOM;
 `utils/production.py` creates the BOM (one unit per Work Title item), picks a Fabrication Route for operations, fills Job Card
 instructions from the linked Product Design, and creates Fabrication Inspections. Custom fields are added on BOM, Work Order,
-Job Card and Operation by `production.setup()` (after_migrate). Work Orders and Job Cards are created with standard ERPNext.
+Job Card and Operation by `production.setup()` (after_migrate). Work Orders and Job Cards are created with standard thinkNXG ERP.
 
 Cutting (Phase 6): `utils/cutting_optimizer.py` and `utils/cnc_export.py` are pure; `utils/cutting_plan.py` is the DB glue.
 A piece occupies length + allowance + kerf (same footprint as `engineering_core.consumption`), so plan bar counts are never

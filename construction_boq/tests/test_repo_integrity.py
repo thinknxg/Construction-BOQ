@@ -158,6 +158,16 @@ class TestRepoIntegrity(unittest.TestCase):
 			for label, (declared, actual) in counts.items():
 				self.assertEqual(declared, actual, "card '{0}' declares {1} links but has {2}".format(label, declared, actual))
 
+	def test_controller_class_names_match_doctype_names(self):
+		"""Frappe imports class <DocType name without spaces or hyphens>; QC Checklist Template once broke on QcChecklistTemplate."""
+		import re
+		for p in glob.glob(os.path.join(MOD, "doctype", "*", "*.json")):
+			name = json.load(open(p))["name"]
+			py = p[:-5] + ".py"
+			self.assertTrue(os.path.exists(py), name + " has no controller")
+			cls = name.replace(" ", "").replace("-", "")
+			self.assertTrue(re.search(r"class %s\b" % cls, open(py).read()), "{0}: controller class must be {1}".format(name, cls))
+
 	def test_print_formats_are_complete(self):
 		for p in glob.glob(os.path.join(MOD, "print_format", "*", "*.json")):
 			d = json.load(open(p))

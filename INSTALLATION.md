@@ -39,7 +39,7 @@ bench restart
 ## 4. Assign roles
 
 Give **BOQ Manager**, **BOQ Estimator** and/or **Site Engineer** to the relevant users
-(User > Roles), alongside their existing ERPNext roles (e.g. Purchase User, Stock User)
+(User > Roles), alongside their existing thinkNXG ERP roles (e.g. Purchase User, Stock User)
 so they can also action the Material Requests / Purchase Orders / Stock Entries the BOQ
 app creates or links against.
 
@@ -54,7 +54,7 @@ app creates or links against.
    rate from a Rate Analysis), and submit — this starts the workflow and creates the
    BOQ Procurement Tracker rows.
 4. Use **Create Material Request** on the BOQ to raise requirements; continue the normal
-   ERPNext purchase flow (RFQ > Supplier Quotation > Purchase Order > Purchase Receipt >
+   thinkNXG ERP purchase flow (RFQ > Supplier Quotation > Purchase Order > Purchase Receipt >
    Purchase Invoice) — each of these, once tagged against the BOQ line, feeds back into
    the tracker automatically.
 5. Log progress with **Measurement Sheet**, then generate an **RA Bill** from it and
@@ -110,8 +110,8 @@ original targets.
 
 ### Shared accounts (e.g. Cost of Goods Sold)
 
-The app registers **Budget Head** as an ERPNext Accounting Dimension, so `budget_head` exists on GL
-Entry and on Journal Entry, Purchase Invoice, Purchase Receipt and Stock Entry lines, and ERPNext copies
+The app registers **Budget Head** as an thinkNXG ERP Accounting Dimension, so `budget_head` exists on GL
+Entry and on Journal Entry, Purchase Invoice, Purchase Receipt and Stock Entry lines, and thinkNXG ERP copies
 it into the GL. Actual spend is then attributed as follows:
 
 - an entry **tagged** with a Budget Head counts for that head (on any account mapped in the budget);
@@ -135,7 +135,7 @@ Entries (material issue) and Journal Entries are tagged with the Project.
 - Every DocType JSON parsed successfully (`json.load`)
 - Every Python controller/report/utility file compiled successfully (`py_compile`)
 - Every client script passed a Node syntax check (`node --check`)
-- Every Link/Table field points to a DocType that exists in this app or in Frappe/ERPNext
+- Every Link/Table field points to a DocType that exists in this app or in thinkNXG / thinkNXG ERP
 - Business logic (tender rules and scoring, revision lettering/locking, BOQ-to-budget allocation,
   overrun warn/stop/override decisions, budget revision apply/revert/ordering and the edit lock)
   exercised against a stubbed frappe module

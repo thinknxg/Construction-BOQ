@@ -65,7 +65,8 @@ def make_quotation(source_name, target_doc=None):
     q.quotation_to, q.party_name = party_for_estimate(est)
     q.lead = est.get("lead")
     q.project_title = est.get("project_title")
-    q.company = frappe.db.get_single_value("Global Defaults", "default_company") or frappe.defaults.get_user_default("Company")
+    q.company = frappe.db.get_single_value("Global Defaults", "default_company") or frappe.defaults.get_user_default("Company") \
+        or frappe.db.get_value("Company", {}, "name")
     for w in est.works:
         has_item = bool(w.work_title) and bool(frappe.db.exists("Item", w.work_title))
         code = w.work_title if has_item else shared
@@ -97,7 +98,8 @@ def make_quotation_from_costing(source_name, target_doc=None):
     q = frappe.new_doc("Quotation")
     q.product_costing = pc.name
     q.quotation_to = "Customer"
-    q.company = frappe.db.get_single_value("Global Defaults", "default_company") or frappe.defaults.get_user_default("Company")
+    q.company = frappe.db.get_single_value("Global Defaults", "default_company") or frappe.defaults.get_user_default("Company") \
+        or frappe.db.get_value("Company", {}, "name")
     q.append("items", {"item_code": code, "item_name": label, "description": label, "qty": cint(pc.qty), "uom": "Nos",
         "price_list_rate": flt(pc.net_price), "rate": flt(pc.net_price), "work_type": label, "product_design": pc.product_design})
     return q

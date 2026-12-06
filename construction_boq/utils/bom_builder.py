@@ -1,6 +1,6 @@
 """Turn engineering output into standard BOM rows (pure; no database).
 
-ERPNext BOM rows are in the Item's stock UOM, so each material kind is converted explicitly and an unsupported
+thinkNXG ERP BOM rows are in the Item's stock UOM, so each material kind is converted explicitly and an unsupported
 UOM is reported instead of guessed:
 	profiles : metre UOM -> required length (m, incl. kerf/allowance/waste); count UOM (bar/nos) -> bars
 	glass    : area UOM  -> glass area (m2) x (1 + wastage %); count UOM -> panel count

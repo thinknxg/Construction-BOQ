@@ -14,9 +14,11 @@ def execute():
 
 	s = frappe.get_doc("BOQ Settings")
 	if not s.get("estimate_quantity_rules"):
-		lm = frappe.db.get_single_value("BOQ Settings", "estimate_lm_item_group") or "Fasteners & Gaskets"
-		per = frappe.db.get_single_value("BOQ Settings", "estimate_perimeter_item_group") or "Silicone"
-		div = float(frappe.db.get_single_value("BOQ Settings", "estimate_perimeter_divisor") or 4)
+		meta = frappe.get_meta("BOQ Settings")     # the legacy settings no longer exist on a fresh install: use the shipped defaults
+		old = lambda f, default: (frappe.db.get_single_value("BOQ Settings", f) if meta.has_field(f) else None) or default
+		lm = old("estimate_lm_item_group", "Fasteners & Gaskets")
+		per = old("estimate_perimeter_item_group", "Silicone")
+		div = float(old("estimate_perimeter_divisor", 4))
 		if frappe.db.exists("Item Group", lm):
 			s.append("estimate_quantity_rules", {"item_group": lm, "basis": "Total LM", "divisor": 1, "multiplier": 1})
 		if frappe.db.exists("Item Group", per):

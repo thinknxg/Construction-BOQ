@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class QcChecklistItem(Document):
+class QCChecklistItem(Document):
 	pass

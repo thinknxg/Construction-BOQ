@@ -3,7 +3,7 @@ name = "construction_boq"
 authors = [
     { name = "Kreatao", email = "info@kreatao.com"}
 ]
-description = "BOQ, budgeting, tendering and engineering document control for construction on Frappe/ERPNext v16"
+description = "BOQ, budgeting, tendering and engineering document control for construction on thinkNXG / thinkNXG ERP v16"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

@@ -1,12 +1,14 @@
 import frappe
 from frappe import _
 
-from construction_boq.utils import window_portal
+from construction_boq.utils import portal, window_portal
 
 no_cache = 1
 
 
 def get_context(context):
+	portal.require_login("/window_orders")
+	context.show_sidebar = True
 	customer, manager = window_portal.customer_scope()
 	context.title = _("My Window & Door Orders")
 	name = frappe.form_dict.get("order")

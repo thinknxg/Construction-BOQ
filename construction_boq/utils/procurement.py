@@ -1,4 +1,4 @@
-"""Procurement: Material Request for the shortage of an Estimate or Sales Order (standard ERPNext documents)."""
+"""Procurement: Material Request for the shortage of an Estimate or Sales Order (standard thinkNXG ERP documents)."""
 import frappe
 from frappe import _
 from frappe.utils import add_days, cint, flt, nowdate

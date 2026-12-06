@@ -1,14 +1,14 @@
 # thinkNXG Estimate – Roadmap and implementation status
 
 Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not started.
-"Verified" below means unit tests actually executed. Anything needing a Frappe site is **unverified** until
+"Verified" below means unit tests actually executed. Anything needing a thinkNXG site is **unverified** until
 `bench --site <site> migrate && bench --site <site> run-tests --app construction_boq` has been run.
 
 ## Phase 1 – Audit and foundation
 | Item | Status |
 |---|---|
 | Repository audit, architecture document | ✅ `docs/ARCHITECTURE.md` |
-| Frappe app packaging (`pyproject.toml`) | ✅ wheel build checked |
+| thinkNXG app packaging (`pyproject.toml`) | ✅ wheel build checked |
 | thinkNXG app title / logo / apps-screen entry | 🟡 module & workspace keys intentionally not renamed |
 | Reusable calculation services, JS parity test | ✅ verified (unit + parity tests run) |
 | Full branding of print formats, login page | ⬜ |
@@ -81,7 +81,7 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Seeded: 16 fabrication-stage Operations and a standard QC checklist (tolerances are starting values, review them) | ✅ |
 | Workstations and Fabrication Routes | ⬜ plant-specific, configure per site (BOM is created without operations if no route exists) |
 | Glass Type and Profile need a Stock Item link; glass/profile UOM must be metre, square-metre or Nos type | note |
-| Work Order creation, Job Card generation, stock transactions | standard ERPNext (not re-implemented) |
+| Work Order creation, Job Card generation, stock transactions | standard thinkNXG ERP (not re-implemented) |
 | Per-operation time tracking: Operation Time Tracking report (actual vs planned minutes per log, efficiency, group by operation / workstation / employee / work order / design / day / month, chart and summary cards) | ✅ calculation unit-tested; report unverified on site |
 | Scrap and usable offcuts back to stock: draft Material Receipt on Release (BOQ Settings switch, offcut and scrap warehouses; metres for profiles, m² for glass; problems listed) | ✅ quantity logic unit-tested; Stock Entry step unverified on site |
 ## Phase 6 – Cutting optimization and CNC 🟡  (1-D optimiser, remnants, export adapters)
@@ -109,7 +109,7 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Dispatch gate: Delivery Note submit blocked unless each Work Order has a Passed inspection and no Failed one (BOQ Settings switch, off by default) | ✅ unverified on site |
 | Installation: checklist + customer sign-off enforced on Installation Note submit (fields added only if the Installation Note doctype exists on the site) | ✅ unverified on site |
 | Requirement maths, dispatch and sign-off rules | ✅ unit-tested |
-| Reorder levels / MRP runs, supplier selection, RFQ, landed cost | ⬜ standard ERPNext (Item reorder, Material Request Plan, RFQ) is not re-implemented |
+| Reorder levels / MRP runs, supplier selection, RFQ, landed cost | ⬜ standard thinkNXG ERP (Item reorder, Material Request Plan, RFQ) is not re-implemented |
 | Availability ignores stock reserved for other orders; quantities are not reservations | note |
 | Existing Quotation rate is the Work's material price (`mat_price`), not `net_amount` incl. overhead and profit: confirm this is intended | ⚠ pre-existing, unchanged |
 ## Phase 8 – Reports, dashboards, permissions, multi-company, release 🟡
@@ -127,7 +127,7 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Leftovers from Phase 2: costing engine / price lists, catalogue import, further masters | ⬜ |
 
 ## Known limitations
-* Nothing here has been run on a Frappe v16 site; DocType JSON, patches and form scripts are unverified there.
+* A QA pass ran on a test bench (thinkNXG framework v16.63 and thinkNXG ERP v16.62 upstream code, MariaDB 10.11): clean install, migrate, 65 integration tests, 258 unit tests, 25 reports, 7 print formats, portal pages over HTTP. See "QA pass" below. Form scripts were syntax-checked and their server methods resolved, but not clicked through in a browser.
 * The grouped components view and thumbnails are DOM-driven form scripts; check them in a browser, especially grid re-render behaviour.
 * Rows sharing a Work Title are aggregated for LM / Perimeter / Area.
 
@@ -176,3 +176,18 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Import from CSV / Excel: hardware, gaskets, accessories (Items), Hardware Sets, Cutting Rule Templates, supplier prices into a chosen Price List (branch `feature/thinknxg-erp-phase2c-imports-opening-types`) | ✅ pure parts unit-tested incl. real xlsx; DB step unverified |
 | Opening Type attributes: description, product category, requires direction, min / max panel size; rules checked in Product Design (warn on save, block on Approve); patch sets direction on sliding / hinged types | ✅ rule checker unit-tested; UI unverified |
 | Costing Prices: Estimate works take the Net Price of the newest cost sheet per tier as unit rate (or compare only), variance % column, warning above a BOQ Settings threshold, Quotation uses it for those rows | ✅ rule unit-tested incl. browser parity; UI unverified |
+
+
+## QA pass (Phases 8 and 9 branch, test bench)
+| Area | Result |
+|---|---|
+| Fresh install (thinkNXG ERP + this app) | ✅ no errors; masters seeded (16 Opening Types, 3 Material Types, 11 Product Categories, 16 Operations, QC checklist, 3 e-mail templates) |
+| `bench migrate` | ✅ no errors; no skipped fixtures |
+| DocType JSON | ✅ 86 DocTypes load; every Link / Table target exists; controller class names match |
+| Reports | ✅ 25 load and run; Glass Order and Project Profit and Loss need their mandatory filters (by design) |
+| Print formats | ✅ 7 render with real documents; no visible Frappe / ERPNext text; two customer-letterhead formats keep their own branding |
+| Hooks, form scripts | ✅ every hook path resolves; every JS file passes `node --check`; Client Scripts parse |
+| Portal over HTTP | ✅ guest redirected to login; customer sees only own orders; another customer is refused on a direct link; sign-off recorded; sidebar shown |
+| Login page | ✅ thinkNXG Estimate logo, favicon and "Powered by thinkNXG" |
+| Integration tests | ✅ 65 pass |
+| Not covered | browser click-through of Desk form scripts, e-mail sending, scheduler jobs, a populated production database |

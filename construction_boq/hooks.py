@@ -12,7 +12,7 @@ add_to_apps_screen = [
 	}
 ]
 app_publisher = "Kreatao"
-app_description = "BOQ, budgeting, tendering and engineering document control for construction on Frappe/ERPNext v16"
+app_description = "BOQ, budgeting, tendering and engineering document control for construction on thinkNXG / thinkNXG ERP v16"
 app_email = "info@kreatao.com"
 app_license = "MIT"
 required_apps = ["frappe", "erpnext"]
@@ -347,3 +347,4 @@ doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{"Glass Type": 
 doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{d: "public/js/component_import_list.js" for d in ("Item", "Hardware Set", "Cutting Rule Template", "Item Price")})
 
 after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.branding.setup"]
+after_migrate = list(globals().get("after_migrate") or []) + ["construction_boq.utils.optional_fields.setup"]

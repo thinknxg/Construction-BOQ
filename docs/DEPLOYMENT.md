@@ -1,6 +1,6 @@
 # thinkNXG Estimate (Construction-BOQ) – deployment and acceptance guide
 
-Target: Frappe / ERPNext **v16**, MariaDB. The app is `construction_boq` (module "Construction BOQ").
+Target: thinkNXG / thinkNXG ERP **v16**, MariaDB. The app is `construction_boq` (module "Construction BOQ").
 **Nothing in this repository has been run on a live site by its author.** Treat the first install as an acceptance
 test and follow section 4 before using real data.
 
@@ -31,7 +31,7 @@ Add shop-floor roles (e.g. a production supervisor) in *Role Permission Manager*
 1. **BOQ Settings** – Estimate quantity rules (Fasteners & Gaskets, Silicone defaults are seeded); optionally *Require Passed Fabrication Inspection Before Dispatch*.
 2. **Masters** – Material Types, Product Categories, Opening Types (seeded), Glass Types (+ Stock Item, wastage %), Hardware Sets.
 3. **Profile System** – profiles (each with a Stock Item, stock length, kerf, allowance, waste %), parameters, cutting rules, glass formulas. No manufacturer data ships with the app.
-4. **ERPNext side** – Items with UOMs (metre / bar-Nos for profiles, square metre / Nos for glass, Nos for hardware), Workstations, Manufacturing Settings (WIP + FG warehouses).
+4. **thinkNXG ERP side** – Items with UOMs (metre / bar-Nos for profiles, square metre / Nos for glass, Nos for hardware), Workstations, Manufacturing Settings (WIP + FG warehouses).
 5. **Fabrication Routes** – operation sequence with workstation and time per material type (optional category).
 6. **QC Checklist Template** – review the seeded tolerances (they are starting values, not a standard).
 7. Multi-company: Cutting Plans and Profile Remnants carry a Company; a remnant with no company is shared. Material Requests use the Sales Order's company.
@@ -65,3 +65,9 @@ Custom fields created by the app can be removed from *Customize Form* if the app
 ## 6. Known limits (see docs/ROADMAP.md for the full list)
 Heuristic (not exact) bar nesting; no 2-D glass nesting; no vendor-specific CNC formats; no pricing engine beyond Item Group
 rates; availability ignores reservations; costing is not fed back from engineering quantities into the Estimate.
+
+
+## Checking a test site
+After `bench --site <site> migrate`:
+* `bench --site <site> run-tests --app construction_boq` (needs `allow_tests` in the site config and the `payments` app installed, which thinkNXG ERP's test fixtures use).
+* `bench --site <site> execute construction_boq.tests.site_qa_meta.run` (DocTypes and reports), `...site_qa_hooks.hooks`, `...site_qa_hooks.workspace`, `...site_qa_print.run` (print formats, Client Scripts).

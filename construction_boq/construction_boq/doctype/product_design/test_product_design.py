@@ -15,6 +15,9 @@ def make_design(**kw):
 	d = frappe.get_doc(dict({"doctype": "Product Design", "design_title": "T Window", "material_type": "Aluminium",
 		"profile_system": "T-DESIGN-SYS", "width": 200, "height": 150}, **kw))
 	d.quick_layout(2, 1, "Sliding")
+	for c in d.cells:
+		if c.opening_type == "Sliding":
+			c.direction = "Left"                                                  # the seeded Sliding type requires a travel direction
 	return d.insert()
 
 

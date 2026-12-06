@@ -1,4 +1,4 @@
-"""Production integration: standard ERPNext BOM / Work Order / Job Card extended with window & door data."""
+"""Production integration: standard thinkNXG ERP BOM / Work Order / Job Card extended with window & door data."""
 import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
@@ -15,7 +15,7 @@ STAGES = [  # (operation, shop-floor instruction attached to its Job Card)
 
 
 def setup():
-	"""after_migrate: custom fields on standard ERPNext documents (idempotent)."""
+	"""after_migrate: custom fields on standard thinkNXG ERP documents (idempotent)."""
 	create_custom_fields({
 		"BOM": [
 			{"fieldname": "product_design", "label": "Product Design", "fieldtype": "Link", "options": "Product Design", "insert_after": "item", "read_only": 1, "no_copy": 1},

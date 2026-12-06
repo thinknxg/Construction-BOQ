@@ -23,7 +23,7 @@ def setup():
                                    "insert_after": "boq", "description": "Use a BOM instead of a BOQ as the budget source"}]
     create_custom_fields(todo, update=True)
 
-    # ERPNext's own Project field is on the More Info tab: hide it, the Project field on the first tab replaces it
+    # thinkNXG ERP's own Project field is on the More Info tab: hide it, the Project field on the first tab replaces it
     frappe.make_property_setter({"doctype": "BOM", "fieldname": "project", "property": "hidden",
                                  "value": 1, "property_type": "Check"}, validate_fields_for_doctype=False)
 
@@ -37,7 +37,7 @@ def setup():
 
 
 def validate_bom(doc, method=None):
-    """Keep the visible Project and ERPNext's Project in step; a revision's BOM stays on the main project."""
+    """Keep the visible Project and thinkNXG ERP's Project in step; a revision's BOM stays on the main project."""
     if doc.get("bom_project"):
         doc.project = doc.bom_project
     elif doc.get("project"):

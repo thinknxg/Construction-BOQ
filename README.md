@@ -1,7 +1,7 @@
 # thinkNXG Estimate
 
-A complete Bill of Quantities (BOQ) app for construction, built for ERPNext / Frappe v16.
-It complements ERPNext's Project, Buying and Stock modules rather than duplicating them —
+A complete Bill of Quantities (BOQ) app for construction, built for thinkNXG ERP / thinkNXG v16.
+It complements thinkNXG ERP's Project, Buying and Stock modules rather than duplicating them —
 BOQ items drive Material Requests, and procurement/consumption flow back onto the BOQ
 automatically for live budget-vs-actual visibility.
 
@@ -53,7 +53,7 @@ automatically for live budget-vs-actual visibility.
 
 ## Design principle
 
-The app deliberately does not duplicate ERPNext's accounting, inventory, item, supplier
+The app deliberately does not duplicate thinkNXG ERP's accounting, inventory, item, supplier
 or project functionality. It reuses Item, UOM, Item Price, Price List, Supplier, Customer,
 Project, Warehouse, Material Request, Purchase Order/Receipt/Invoice, Stock Entry and
 Sales Invoice, and only adds the construction-specific BOQ layer and the linkage between

@@ -112,6 +112,10 @@ class IntegrationTestGlazing(IntegrationTestCase):
 	def test_apply_engineering_quantities_to_estimate(self):
 		from construction_boq.construction_boq.doctype.estimate.test_estimate import setup_catalog
 		d = self.design
+		d.default_glass_type = "T-GL6"
+		d.save()
+		for prof in ("T-FR", "T-SA"):                                             # the BOM needs a stock Item per profile
+			frappe.db.set_value("Profile", prof, "item", _item("T-ITEM-" + prof, "Meter"))
 		d.approve()
 		items = setup_catalog()
 		est = frappe.get_doc({"doctype": "Estimate", "project_title": "feed", "works": [{"work_title": items["SW"], "product_design": d.name, "qty": 2}]}).insert()

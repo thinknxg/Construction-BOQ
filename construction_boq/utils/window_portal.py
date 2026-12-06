@@ -8,7 +8,7 @@ from construction_boq.utils.portal import get_customer_for_user
 def customer_scope():
 	"""(customer, is_manager) for the logged-in user; Guests are rejected."""
 	if frappe.session.user == "Guest":
-		frappe.throw(_("You need to be logged in to view this page"), frappe.PermissionError)
+		frappe.throw(_("You need to be logged in to view this page"), frappe.PermissionError)   # API calls: a hard error
 	manager = "System Manager" in frappe.get_roles(frappe.session.user)
 	return get_customer_for_user(frappe.session.user), manager
 
