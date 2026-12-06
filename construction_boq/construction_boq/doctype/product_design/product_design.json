@@ -13,12 +13,21 @@
   "material_type",
   "profile_system",
   "colour",
+  "default_glass_type",
+  "default_handle_item",
+  "default_lock_item",
+  "shape_section",
+  "frame_shape",
+  "arch_rise",
+  "arch_opening_type",
+  "arch_glass_type",
   "size_section",
   "width",
   "height",
   "layout_section",
   "columns",
   "cells",
+  "subpanels",
   "drawing_section",
   "drawing_html"
  ],
@@ -85,8 +94,63 @@
   },
   {
    "fieldname": "colour",
-   "fieldtype": "Data",
-   "label": "Colour / Finish"
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "Colour"
+  },
+  {
+   "fieldname": "default_glass_type",
+   "fieldtype": "Link",
+   "options": "Glass Type",
+   "label": "Default Glass Type",
+   "description": "Used by every panel that has no glass type of its own."
+  },
+  {
+   "fieldname": "default_handle_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Default Handle",
+   "description": "Added to every movable panel that has no handle of its own."
+  },
+  {
+   "fieldname": "default_lock_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Default Lock"
+  },
+  {
+   "fieldname": "shape_section",
+   "fieldtype": "Section Break",
+   "label": "Frame Shape"
+  },
+  {
+   "fieldname": "frame_shape",
+   "fieldtype": "Select",
+   "options": "Rectangle\nArch Top",
+   "default": "Rectangle",
+   "label": "Frame Shape"
+  },
+  {
+   "fieldname": "arch_rise",
+   "fieldtype": "Float",
+   "label": "Arch Rise (cm)",
+   "depends_on": "eval:doc.frame_shape=='Arch Top'",
+   "mandatory_depends_on": "eval:doc.frame_shape=='Arch Top'",
+   "description": "Height of the arch above the springing line; at most half the inner width."
+  },
+  {
+   "fieldname": "arch_opening_type",
+   "fieldtype": "Link",
+   "options": "Opening Type",
+   "label": "Arch Opening Type",
+   "depends_on": "eval:doc.frame_shape=='Arch Top'"
+  },
+  {
+   "fieldname": "arch_glass_type",
+   "fieldtype": "Link",
+   "options": "Glass Type",
+   "label": "Arch Glass Type",
+   "depends_on": "eval:doc.frame_shape=='Arch Top'"
   },
   {
    "fieldname": "size_section",
@@ -125,6 +189,12 @@
    "label": "Panels (separated by transoms within a column)"
   },
   {
+   "fieldname": "subpanels",
+   "fieldtype": "Table",
+   "options": "Product Design Subpanel",
+   "label": "Sub Panels (nested splits)"
+  },
+  {
    "fieldname": "drawing_section",
    "fieldtype": "Section Break",
    "label": "Elevation Drawing"
@@ -136,7 +206,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-05 22:00:00.000000",
+ "modified": "2026-12-06 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Product Design",

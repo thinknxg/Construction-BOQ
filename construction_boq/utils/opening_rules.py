@@ -14,7 +14,7 @@ def check_panels(panels, rules, product_category=None):
 		r = rules.get(p.get("opening_type"))
 		if not r:
 			continue
-		ref = "C{0}R{1} ({2})".format(p.get("column_no"), p.get("row_no"), p.get("opening_type"))
+		ref = "{0} ({1})".format(p.get("ref") or "C{0}R{1}".format(p.get("column_no"), p.get("row_no")), p.get("opening_type"))
 		w, h = (p.get("width") or 0) * 10, (p.get("height") or 0) * 10
 		for label, val, lo, hi in (("width", w, r.get("min_width_mm"), r.get("max_width_mm")), ("height", h, r.get("min_height_mm"), r.get("max_height_mm"))):
 			if lo and val < lo:

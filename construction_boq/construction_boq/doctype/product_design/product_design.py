@@ -4,6 +4,7 @@ from frappe.model.document import Document
 from frappe.utils import flt
 
 from construction_boq.utils import product_design as svc
+from construction_boq.utils import product_edit
 
 
 class ProductDesign(Document):
@@ -32,6 +33,24 @@ class ProductDesign(Document):
 			for c in range(1, columns + 1) for r in range(1, rows + 1)])
 		if flt(self.width) > 0 and flt(self.height) > 0:
 			svc.resolve(self)
+
+	@frappe.whitelist()
+	def move_divider(self, divider, delta):
+		"""Drag a mullion / transom: the two neighbouring sizes trade, nothing else changes. Returns the new drawing."""
+		return svc.move_divider(self, frappe.parse_json(divider), flt(delta))
+
+	@frappe.whitelist()
+	def split_panel(self, ref, direction, parts=2):
+		return svc.edit_design(self, lambda c, x, s: (c,) + product_edit.split(x, s, ref, direction, int(parts)))
+
+	@frappe.whitelist()
+	def unsplit_panel(self, ref):
+		return svc.edit_design(self, lambda c, x, s: (c,) + product_edit.unsplit(x, s, ref))
+
+	@frappe.whitelist()
+	def set_panel(self, ref, values):
+		"""Change opening type, direction, glass, hardware set, handle and lock of one panel."""
+		return svc.edit_design(self, lambda c, x, s: (c,) + product_edit.set_attrs(x, s, ref, frappe.parse_json(values)))
 
 	@frappe.whitelist()
 	def preview(self):

@@ -134,3 +134,68 @@ class TestGlassHardwareConsumption(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TestNestedAndShaped(unittest.TestCase):
+	def nested(self):
+		kids = [{"opening_type": "Sliding", "glass_type": "G6"}, {"split": "Horizontal", "children": [{"size": 20, "opening_type": "Fixed", "glass_type": "G6"}, {"opening_type": "Fixed", "glass_type": "G6"}]}]
+		return g.build_layout(105, 105, 5, 5, [{"width": None, "cells": [{"height": None, "split": "Vertical", "children": kids}]}])
+
+	def arch(self):
+		return g.build_layout(100, 160, 5, 5, [{"width": None, "cells": [{"height": None, "opening_type": "Fixed", "glass_type": "G6"}]}],
+			shape={"type": "Arch Top", "rise": 25, "opening_type": "Fixed", "glass_type": "G6"})
+
+	def test_mullion_length_variable_and_refs(self):
+		rules = [{"scope": "Mullion", "piece": "Mull", "profile": "MU-1", "qty_formula": "1", "length_formula": "ML"}]
+		cut = ec.cutting_list(self.nested(), rules, PARAMS)
+		self.assertEqual(cut[0]["length_mm"], 950.0)                     # the one mullion splits the whole 95 cm grid
+		glass = ec.glass_list(self.nested(), "PW", "PH", PARAMS)
+		self.assertEqual([r["ref"] for r in glass], ["C1R1.1", "C1R1.2.1", "C1R1.2.2"])
+
+	def test_nested_transom_is_as_long_as_its_panel(self):
+		L = self.nested()
+		rules = [{"scope": "Transom", "piece": "T", "profile": "MU-1", "qty_formula": "1", "length_formula": "CW"}]
+		cut = ec.cutting_list(L, rules, PARAMS)
+		self.assertEqual(cut[0]["length_mm"], L["panels"][1]["width"] * 10)
+
+	def test_arch_variables_and_frame_shape_filter(self):
+		L = self.arch()
+		rules = [
+			{"scope": "Product", "piece": "Top straight", "profile": "FR-1", "qty_formula": "1", "length_formula": "W", "frame_shape": "Rectangle"},
+			{"scope": "Product", "piece": "Top arc", "profile": "FR-1", "qty_formula": "1", "length_formula": "ARCO", "frame_shape": "Arch Top"},
+			{"scope": "Product", "piece": "Sides", "profile": "FR-1", "qty_formula": "2", "length_formula": "H - RISE"}]
+		cut = {r["piece"]: r for r in ec.cutting_list(L, rules, PARAMS)}
+		self.assertEqual(set(cut), {"Top arc", "Sides"})                   # the Rectangle-only rule is skipped
+		self.assertAlmostEqual(cut["Top arc"]["length_mm"], L["arch"]["arc_outer"] * 10, 1)
+		self.assertGreater(cut["Top arc"]["length_mm"], 900)
+		self.assertEqual(cut["Sides"]["length_mm"], 1350.0)
+		rect = g.build_layout(100, 160, 5, 5, [{"width": None, "cells": [{"height": None}]}])
+		self.assertEqual({r["piece"] for r in ec.cutting_list(rect, rules, PARAMS)}, {"Top straight", "Sides"})
+		self.assertIn("ARCO", ec.allowed_names("Product", {}))
+
+	def test_arch_glass_is_ordered_by_bounding_area(self):
+		glass = {r["ref"]: r for r in ec.glass_list(self.arch(), "PW", "PH", PARAMS)}
+		a = glass["ARCH"]
+		self.assertEqual((a["width_mm"], a["height_mm"], a["area_m2"]), (900.0, 250.0, 0.225))
+		self.assertAlmostEqual(a["net_area_m2"], 0.1589, 3)
+		self.assertNotIn("net_area_m2", glass["C1R1"])
+
+	def test_hardware_override_handle_and_lock(self):
+		L = layout()
+		sets = [{"name": "HS-SLIDE", "opening_type": "Sliding", "items": [{"item_code": "ROLLER", "qty_formula": "2"}]},
+			{"name": "HS-HEAVY", "opening_type": "Sliding", "items": [{"item_code": "ROLLER-HD", "qty_formula": "4"}]}]
+		# C1R1 uses HS-HEAVY (named), the other sliding panel the set for its opening type
+		L2 = layout()
+		for p in L2["panels"]:
+			if p["ref"] == "C1R1":
+				p["hardware_set"] = "HS-HEAVY"
+				p["handle_item"], p["handle_position"], p["lock_item"] = "HANDLE-A", "Left", "LOCK-A"
+		out = {r["item_code"]: r for r in ec.hardware_list(L2, sets[:1] + [dict(sets[1], opening_type="Pivot")], PARAMS)}
+		self.assertEqual(out["ROLLER-HD"]["qty"], 4)                        # C1R1 only
+		self.assertEqual(out["ROLLER"]["qty"], 2)                           # C2R2 (the other sliding panel)
+		self.assertEqual(out["HANDLE-A"]["refs"], "C1R1 (handle, left)")
+		self.assertEqual(out["LOCK-A"]["qty"], 1)
+		L3 = layout()
+		L3["panels"][0]["hardware_set"] = "NOPE"
+		with self.assertRaises(ec.EngineeringError):
+			ec.hardware_list(L3, sets, PARAMS)

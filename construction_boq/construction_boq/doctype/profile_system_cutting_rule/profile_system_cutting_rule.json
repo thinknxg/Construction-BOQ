@@ -5,6 +5,7 @@
  "engine": "InnoDB",
  "field_order": [
   "scope",
+  "frame_shape",
   "opening_type",
   "component_type",
   "piece",
@@ -24,6 +25,13 @@
    "default": "Product",
    "reqd": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "frame_shape",
+   "fieldtype": "Select",
+   "options": "\nRectangle\nArch Top",
+   "label": "Frame Shape",
+   "description": "Empty = every shape"
   },
   {
    "fieldname": "opening_type",
@@ -89,7 +97,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-06 09:00:00.000000",
+ "modified": "2026-12-06 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Profile System Cutting Rule",

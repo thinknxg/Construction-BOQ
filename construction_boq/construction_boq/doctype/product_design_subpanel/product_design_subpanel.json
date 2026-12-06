@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "creation": "2026-12-06 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "cell_column",
+  "cell_row",
+  "path",
+  "size",
+  "split",
+  "opening_type",
+  "direction",
+  "glass_type",
+  "hardware_set",
+  "handle_item",
+  "handle_position",
+  "lock_item",
+  "panel_width",
+  "panel_height"
+ ],
+ "fields": [
+  {
+   "fieldname": "cell_column",
+   "fieldtype": "Int",
+   "label": "Column",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cell_row",
+   "fieldtype": "Int",
+   "label": "Row",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "path",
+   "fieldtype": "Data",
+   "label": "Part",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "1, 2 ... or 2.1, 2.2 for a part of part 2"
+  },
+  {
+   "fieldname": "size",
+   "fieldtype": "Float",
+   "label": "Size (cm)",
+   "in_list_view": 1,
+   "description": "Width for a vertical split, height for a horizontal one; empty = equal share"
+  },
+  {
+   "fieldname": "split",
+   "fieldtype": "Select",
+   "options": "\nVertical\nHorizontal",
+   "label": "Split Into"
+  },
+  {
+   "fieldname": "opening_type",
+   "fieldtype": "Link",
+   "options": "Opening Type",
+   "label": "Opening Type",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "options": "\nLeft\nRight\nUp\nDown",
+   "label": "Direction"
+  },
+  {
+   "fieldname": "glass_type",
+   "fieldtype": "Link",
+   "options": "Glass Type",
+   "label": "Glass Type"
+  },
+  {
+   "fieldname": "hardware_set",
+   "fieldtype": "Link",
+   "options": "Hardware Set",
+   "label": "Hardware Set (override)",
+   "description": "Leave empty to use the set for this opening type."
+  },
+  {
+   "fieldname": "handle_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Handle"
+  },
+  {
+   "fieldname": "handle_position",
+   "fieldtype": "Select",
+   "options": "\nLeft\nRight\nCentre",
+   "label": "Handle Position"
+  },
+  {
+   "fieldname": "lock_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Lock"
+  },
+  {
+   "fieldname": "panel_width",
+   "fieldtype": "Float",
+   "label": "Panel Width (cm)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "panel_height",
+   "fieldtype": "Float",
+   "label": "Panel Height (cm)",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Construction BOQ",
+ "name": "Product Design Subpanel",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

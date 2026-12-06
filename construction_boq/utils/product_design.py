@@ -3,7 +3,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from construction_boq.utils import product_drawing, product_geometry
+from construction_boq.utils import product_drawing, product_edit, product_geometry, product_tree
 
 DEFAULT_PROFILE_MM = 50.0
 
@@ -44,18 +44,51 @@ def normalise(doc):
 		r.idx = i
 
 
+def _row(r, keys):
+	return {k: r.get(k) for k in keys}
+
+
+CELL_KEYS = ("column_no", "row_no", "height", "split") + product_tree.ATTRS
+SUB_KEYS = ("cell_column", "cell_row", "path", "size", "split") + product_tree.ATTRS
+
+
+def _movable():
+	return {o.name for o in frappe.get_all("Opening Type", filters={"is_movable": 1}, fields=["name"])}
+
+
+def _fill_defaults(layout, doc, movable):
+	"""Panels without their own glass / handle / lock take the design defaults (handle and lock only on movable openings)."""
+	for p in layout["panels"]:
+		if not p.get("glass_type"):
+			p["glass_type"] = (doc.arch_glass_type if p.get("ref") == "ARCH" and doc.get("arch_glass_type") else None) or doc.get("default_glass_type") or None
+		if p.get("opening_type") in movable:
+			if not p.get("handle_item") and doc.get("default_handle_item"):
+				p["handle_item"] = doc.default_handle_item
+			if not p.get("lock_item") and doc.get("default_lock_item"):
+				p["lock_item"] = doc.default_lock_item
+		else:
+			p["handle_item"] = p["lock_item"] = p["handle_position"] = None
+
+
+def shape_for(doc):
+	if (doc.get("frame_shape") or "Rectangle") != "Arch Top":
+		return None
+	return {"type": "Arch Top", "rise": flt(doc.get("arch_rise")), "opening_type": doc.get("arch_opening_type") or "Fixed", "glass_type": doc.get("arch_glass_type") or None}
+
+
 def compute_layout(doc):
 	normalise(doc)
 	frame, mullion = profile_widths_cm(doc.profile_system)
-	columns = []
-	for col in doc.columns:
-		cells = [{"height": flt(c.height) or None, "opening_type": c.opening_type, "direction": c.direction, "glass_type": c.glass_type}
-			for c in doc.cells if c.column_no == col.column_no]
-		columns.append({"width": flt(col.width) or None, "cells": cells})
+	cols, errs = product_tree.build_columns([{"column_no": c.column_no, "width": c.width} for c in doc.columns],
+		[_row(c, CELL_KEYS) for c in doc.cells], [_row(r, SUB_KEYS) for r in doc.get("subpanels") or []])
+	if errs:
+		frappe.throw("<br>".join(errs), title=_("Sub panels"))
 	try:
-		return product_geometry.build_layout(doc.width, doc.height, frame, mullion, columns)
+		layout = product_geometry.build_layout(doc.width, doc.height, frame, mullion, cols, shape=shape_for(doc))
 	except product_geometry.LayoutError as e:
 		frappe.throw(_("Layout error: {0}").format(str(e)))
+	_fill_defaults(layout, doc, _movable())
+	return layout
 
 
 def resolve(doc):
@@ -63,16 +96,33 @@ def resolve(doc):
 	layout = compute_layout(doc)
 	for col, lc in zip(doc.columns, layout["columns"]):
 		col.panel_width = lc["width"]
-	by_pos = {(p["column_no"], p["row_no"]): p for p in layout["panels"]}
+	by_ref = {p["ref"]: p for p in layout["panels"]}
 	for c in doc.cells:
-		p = by_pos[(c.column_no, c.row_no)]
-		c.panel_width, c.panel_height = p["width"], p["height"]
+		p = by_ref.get("C{0}R{1}".format(c.column_no, c.row_no))
+		if p:
+			c.panel_width, c.panel_height = p["width"], p["height"]
+		else:                                    # a split cell has no panel of its own: show the area it covers
+			kids = [q for r, q in by_ref.items() if r.startswith("C{0}R{1}.".format(c.column_no, c.row_no))]
+			c.panel_width = c.panel_height = 0
+			if kids:
+				c.panel_width = round(max(q["x"] + q["width"] for q in kids) - min(q["x"] for q in kids), 2)
+				c.panel_height = round(max(q["y"] + q["height"] for q in kids) - min(q["y"] for q in kids), 2)
+	for r in doc.get("subpanels") or []:
+		p = by_ref.get("C{0}R{1}.{2}".format(r.cell_column, r.cell_row, r.path))
+		r.panel_width, r.panel_height = (p["width"], p["height"]) if p else (0, 0)
 	return layout
+
+
+def frame_fill(doc):
+	"""The design's colour as a CSS colour when its Colour record has a hex code (#rgb / #rrggbb), else None."""
+	import re
+	code = frappe.db.get_value("Colour", doc.colour, "colour_code") if doc.get("colour") else None
+	return code if code and re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", code.strip()) else None
 
 
 def svg_for(doc):
 	layout = compute_layout(doc)
-	return product_drawing.render_svg(layout, opening_symbols(), title=doc.design_title or doc.name, code=doc.name, revision=doc.revision or 1)
+	return product_drawing.render_svg(layout, opening_symbols(), title=doc.design_title or doc.name, code=doc.name, revision=doc.revision or 1, frame_fill=frame_fill(doc))
 
 
 def product_design_svg(design):
@@ -84,7 +134,12 @@ def product_design_svg(design):
 def geometry_signature(doc):
 	return (flt(doc.width), flt(doc.height), doc.profile_system, doc.material_type,
 		tuple((c.column_no, flt(c.width)) for c in doc.columns),
-		tuple((c.column_no, c.row_no, flt(c.height), c.opening_type, c.direction or "", c.glass_type or "") for c in doc.cells))
+		tuple((c.column_no, c.row_no, flt(c.height), c.opening_type, c.direction or "", c.glass_type or "", c.get("split") or "", c.get("hardware_set") or "",
+			c.get("handle_item") or "", c.get("handle_position") or "", c.get("lock_item") or "") for c in doc.cells),
+		tuple((r.cell_column, r.cell_row, r.path, flt(r.size), r.get("split") or "", r.opening_type or "", r.direction or "", r.glass_type or "", r.get("hardware_set") or "",
+			r.get("handle_item") or "", r.get("handle_position") or "", r.get("lock_item") or "") for r in doc.get("subpanels") or []),
+		doc.get("colour") or "", doc.get("default_glass_type") or "", doc.get("default_handle_item") or "", doc.get("default_lock_item") or "",
+		doc.get("frame_shape") or "Rectangle", flt(doc.get("arch_rise")), doc.get("arch_opening_type") or "", doc.get("arch_glass_type") or "")
 
 
 @frappe.whitelist()
@@ -97,11 +152,57 @@ def drawing_svg(design):
 def opening_problems(doc):
 	"""Opening Type rules (size limits, required direction, category) checked against the resolved panels."""
 	from construction_boq.utils import opening_rules
-	names = {c.opening_type for c in doc.cells if c.opening_type}
+	layout = compute_layout(doc)
+	names = {p["opening_type"] for p in layout["panels"] if p.get("opening_type")}
 	if not names:
 		return []
 	rules = {r.name: r for r in frappe.get_all("Opening Type", filters={"name": ["in", list(names)]},
 		fields=["name", "min_width_mm", "max_width_mm", "min_height_mm", "max_height_mm", "requires_direction", "product_category"])}
-	panels = [{"column_no": c.column_no, "row_no": c.row_no, "width": c.panel_width, "height": c.panel_height,
-		"opening_type": c.opening_type, "direction": c.direction} for c in doc.cells]
+	panels = [{"ref": p["ref"], "width": p["width"], "height": p["height"], "opening_type": p.get("opening_type"), "direction": p.get("direction")}
+		for p in layout["panels"]]
 	return opening_rules.check_panels(panels, rules, doc.product_category)
+
+
+# ---- drawing editor: row edits (see product_edit) --------------------------------------------------------------
+
+def _plain(doc):
+	cols = [{"column_no": c.column_no, "width": c.width} for c in doc.columns]
+	cells = [_row(c, CELL_KEYS) for c in doc.cells]
+	subs = [_row(r, SUB_KEYS) for r in doc.get("subpanels") or []]
+	return cols, cells, subs
+
+
+def write_back(doc, cols, cells, subs):
+	for row, new in zip(doc.columns, cols):
+		row.width = new.get("width") or 0
+	for row in doc.cells:
+		new = next(x for x in cells if x["column_no"] == row.column_no and x["row_no"] == row.row_no)
+		for k in CELL_KEYS:
+			if k in new and k not in ("column_no", "row_no"):
+				row.set(k, new[k] or (0 if k == "height" else None))
+	doc.set("subpanels", [dict({k: (r.get(k) or (0 if k == "size" else None)) for k in SUB_KEYS}) for r in subs])
+	for i, r in enumerate(doc.subpanels, 1):
+		r.idx = i
+
+
+def edit_design(doc, fn):
+	"""Apply a product_edit function (plain rows in, plain rows out) to a Draft design; returns the new drawing SVG."""
+	if doc.status != "Draft":
+		frappe.throw(_("Only a Draft design can be edited. Create a new revision of an Approved one."))
+	doc.check_permission("write")
+	try:
+		cols, cells, subs = fn(*_plain(doc))
+	except (product_edit.EditError, product_geometry.LayoutError) as e:
+		frappe.throw(str(e))
+	write_back(doc, cols, cells, subs)
+	resolve(doc)
+	return svg_for(doc)
+
+
+def move_divider(doc, divider, delta, minimum=5.0):
+	layout = compute_layout(doc)
+
+	def fn(cols, cells, subs):
+		plan = product_geometry.plan_move(layout, divider, flt(delta), minimum)
+		return product_edit.apply_plan(cols, cells, subs, plan)
+	return edit_design(doc, fn)

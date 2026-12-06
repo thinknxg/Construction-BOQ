@@ -51,8 +51,37 @@ def opening_symbol(symbol, direction, x, y, w, h):
 	return ""  # Fixed: no symbol
 
 
-def render_svg(layout, symbols=None, title="", code="", revision=1, max_px=520):
-	"""layout: product_geometry.build_layout() result. symbols: {opening_type_name: symbol} from the Opening Type master."""
+def _div_attrs(d, axis):
+	"""data-* attributes the browser uses to drag a divider (see public/js/product_design_drag.js); springing transoms are fixed."""
+	if not d.get("kind"):
+		return 'data-fixed="1"'
+	return 'data-kind="{}" data-index="{}" data-col="{}" data-node="{}" data-axis="{}"'.format(d["kind"], d.get("index", 0), d.get("column_no", 0), d.get("node", ""), axis)
+
+
+def handle_mark(p, x, y, w, h):
+	"""A small handle bar on the side away from the hinge (or where handle_position says); lock shown as a dot below it."""
+	if not p.get("handle_item") and not p.get("lock_item"):
+		return ""
+	pos = (p.get("handle_position") or "").lower()
+	if not pos:
+		pos = "left" if (p.get("direction") or "").lower().startswith("r") else "right"
+	hx = x + 6 if pos == "left" else (x + w - 9 if pos == "right" else x + w / 2 - 1.5)
+	cy = y + h / 2
+	out = ""
+	if p.get("handle_item"):
+		out += '<rect class="handle" x="{:.1f}" y="{:.1f}" width="3" height="16" rx="1.5" fill="#333"/>'.format(hx, cy - 8)
+	if p.get("lock_item"):
+		out += '<circle class="lock" cx="{:.1f}" cy="{:.1f}" r="2.6" fill="#b00020"/>'.format(hx + 1.5, cy + 14)
+	return out
+
+
+def _arc_path(x1, y1, x2, y2, radius):
+	return "A {:.1f} {:.1f} 0 0 1 {:.1f} {:.1f}".format(radius, radius, x2, y2)
+
+
+def render_svg(layout, symbols=None, title="", code="", revision=1, max_px=520, frame_fill=None):
+	"""layout: product_geometry.build_layout() result. symbols: {opening_type_name: symbol} from the Opening Type master.
+	frame_fill: optional CSS colour for the frame (the design's colour)."""
 	symbols = symbols or {}
 	W, H = layout["width"], layout["height"]
 	margin_l, margin_t, margin_b, margin_r = 60, 44, 78, 60
@@ -63,18 +92,32 @@ def render_svg(layout, symbols=None, title="", code="", revision=1, max_px=520):
 	X = lambda v: ox + v * k
 	Y = lambda v: oy + v * k
 
-	s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {:.0f} {:.0f}" width="{:.0f}" height="{:.0f}" font-family="Arial, sans-serif" font-size="11">'.format(tw, th, tw, th)]
+	s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {:.0f} {:.0f}" width="{:.0f}" height="{:.0f}" font-family="Arial, sans-serif" font-size="11" data-k="{:.5f}" data-ox="{:.1f}" data-oy="{:.1f}">'.format(tw, th, tw, th, k, ox, oy)]
 	s.append('<rect x="0" y="0" width="{:.0f}" height="{:.0f}" fill="#fff"/>'.format(tw, th))
-	s.append('<rect class="frame" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#c9ced6" stroke="#222" stroke-width="1.6"/>'.format(ox, oy, pw, ph))
-	for m in layout["mullions"]:
-		s.append('<rect class="mullion" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(X(m["x"]), Y(m["y"]), m["w"] * k, m["h"] * k))
+	ffill = frame_fill or "#c9ced6"
+	arch = layout.get("arch")
+	if arch:
+		f_out = layout["frame"]
+		ro = arch["radius"] + f_out                                   # outer edge: concentric with the glazing arch
+		rise_o = ro - (ro * ro - (layout["width"] / 2) ** 2) ** 0.5 if ro >= layout["width"] / 2 else layout["width"] / 2
+		s.append('<path class="frame" d="M {:.1f} {:.1f} {} L {:.1f} {:.1f} L {:.1f} {:.1f} Z" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(
+			ox, Y(rise_o), _arc_path(0, 0, ox + pw, Y(rise_o), ro * k), ox + pw, oy + ph, ox, oy + ph, ffill))
+	else:
+		s.append('<rect class="frame" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(ox, oy, pw, ph, ffill))
+	for mi, m in enumerate(layout["mullions"]):
+		s.append('<rect class="mullion divider" {} x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(_div_attrs(m, "v"), X(m["x"]), Y(m["y"]), m["w"] * k, m["h"] * k))
 	for t in layout["transoms"]:
-		s.append('<rect class="transom" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(X(t["x"]), Y(t["y"]), t["w"] * k, t["h"] * k))
+		s.append('<rect class="transom divider" {} x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(_div_attrs(t, "h"), X(t["x"]), Y(t["y"]), t["w"] * k, t["h"] * k))
 	for p in layout["panels"]:
 		x, y, w, h = X(p["x"]), Y(p["y"]), p["width"] * k, p["height"] * k
-		s.append('<rect class="panel" data-col="{}" data-row="{}" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#dff1fb" stroke="#222"/>'.format(p["column_no"], p["row_no"], x, y, w, h))
+		if p.get("ref") == "ARCH" and arch:
+			s.append('<path class="panel" data-ref="ARCH" d="M {:.1f} {:.1f} {} Z" fill="#dff1fb" stroke="#222"/>'.format(x, y + h, _arc_path(0, 0, x + w, y + h, arch["radius"] * k)))
+		else:
+			s.append('<rect class="panel" data-ref="{}" data-col="{}" data-row="{}" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#dff1fb" stroke="#222"/>'.format(
+				p.get("ref") or "", p["column_no"], p["row_no"], x, y, w, h))
 		sym = symbols.get(p.get("opening_type"), p.get("symbol") or ("Fixed" if not p.get("opening_type") else ""))
 		s.append(opening_symbol(sym, p.get("direction"), x, y, w, h))
+		s.append(handle_mark(p, x, y, w, h))
 		label = "{:g} x {:g}".format(p["width"], p["height"])
 		s.append('<text x="{:.1f}" y="{:.1f}" text-anchor="middle" fill="#345">{}</text>'.format(x + w / 2, y + h - 6, escape(label)))
 	# dimensions

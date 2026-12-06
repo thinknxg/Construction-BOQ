@@ -9,7 +9,7 @@ frappe.ui.form.on("Product Design", {
 
 	refresh: function (frm) {
 		const editable = frm.doc.status !== "Approved" && frm.doc.status !== "Obsolete";
-		frm.toggle_enable(["width", "height", "material_type", "profile_system", "columns", "cells"], editable);
+		frm.toggle_enable(["width", "height", "material_type", "profile_system", "columns", "cells", "subpanels"], editable);
 		frm.set_intro("");
 		if (frm.doc.status === "Approved") {
 			frm.set_intro(__("Approved: the layout is locked. Use Create New Revision to change it."), "blue");
@@ -19,6 +19,7 @@ frappe.ui.form.on("Product Design", {
 
 		if (editable) {
 			frm.add_custom_button(__("Quick Layout"), () => quick_layout(frm));
+			if (!frm.is_new()) frm.set_intro(__("Drag a mullion or transom to resize the panels next to it. Click a panel to change its opening, glass, handle and lock, or to split it."), "blue");
 		}
 		frm.add_custom_button(__("Refresh Drawing"), () => draw(frm));
 		if (!frm.is_new() && frm.doc.status === "Draft" && !frm.is_dirty()) {
@@ -56,6 +57,7 @@ function redraw_soon(frm) {
 frappe.ui.form.on("Product Design Column", { width: (frm) => redraw_soon(frm), columns_remove: (frm) => redraw_soon(frm) });
 frappe.ui.form.on("Product Design Cell", {
 	height: (frm) => redraw_soon(frm),
+	split: (frm) => redraw_soon(frm),
 	opening_type: (frm) => redraw_soon(frm),
 	direction: (frm) => redraw_soon(frm),
 	cells_remove: (frm) => redraw_soon(frm),
@@ -73,7 +75,7 @@ function draw(frm, silent) {
 	frm.call({ doc: frm.doc, method: "preview", freeze: false, silent: !!silent })
 		.then((r) => {
 			if (!r || !r.message) return;
-			w.html(`<div style="max-width:720px">${r.message}</div>`);
+			construction_boq.designer.show(frm, w, r.message);
 			// preview() resolves panel sizes on the server copy; show them in the grids too
 			frm.refresh_field("cells");
 			frm.refresh_field("columns");
@@ -104,3 +106,14 @@ function quick_layout(frm) {
 	});
 	d.show();
 }
+
+frappe.ui.form.on("Product Design Subpanel", {
+	size: (frm) => redraw_soon(frm),
+	split: (frm) => redraw_soon(frm),
+	opening_type: (frm) => redraw_soon(frm),
+	direction: (frm) => redraw_soon(frm),
+	subpanels_remove: (frm) => redraw_soon(frm),
+});
+["frame_shape", "arch_rise", "colour"].forEach((f) => {
+	frappe.ui.form.on("Product Design", { [f]: (frm) => redraw_soon(frm) });
+});

@@ -50,7 +50,7 @@ class TestDrawing(unittest.TestCase):
 		svg = d.render_svg(L, {"Sliding": "Slide", "Fixed": "Fixed", "Tilt and Turn": "Tilt Turn"}, title="Test <A&B>", code="PD-1", revision=2)
 		doc = minidom.parseString(svg)  # raises on malformed XML (escaping)
 		self.assertEqual(len([e for e in doc.getElementsByTagName("rect") if e.getAttribute("class") == "panel"]), 3)
-		self.assertEqual(len([e for e in doc.getElementsByTagName("rect") if e.getAttribute("class") == "mullion"]), 1)
+		self.assertEqual(len([e for e in doc.getElementsByTagName("rect") if "mullion" in e.getAttribute("class").split()]), 1)
 		self.assertIn("Rev 2", svg)
 		self.assertIn("92.5 x 140", svg)
 
@@ -65,3 +65,117 @@ class TestDrawing(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class TestNestedAndShaped(unittest.TestCase):
+	from construction_boq.utils import product_geometry as g
+
+	def cell(self, **kw):
+		return dict({"height": None, "opening_type": "Fixed"}, **kw)
+
+	def test_vertical_split_of_one_cell(self):
+		g = self.g
+		cols = [{"width": None, "cells": [self.cell(split="Vertical", children=[{"size": 30, "opening_type": "Sliding"}, {"opening_type": "Fixed"}])]}]
+		L = g.build_layout(110, 100, 5, 5, cols)
+		self.assertEqual([p["ref"] for p in L["panels"]], ["C1R1.1", "C1R1.2"])
+		self.assertEqual([p["width"] for p in L["panels"]], [30.0, 65.0])        # 100 inner - 5 mullion = 95 = 30 + 65
+		self.assertEqual(len(L["mullions"]), 1)
+
+	def test_nested_two_levels_and_dividers(self):
+		g = self.g
+		kids = [{"opening_type": "Fixed"}, {"split": "Horizontal", "children": [{"size": 20}, {}]}]
+		L = g.build_layout(105, 105, 5, 5, [{"width": None, "cells": [self.cell(split="Vertical", children=kids)]}])
+		self.assertEqual([p["ref"] for p in L["panels"]], ["C1R1.1", "C1R1.2.1", "C1R1.2.2"])
+		self.assertEqual(len(L["mullions"]), 1)
+		self.assertEqual(len(L["transoms"]), 1)
+		self.assertTrue(L["transoms"][0]["nested"])
+		self.assertEqual(L["transoms"][0]["w"], L["panels"][1]["width"])       # nested transom is as long as its panel is wide
+		area = sum(p["width"] * p["height"] for p in L["panels"])
+		cover = 95 * 95 - 5 * 95 - 5 * L["panels"][1]["width"]               # inner minus mullion minus nested transom
+		self.assertAlmostEqual(area, cover, 1)
+
+	def test_split_errors(self):
+		g = self.g
+		with self.assertRaises(g.LayoutError):
+			g.build_layout(100, 100, 5, 5, [{"width": None, "cells": [self.cell(split="Diagonal", children=[{}, {}])]}])
+		with self.assertRaises(g.LayoutError):                                  # manual sizes leave no room
+			g.build_layout(100, 100, 5, 5, [{"width": None, "cells": [self.cell(split="Vertical", children=[{"size": 80}, {"size": 80}])]}])
+
+	def test_arch_top(self):
+		g = self.g
+		L = g.build_layout(100, 160, 5, 5, [{"width": None, "cells": [self.cell()]}], shape={"type": "Arch Top", "rise": 25, "opening_type": "Fixed"})
+		self.assertEqual(L["shape"], "Arch Top")
+		arch = next(p for p in L["panels"] if p["ref"] == "ARCH")
+		self.assertEqual((arch["width"], arch["height"], arch["y"]), (90.0, 25.0, 5.0))
+		spring = next(t for t in L["transoms"] if t.get("springing"))
+		self.assertEqual((spring["y"], spring["w"]), (30.0, 90.0))
+		grid = next(p for p in L["panels"] if p["ref"] == "C1R1")
+		self.assertEqual((grid["y"], grid["height"]), (35.0, 120.0))             # 160 - 5 bottom frame - 35 top
+		self.assertEqual(L["arch"]["rise"], 25.0)
+		# chord 90, rise 25: R = 90^2/(8*25) + 12.5 = 53, segment area ~ 1589 cm2 (checked against R^2/2 * (theta - sin theta))
+		self.assertAlmostEqual(L["arch"]["radius"], 53.0, 2)
+		self.assertAlmostEqual(arch["net_area_cm2"], 1589.0, delta=3)
+		self.assertGreater(L["arch"]["arc"], 90.0)                                # arc is longer than the chord
+
+	def test_semicircle_and_limits(self):
+		g = self.g
+		m = g.arch_metrics(100, 50)
+		self.assertAlmostEqual(m["radius"], 50.0, 3)
+		self.assertAlmostEqual(m["angle"], 3.14159, 3)
+		self.assertAlmostEqual(m["area"], 3.14159 * 50 * 50 / 2, 1)
+		with self.assertRaises(g.LayoutError):
+			g.arch_metrics(100, 60)                                              # taller than a semicircle
+		with self.assertRaises(g.LayoutError):
+			g.build_layout(100, 60, 5, 5, [{"width": None, "cells": [self.cell()]}], shape={"type": "Arch Top", "rise": 45})   # no room for the grid
+
+	def test_move_divider(self):
+		g = self.g
+		self.assertEqual(g.move_divider([40, 50, 30], 0, 10), ([50.0, 40.0, 30.0], 10.0))
+		self.assertEqual(g.move_divider([40, 50, 30], 1, -20), ([40.0, 30.0, 50.0], -20.0))
+		self.assertEqual(g.move_divider([40, 50], 0, 100, 10), ([80.0, 10.0], 40.0))     # clamped by the minimum
+		self.assertEqual(g.move_divider([40, 50], 0, -100, 10), ([10.0, 80.0], -30.0))
+		with self.assertRaises(g.LayoutError):
+			g.move_divider([40, 50], 1, 5)
+
+
+class TestShapedDrawingAndDrag(unittest.TestCase):
+	def test_arch_drawing_is_valid_svg_with_handles_and_dividers(self):
+		L = g.build_layout(100, 160, 5, 5, [{"width": None, "cells": [{"height": None, "opening_type": "Hinged", "direction": "Right",
+			"handle_item": "H1", "lock_item": "L1"}]}], shape={"type": "Arch Top", "rise": 25, "opening_type": "Fixed"})
+		svg = d.render_svg(L, {"Hinged": "Hinged Side", "Fixed": "Fixed"}, title="Arch", frame_fill="#8b5a2b")
+		doc = minidom.parseString(svg)
+		self.assertEqual(len(doc.getElementsByTagName("path")), 2)                    # arched frame + arch glass
+		self.assertIn('fill="#8b5a2b"', svg)
+		self.assertIn('class="handle"', svg)
+		self.assertIn('class="lock"', svg)
+		self.assertIn('data-fixed="1"', svg)                                          # the springing transom cannot be dragged
+		self.assertIn("data-k=", svg)
+
+	def test_dividers_carry_drag_info(self):
+		L = g.build_layout(200, 150, 5, 5, [{"width": None, "cells": [{"height": None}, {"height": None}]}, {"width": None, "cells": [{"height": None}]}])
+		svg = d.render_svg(L)
+		self.assertIn('data-kind="col" data-index="1"', svg)
+		self.assertIn('data-kind="row" data-index="1" data-col="1"', svg)
+
+	def test_plan_move_columns_rows_and_nested(self):
+		kids = [{"opening_type": "Fixed"}, {"split": "Horizontal", "children": [{}, {}]}]
+		L = g.build_layout(205, 150, 5, 5, [{"width": None, "cells": [{"height": None}, {"height": None}]},
+			{"width": None, "cells": [{"height": None, "split": "Vertical", "children": kids}]}])
+		u = g.plan_move(L, {"kind": "col", "index": 1}, 10)
+		self.assertEqual(u["columns"], {1: 105.0, 2: 85.0})                           # 95 / 95 -> 105 / 85, still 190 together
+		self.assertEqual(sum(u["columns"].values()), 190.0)
+		u = g.plan_move(L, {"kind": "row", "index": 1, "column_no": 1}, -20)
+		self.assertEqual(u["cells"], {(1, 1): 47.5, (1, 2): 87.5})
+		node = next(n for n in L["nodes"] if n["ref"] == "C2R1")
+		self.assertEqual(node["split"], "Vertical")
+		div = next(m for m in L["mullions"] if m.get("kind") == "split")
+		u = g.plan_move(L, div, 15)
+		self.assertEqual(sorted(u["subpanels"]), [(2, 1, "1"), (2, 1, "2")])
+		self.assertEqual(sum(u["subpanels"].values()), sum(node["sizes"]))
+		nested = next(t for t in L["transoms"] if t.get("kind") == "split")
+		u = g.plan_move(L, nested, 5)
+		self.assertEqual(sorted(u["subpanels"]), [(2, 1, "2.1"), (2, 1, "2.2")])
+		u = g.plan_move(L, {"kind": "col", "index": 1}, 1000)                         # clamped at the minimum size
+		self.assertEqual(u["columns"][2], 5.0)
+		with self.assertRaises(g.LayoutError):
+			g.plan_move(L, {"kind": "springing"}, 3)

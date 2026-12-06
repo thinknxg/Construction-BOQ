@@ -10,6 +10,11 @@
   "opening_type",
   "direction",
   "glass_type",
+  "split",
+  "hardware_set",
+  "handle_item",
+  "handle_position",
+  "lock_item",
   "panel_width",
   "panel_height"
  ],
@@ -59,6 +64,38 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "split",
+   "fieldtype": "Select",
+   "options": "\nVertical\nHorizontal",
+   "label": "Split Into",
+   "description": "Divide this panel; add the parts as Sub Panels."
+  },
+  {
+   "fieldname": "hardware_set",
+   "fieldtype": "Link",
+   "options": "Hardware Set",
+   "label": "Hardware Set (override)",
+   "description": "Leave empty to use the set for this opening type."
+  },
+  {
+   "fieldname": "handle_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Handle"
+  },
+  {
+   "fieldname": "handle_position",
+   "fieldtype": "Select",
+   "options": "\nLeft\nRight\nCentre",
+   "label": "Handle Position"
+  },
+  {
+   "fieldname": "lock_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "Lock"
+  },
+  {
    "fieldname": "panel_width",
    "fieldtype": "Float",
    "label": "Panel Width (cm)",
@@ -76,7 +113,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-05 22:00:00.000000",
+ "modified": "2026-12-06 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Product Design Cell",

@@ -10,7 +10,7 @@ from construction_boq.utils import product_design as pd
 def _system_rules(profile_system):
 	s = frappe.get_doc("Profile System", profile_system)
 	params = {p.param_name: flt(p.value) for p in s.parameters}
-	rules = [{"scope": r.scope, "opening_type": r.opening_type, "component_type": r.component_type, "piece": r.piece, "profile": r.profile,
+	rules = [{"scope": r.scope, "frame_shape": r.get("frame_shape"), "opening_type": r.opening_type, "component_type": r.component_type, "piece": r.piece, "profile": r.profile,
 		"qty_formula": r.qty_formula, "length_formula": r.length_formula, "angle_1": flt(r.angle_1), "angle_2": flt(r.angle_2), "joint_type": r.joint_type}
 		for r in s.cutting_rules]
 	return s, params, rules
@@ -20,7 +20,7 @@ def _hardware_sets(profile_system):
 	out = []
 	for name in frappe.get_all("Hardware Set", filters={"profile_system": profile_system, "disabled": 0}, pluck="name"):
 		hs = frappe.get_doc("Hardware Set", name)
-		out.append({"opening_type": hs.opening_type, "items": [{"item_code": i.item_code, "qty_formula": i.qty_formula} for i in hs.items]})
+		out.append({"name": hs.name, "opening_type": hs.opening_type, "items": [{"item_code": i.item_code, "qty_formula": i.qty_formula} for i in hs.items]})
 	return out
 
 

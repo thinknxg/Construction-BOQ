@@ -6,16 +6,19 @@ All engineering lengths are millimetres. Nothing here knows about prices.
 Formula variables
 	every scope : W, H (overall mm), F (frame face mm), M (mullion face), T (transom face), IW, IH (inner area mm),
 	              NC (columns), NP (panels), plus the Profile System parameters (by name)
-	Transom     : CW (column clear width mm)
-	Panel       : PW, PH (clear panel size mm), CW, CI (column no), RI (row no)
+	              RISE, ARCL, ARCO (arch rise, inner arc length, outer frame arc length in mm; 0 without an arch)
+	Mullion     : ML (length of this mullion mm; nested mullions are shorter than IH)
+	Transom     : CW (length of this transom mm: column width, or the width of the nested panel it splits)
+	Panel       : PW, PH (clear panel size mm), CW, CI (column no), RI (row no); the arch panel is "ARCH" (CI = RI = 0)
+A rule may name a Frame Shape (Rectangle / Arch Top); it then only applies to designs of that shape.
 Rule scopes: Product (once), Mullion (per mullion), Transom (per transom), Panel (per panel, optional opening filter).
 """
 import math
 
 from construction_boq.utils import formula
 
-BASE_VARS = ("W", "H", "F", "M", "T", "IW", "IH", "NC", "NP")
-SCOPE_VARS = {"Product": (), "Mullion": (), "Transom": ("CW",), "Panel": ("PW", "PH", "CW", "CI", "RI")}
+BASE_VARS = ("W", "H", "F", "M", "T", "IW", "IH", "NC", "NP", "RISE", "ARCL", "ARCO")
+SCOPE_VARS = {"Product": (), "Mullion": ("ML",), "Transom": ("CW",), "Panel": ("PW", "PH", "CW", "CI", "RI")}
 
 
 class EngineeringError(ValueError):
@@ -30,9 +33,15 @@ def base_env(layout, params):
 	env = {"W": layout["width"] * 10, "H": layout["height"] * 10, "F": layout["frame"] * 10,
 		"M": layout.get("mullion_w", 0) * 10, "T": layout.get("transom_w", 0) * 10,
 		"IW": layout["inner"]["w"] * 10, "IH": layout["inner"]["h"] * 10,
-		"NC": len(layout["columns"]), "NP": len(layout["panels"])}
+		"NC": len(layout["columns"]), "NP": len(layout["panels"]), "RISE": 0.0, "ARCL": 0.0, "ARCO": 0.0}
+	if layout.get("arch"):
+		env.update({"RISE": layout["arch"]["rise"] * 10, "ARCL": layout["arch"]["arc"] * 10, "ARCO": layout["arch"]["arc_outer"] * 10})
 	env.update({k: float(v) for k, v in (params or {}).items()})
 	return env
+
+
+def _ref(p):
+	return p.get("ref") or "C{0}R{1}".format(p["column_no"], p["row_no"])
 
 
 def _panel_env(env, p):
@@ -53,8 +62,10 @@ def _instances(rule, layout, env):
 	if scope == "Product":
 		yield env, "Product"
 	elif scope == "Mullion":
-		for i, _m in enumerate(layout["mullions"], 1):
-			yield env, "Mullion {0}".format(i)
+		for i, m in enumerate(layout["mullions"], 1):
+			e = dict(env)
+			e["ML"] = m["h"] * 10
+			yield e, "Mullion {0}".format(i)
 	elif scope == "Transom":
 		for i, t in enumerate(layout["transoms"], 1):
 			e = dict(env)
@@ -64,7 +75,7 @@ def _instances(rule, layout, env):
 		for p in layout["panels"]:
 			if rule.get("opening_type") and rule["opening_type"] != p.get("opening_type"):
 				continue
-			yield _panel_env(env, p), "C{0}R{1}".format(p["column_no"], p["row_no"])
+			yield _panel_env(env, p), _ref(p)
 	else:
 		raise EngineeringError("Unknown rule scope {0}".format(scope))
 
@@ -77,7 +88,10 @@ def cutting_list(layout, rules, params=None):
 	"""One row per distinct (profile, piece, length, angles); qty summed over all instances."""
 	env = base_env(layout, params)
 	grouped = {}
+	shape = layout.get("shape") or "Rectangle"
 	for rule in rules:
+		if rule.get("frame_shape") and rule["frame_shape"] != shape:
+			continue
 		for e, ref in _instances(rule, layout, env):
 			qty = _eval(rule, "qty_formula", e, "qty")
 			length = _eval(rule, "length_formula", e, "length")
@@ -127,21 +141,40 @@ def glass_list(layout, width_formula, height_formula, params=None, overrides=Non
 		except formula.FormulaError as ex:
 			raise EngineeringError("Glass formula: {0}".format(ex))
 		if gw <= 0 or gh <= 0:
-			raise EngineeringError("Glass size for C{0}R{1} is {2:g} x {3:g} mm; check the system's glass formulas".format(p["column_no"], p["row_no"], gw, gh))
-		out.append({"ref": "C{0}R{1}".format(p["column_no"], p["row_no"]), "glass_type": p.get("glass_type"), "opening_type": p.get("opening_type"),
-			"width_mm": _round(gw), "height_mm": _round(gh), "qty": 1, "area_m2": round(gw * gh / 1e6, 4)})
+			raise EngineeringError("Glass size for {0} is {1:g} x {2:g} mm; check the system's glass formulas".format(_ref(p), gw, gh))
+		row = {"ref": _ref(p), "glass_type": p.get("glass_type"), "opening_type": p.get("opening_type"),
+			"width_mm": _round(gw), "height_mm": _round(gh), "qty": 1, "area_m2": round(gw * gh / 1e6, 4)}
+		if p.get("net_area_cm2"):
+			# shaped glass is cut from a rectangle: ordering and costing use the bounding area, the shape's own area is shown for information
+			ratio = p["net_area_cm2"] / (p["width"] * p["height"])
+			row.update({"shape": p.get("shape"), "net_area_m2": round(gw * gh / 1e6 * ratio, 4)})
+		out.append(row)
 	return out
 
 
 def hardware_list(layout, hardware_sets, params=None):
-	"""hardware_sets: [{"opening_type", "items": [{"item_code", "qty_formula"}]}] -> grouped item quantities."""
+	"""hardware_sets: [{"name", "opening_type", "items": [{"item_code", "qty_formula"}]}] -> grouped item quantities.
+	A panel uses the set named in its "hardware_set" when it has one, otherwise the set for its opening type.
+	A panel's own handle_item / lock_item (one each) are added on top of the set."""
 	env = base_env(layout, params)
 	grouped = {}
+
+	def add(code, qty, ref):
+		g = grouped.setdefault(code, {"item_code": code, "qty": 0, "refs": []})
+		g["qty"] += int(qty)
+		g["refs"].append(ref)
+
+	by_name = {hs.get("name"): hs for hs in hardware_sets if hs.get("name")}
 	for p in layout["panels"]:
 		e = _panel_env(env, p)
-		for hs in hardware_sets:
-			if hs.get("opening_type") != p.get("opening_type"):
-				continue
+		ref = _ref(p)
+		if p.get("hardware_set"):
+			chosen = [by_name[p["hardware_set"]]] if p["hardware_set"] in by_name else []
+			if not chosen:
+				raise EngineeringError("Panel {0}: Hardware Set {1} does not belong to this Profile System or is disabled".format(ref, p["hardware_set"]))
+		else:
+			chosen = [hs for hs in hardware_sets if hs.get("opening_type") == p.get("opening_type")]
+		for hs in chosen:
 			for it in hs.get("items") or []:
 				try:
 					q = formula.evaluate(it.get("qty_formula") or "1", e)
@@ -149,9 +182,11 @@ def hardware_list(layout, hardware_sets, params=None):
 					raise EngineeringError("Hardware set item {0}: {1}".format(it.get("item_code"), ex))
 				if q < 0 or q != int(q):
 					raise EngineeringError("Hardware item {0}: quantity {1:g} must be a whole number >= 0".format(it.get("item_code"), q))
-				g = grouped.setdefault(it["item_code"], {"item_code": it["item_code"], "qty": 0, "refs": []})
-				g["qty"] += int(q)
-				g["refs"].append("C{0}R{1}".format(p["column_no"], p["row_no"]))
+				add(it["item_code"], q, ref)
+		for key, label in (("handle_item", "handle"), ("lock_item", "lock")):
+			if p.get(key):
+				pos = p.get("handle_position") if key == "handle_item" and p.get("handle_position") else ""
+				add(p[key], 1, "{0} ({1}{2})".format(ref, label, ", " + pos.lower() if pos else ""))
 	out = [dict(v, refs=", ".join(v["refs"])) for v in grouped.values() if v["qty"]]
 	return sorted(out, key=lambda r: r["item_code"])
 
