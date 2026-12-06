@@ -37,6 +37,11 @@
   "profit_percent",
   "net_amount",
   "unit_rate",
+  "price_tier",
+  "costing",
+  "costing_price",
+  "use_costing_rate",
+  "costing_variance",
   "amount",
   "work_status"
  ],
@@ -193,6 +198,40 @@
    "description": "Net Amount / Qty"
   },
   {
+   "fieldname": "price_tier",
+   "fieldtype": "Select",
+   "label": "Price Tier",
+   "options": "\nDealer\nContractor\nRetail"
+  },
+  {
+   "fieldname": "costing",
+   "fieldtype": "Link",
+   "options": "Product Costing",
+   "label": "Cost Sheet",
+   "read_only": 1
+  },
+  {
+   "fieldname": "costing_price",
+   "fieldtype": "Currency",
+   "label": "Costing Price",
+   "read_only": 1,
+   "description": "Net Price per unit from the cost sheet (after discount, before tax)"
+  },
+  {
+   "fieldname": "use_costing_rate",
+   "fieldtype": "Check",
+   "label": "Use Costing Rate",
+   "description": "Net Amount = Costing Price x Qty instead of the built-up amount"
+  },
+  {
+   "fieldname": "costing_variance",
+   "fieldtype": "Percent",
+   "label": "Variance % vs Costing",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "Built-up unit rate compared with the Costing Price"
+  },
+  {
    "fieldname": "amount",
    "fieldtype": "Currency",
    "label": "Amount",
@@ -264,7 +303,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-05 22:00:00.000000",
+ "modified": "2026-12-06 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Estimate Work",

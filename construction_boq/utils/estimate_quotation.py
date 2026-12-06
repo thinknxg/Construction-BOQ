@@ -64,7 +64,8 @@ def make_quotation(source_name, target_doc=None):
         code = w.work_title if has_item else shared
         info = frappe.db.get_value("Item", code, ["item_name", "stock_uom"], as_dict=True) if has_item else None
         label = (info.item_name if info else w.work_title) or code
-        rate = flt(w.mat_price)
+        # A work that uses its cost sheet price quotes that price; other works keep the existing material-price rule.
+        rate = flt(w.costing_price) if w.get("use_costing_rate") and flt(w.get("costing_price")) > 0 else flt(w.mat_price)
         qty = flt(w.get("qty")) or 1
         q.append("items", {
             "item_code": code, "item_name": label, "description": label,

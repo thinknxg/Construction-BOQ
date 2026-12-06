@@ -18,6 +18,10 @@ frappe.provide("construction_boq.estimate");
 	E.total_lm = (w, h, q) => E.round(((flt(w) * flt(q)) + (flt(h) * flt(q))) / 100, 2);
 	E.perimeter = (w, h) => E.round((2 * (flt(w) + flt(h))) / 100, 2);
 	E.unit_rate = (net, qty) => (flt(qty) ? E.round(flt(net) / flt(qty), 3) : 0);
+	// Cost sheet link (mirrors estimate_calc.costing_net / costing_variance / exceeds_threshold)
+	E.costing_net = (built, qty, price, use) => (use && flt(price) > 0 ? E.round(flt(price) * flt(qty), 3) : flt(built));
+	E.costing_variance = (built, qty, price) => (!flt(qty) || flt(price) <= 0 ? null : E.round((flt(built) / flt(qty) - flt(price)) / flt(price) * 100, 2));
+	E.exceeds = (v, limit) => v !== null && v !== undefined && flt(limit) > 0 && Math.abs(v) > flt(limit);
 	E.perimeter_qty = (per, div) => E.round(flt(per) / (flt(div) || 4), 3);
 	E.lm_qty = (lm) => E.round(lm, 3);
 
@@ -104,7 +108,10 @@ frappe.provide("construction_boq.estimate");
 				w.transport = flt(w.transport_qty) * flt(w.transport_rate);
 				w.total_mat = w.mat_price + w.labour + w.transport + flt(w.misc);
 				w.oh_amount = w.total_mat * flt(w.oh_percent) / 100;
-				w.net_amount = w.total_mat + w.oh_amount + w.total_mat * flt(w.profit_percent) / 100;
+				const built = w.total_mat + w.oh_amount + w.total_mat * flt(w.profit_percent) / 100;
+				const v = E.costing_variance(built, w.qty, w.costing_price);
+				w.costing_variance = v === null ? 0 : v;
+				w.net_amount = E.costing_net(built, w.qty, w.costing_price, w.use_costing_rate);
 				w.amount = w.net_amount;
 				w.unit_rate = E.unit_rate(w.net_amount, w.qty);
 				grand += w.net_amount;
@@ -144,6 +151,43 @@ frappe.provide("construction_boq.estimate");
 		}));
 		E.decorate_images(frm);
 		E.render_view(frm);
+	};
+
+	// Take the selling price (Net Price per unit) of the newest cost sheet of a tier for every work that has a Product Design.
+	E.costing_prices = function (frm) {
+		const d = new frappe.ui.Dialog({
+			title: __("Costing Prices"),
+			fields: [
+				{ fieldname: "tier", fieldtype: "Select", label: __("Price Tier"), options: "Dealer\nContractor\nRetail", default: "Contractor", reqd: 1 },
+				{ fieldname: "use", fieldtype: "Check", label: __("Use as the unit rate"), default: 1,
+					description: __("Untick to only compare: the rates stay as they are and rows that differ by more than the warning % are listed.") },
+			],
+			primary_action_label: __("Get Prices"),
+			primary_action: async (v) => {
+				const rows = (frm.doc.works || []).filter((w) => w.product_design);
+				const designs = [...new Set(rows.map((w) => w.product_design))];
+				const r = await frappe.call({ method: "construction_boq.utils.costing_link.find_costing", args: { designs, tier: v.tier }, freeze: true });
+				const m = r.message || { found: {}, missing: [] };
+				const off = [], stale = [];
+				rows.forEach((w) => {
+					const f = m.found[w.product_design];
+					if (!f) return;
+					w.price_tier = v.tier; w.costing = f.costing; w.costing_price = f.price;
+					if (v.use) w.use_costing_rate = 1;
+					if (f.stale) stale.push(w.work_title || w.idx);
+				});
+				E.recalc(frm);
+				(frm.doc.works || []).forEach((w) => { if (!w.use_costing_rate && E.exceeds(w.costing_variance, m.threshold)) off.push(`${frappe.utils.escape_html(w.work_title || w.idx)}: ${w.costing_variance}%`); });
+				frm.dirty();
+				d.hide();
+				const parts = [__("{0} work(s) priced from cost sheets.", [Object.keys(m.found).length ? rows.filter((w) => m.found[w.product_design]).length : 0])];
+				if (m.missing.length) parts.push(__("No {0} cost sheet for: {1}", [v.tier, m.missing.map(frappe.utils.escape_html).join(", ")]));
+				if (stale.length) parts.push(__("Cost sheet is for an older design revision: {0}. Recalculate it.", [stale.map(frappe.utils.escape_html).join(", ")]));
+				if (off.length) parts.push(__("Built-up rate differs by more than {0}% from the cost sheet:", [m.threshold]) + "<br>" + off.join("<br>"));
+				frappe.msgprint({ title: __("Costing Prices"), message: parts.join("<br><br>"), indicator: m.missing.length || stale.length || off.length ? "orange" : "green" });
+			},
+		});
+		d.show();
 	};
 
 	E.decorate_images = function (frm) {
@@ -641,6 +685,9 @@ frappe.provide("construction_boq.estimate");
 				frm.add_custom_button(__("New Cutting Plan"), () => frappe.new_doc("Cutting Plan", { estimate: frm.doc.name }), __("Production"));
 				frm.add_custom_button(__("Production Status"), () => frappe.set_route("query-report", "Production Status"), __("Production"));
 			}
+			if (frm.doc.docstatus === 0 && (frm.doc.works || []).some((w) => w.product_design)) {
+				frm.add_custom_button(__("Costing Prices"), () => E.costing_prices(frm), __("Create"));
+			}
 			if (frm.doc.docstatus === 0 && !frm.is_new()) {
 				frm.add_custom_button(__("Save as Works Profile Template"), () => {
 					frappe.prompt({ fieldname: "n", fieldtype: "Data", label: __("Template Name"), reqd: 1 }, (v) => {
@@ -678,7 +725,6 @@ frappe.provide("construction_boq.estimate");
 	frappe.ui.form.on("Estimate Work", {
 		width: (frm) => E.recalc(frm),
 		height: (frm) => E.recalc(frm),
-		qty: (frm) => E.recalc(frm),
 		work_title: (frm) => { E.recalc(frm); E.render_view(frm); E.load_exclusions(frm); },
 		product_category: (frm) => E.load_exclusions(frm),
 		material_type: (frm) => E.load_exclusions(frm),

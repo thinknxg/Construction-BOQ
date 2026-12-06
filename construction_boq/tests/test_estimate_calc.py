@@ -13,6 +13,19 @@ class TestEstimateCalc(unittest.TestCase):
 		self.assertEqual(c.total_lm(200, 150, 2), 7.00)
 		self.assertEqual(c.perimeter(200, 150), 7.00)
 
+	def test_costing_net_and_variance(self):
+		self.assertEqual(c.costing_net(1000, 4, 300, True), 1200.0)       # uses the cost sheet price x qty
+		self.assertEqual(c.costing_net(1000, 4, 300, False), 1000.0)      # not switched on
+		self.assertEqual(c.costing_net(1000, 4, 0, True), 1000.0)         # nothing to use
+		self.assertEqual(c.costing_variance(1000, 4, 200), 25.0)          # built 250 vs sheet 200
+		self.assertEqual(c.costing_variance(600, 4, 200), -25.0)
+		self.assertIsNone(c.costing_variance(1000, 0, 200))
+		self.assertIsNone(c.costing_variance(1000, 4, 0))
+		self.assertTrue(c.exceeds_threshold(25.0, 10) and c.exceeds_threshold(-25.0, 10))
+		self.assertFalse(c.exceeds_threshold(10.0, 10))                    # exactly at the limit is not over it
+		self.assertFalse(c.exceeds_threshold(50.0, 0))                     # 0 switches the warning off
+		self.assertFalse(c.exceeds_threshold(None, 10))
+
 	def test_unit_rate(self):
 		self.assertEqual(c.unit_rate(1000, 4), 250.0)
 		self.assertEqual(c.unit_rate(100, 3), 33.333)
@@ -103,5 +116,14 @@ class TestJsParity(unittest.TestCase):
 			capture_output=True, text=True, check=True).stdout)
 		for i, w in enumerate(works):
 			self.assertEqual(out["unit"][i], c.unit_rate(w["net"], w["qty"]), w)
+		for w in works:
+			w["cprice"] = random.choice([0, round(random.uniform(1, 2000), 2)])
+			w["use"] = random.choice([0, 1])
+			w["limit"] = random.choice([0, 5, 10])
+		out = json.loads(subprocess.run(["node", script], input=json.dumps({"works": works, "rules": rules}),
+			capture_output=True, text=True, check=True).stdout)
+		for i, w in enumerate(works):
+			var = c.costing_variance(w["net"], w["qty"], w["cprice"])
+			self.assertEqual(out["cost"][i], [c.costing_net(w["net"], w["qty"], w["cprice"], w["use"]), var, c.exceeds_threshold(var, w["limit"])], w)
 		for w in works[:50]:
 			self.assertEqual(out["row"][works.index(w)], [c.total_lm(w["width"], w["height"], w["qty"]), c.perimeter(w["width"], w["height"])])

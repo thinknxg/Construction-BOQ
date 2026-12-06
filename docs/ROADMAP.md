@@ -163,4 +163,4 @@ Formula variables (mm): `W H F M T IW IH NC NP` + system parameters; Transom add
 | Glass formulas per Opening Type and/or Glass Type on a Profile System; Glass Order report (by type and size, wastage, processing, supplier) | ✅ unit-tested; report unverified on site |
 | Import from CSV / Excel: hardware, gaskets, accessories (Items), Hardware Sets, Cutting Rule Templates, supplier prices into a chosen Price List (branch `feature/thinknxg-erp-phase2c-imports-opening-types`) | ✅ pure parts unit-tested incl. real xlsx; DB step unverified |
 | Opening Type attributes: description, product category, requires direction, min / max panel size; rules checked in Product Design (warn on save, block on Approve); patch sets direction on sliding / hinged types | ✅ rule checker unit-tested; UI unverified |
-| Still open: costing is not yet fed back into Estimate / Quotation rates | ⬜ |
+| Costing Prices: Estimate works take the Net Price of the newest cost sheet per tier as unit rate (or compare only), variance % column, warning above a BOQ Settings threshold, Quotation uses it for those rows | ✅ rule unit-tested incl. browser parity; UI unverified |

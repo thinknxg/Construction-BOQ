@@ -1,4 +1,5 @@
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
 
@@ -44,12 +45,26 @@ class Estimate(Document):
 			work.oh_amount = work.total_mat * flt(work.oh_percent) / 100
 			profit = work.total_mat * flt(work.profit_percent) / 100
 
-			work.net_amount = work.total_mat + work.oh_amount + profit
+			built_net = work.total_mat + work.oh_amount + profit
+			if work.use_costing_rate and flt(work.costing_price) <= 0:
+				frappe.throw(_("Works row {0}: there is no cost sheet price to use. Run Costing Prices first or untick Use Costing Rate.").format(work.idx))
+			work.costing_variance = estimate_calc.costing_variance(built_net, work.qty, work.costing_price)
+			work.net_amount = estimate_calc.costing_net(built_net, work.qty, work.costing_price, work.use_costing_rate)
 			work.amount = work.net_amount
 			work.unit_rate = estimate_calc.unit_rate(work.net_amount, work.qty)
 			grand_total += work.net_amount
 
 		self.grand_total = grand_total
+		self.warn_costing_differences()
+
+	def warn_costing_differences(self):
+		"""Rows that keep their built-up rate but differ from the cost sheet price by more than the BOQ Settings %."""
+		limit = flt(frappe.db.get_single_value("BOQ Settings", "costing_variance_percent"))
+		rows = [w for w in self.works if not w.use_costing_rate and estimate_calc.exceeds_threshold(w.costing_variance, limit)]
+		if rows:
+			frappe.msgprint("<br>".join(_("{0}: unit rate differs from the {1} cost sheet price by {2}%").format(
+				w.work_title or w.idx, w.price_tier or "", w.costing_variance) for w in rows),
+				title=_("Estimate differs from Costing (more than {0}%)").format(limit), indicator="orange")
 
 	@frappe.whitelist()
 	def apply_template(self, template, replace=1):

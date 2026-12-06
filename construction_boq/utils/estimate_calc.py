@@ -97,3 +97,36 @@ def auto_component_qty(item_group, work_title, dims, rules):
 	if d is None or not item_group or not r:
 		return None
 	return rule_qty(r.get("basis"), d, r.get("divisor"), r.get("multiplier"))
+
+
+# ---- cost sheet link: a work row can take its price from a Product Costing sheet ----
+
+def costing_net(built_net, qty, costing_price, use_costing):
+	"""Net amount of a work row: the cost-sheet price x qty when the row uses it (and has one), else the built-up amount."""
+	if use_costing and _num(costing_price) > 0:
+		return round_half_up(_num(costing_price) * _num(qty), 3)
+	return _num(built_net)
+
+
+def costing_variance(built_net, qty, costing_price):
+	"""How far the built-up unit rate is from the cost sheet price, in % of the cost sheet price (None when it cannot be compared)."""
+	q, p = _num(qty), _num(costing_price)
+	if not q or p <= 0:
+		return None
+	return round_half_up((_num(built_net) / q - p) / p * 100, 2)
+
+
+def exceeds_threshold(variance, threshold):
+	"""True when |variance| is above the threshold %. A threshold of 0 (or less) switches the warning off."""
+	return variance is not None and _num(threshold) > 0 and abs(variance) > _num(threshold)
+
+
+def pick_sheet(sheets, revision, tier):
+	"""sheets: [{name, price_tier, design_revision, calculated_on, net_price}] of ONE design.
+	Returns (sheet or None, stale). Prefers the newest sheet of the tier calculated on the current design revision;
+	otherwise falls back to the newest sheet of the tier and marks it stale."""
+	ok = sorted((s for s in sheets if s.get("price_tier") == tier and _num(s.get("net_price")) > 0), key=lambda s: str(s.get("calculated_on") or ""), reverse=True)
+	for s in ok:
+		if s.get("design_revision") == revision:
+			return s, False
+	return (ok[0], True) if ok else (None, False)
