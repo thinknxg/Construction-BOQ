@@ -14,7 +14,7 @@ frappe.provide("construction_boq.designer");
 		return Math.round((px / scale / k) * 2) / 2;
 	};
 
-	D.editable = (frm) => frm.doc.status === "Draft" && frm.perm && frm.perm[0] && frm.perm[0].write;
+	D.editable = (frm) => frm.doc.status === "Draft" && frm.doc.design_kind !== "Combination" && frm.perm && frm.perm[0] && frm.perm[0].write;
 
 	D.apply = function (frm, $w, promise) {
 		return promise.then((r) => {

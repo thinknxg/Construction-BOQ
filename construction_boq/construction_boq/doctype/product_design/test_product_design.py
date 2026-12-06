@@ -43,3 +43,41 @@ class IntegrationTestProductDesign(IntegrationTestCase):
 		d = make_design()
 		d.columns[0].width = 500
 		self.assertRaises(frappe.ValidationError, d.save)
+
+
+class IntegrationTestProductDesignPhase3b(IntegrationTestCase):
+	def test_split_and_drag(self):
+		d = make_design()
+		d.split_panel("C1R1", "Vertical", 2)
+		d.insert() if d.is_new() else d.save()
+		self.assertEqual(sorted(r.path for r in d.subpanels), ["1", "2"])
+		self.assertEqual(len([p for p in d.preview().split('class="panel"') if p]) - 1, 3)      # C1R1.1, C1R1.2, C2R1
+		svg = d.move_divider('{"kind": "split", "index": 1, "node": "C1R1"}', 5)
+		self.assertIn("<svg", svg)
+		self.assertEqual(round(d.subpanels[0].size - d.subpanels[1].size, 2), 10.0)
+		d.save()
+		d.unsplit_panel("C1R1")
+		self.assertEqual(len(d.subpanels), 0)
+
+	def test_arch_top_and_default_glass(self):
+		d = make_design(frame_shape="Arch Top", arch_rise=20)
+		layout = __import__("construction_boq.utils.product_design", fromlist=["x"]).compute_layout(d)
+		self.assertEqual(layout["shape"], "Arch Top")
+		self.assertIn("ARCH", [p["ref"] for p in layout["panels"]])
+
+	def test_approved_design_cannot_be_dragged(self):
+		d = make_design()
+		d.approve()
+		d.reload()
+		self.assertRaises(frappe.ValidationError, d.move_divider, '{"kind": "col", "index": 1}', 5)
+
+	def test_combination_takes_size_from_its_units(self):
+		a = make_design()
+		a.approve()
+		b = make_design(design_title="T Window 2", width=100)
+		b.approve()
+		combo = frappe.get_doc({"doctype": "Product Design", "design_title": "T Combo", "design_kind": "Combination", "combination_direction": "Horizontal",
+			"coupler_width_mm": 60, "parts": [{"part_design": a.name, "repeat": 1}, {"part_design": b.name, "repeat": 1}]})
+		combo.insert()
+		self.assertEqual((combo.width, combo.height), (306.0, 150.0))                        # 200 + 6 + 100
+		self.assertEqual(combo.material_type, "Aluminium")

@@ -90,7 +90,7 @@ def calculate(doc):
 	ops = _route_operations(design)
 	if not ops:
 		frappe.msgprint(_("No Fabrication Route for {0}: labour is 0.").format(design.material_type), indicator="orange", alert=True)
-	metrics = costing.design_metrics(flt(design.width), flt(design.height), [p.get("opening_type") for p in pd.compute_layout(design)["panels"]])
+	metrics = costing.design_metrics(flt(design.width), flt(design.height), pd.panel_openings(design))
 	try:
 		fab, fab_lines = costing.fabrication_cost(_fabrication_rules(), design.material_type, design.product_category, metrics)
 		s = costing.breakdown(prices, costing.labour_cost(ops), fab, flt(doc.installation_rate_per_sqm), flt(doc.installation_fixed), metrics["area_m2"],

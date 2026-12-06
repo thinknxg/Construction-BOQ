@@ -91,6 +91,14 @@ class TestCuttingRules(unittest.TestCase):
 			self.assertIn(frag, msgs)
 		self.assertEqual(len(errs), 7)
 
+	def test_frame_shape_column(self):
+		rows, errs = cm.parse("Cutting Rules", "template,scope,piece,profile,length,frame_shape\nT5,Product,Top arc,FR,ARCO,arch top\nT5,Product,Top,FR,W,Rectangle\n")
+		self.assertEqual(errs, [])
+		clean, e = cm.validate_cutting_rules(rows, {"FR"}, set(), set(), set())
+		self.assertEqual((e, [r["frame_shape"] for r in clean[0]["rules"]]), ([], ["Arch Top", "Rectangle"]))
+		rows, _ = cm.parse("Cutting Rules", "template,scope,piece,profile,length,frame_shape\nT6,Product,Top,FR,W,Oval\n")
+		self.assertIn("Unknown frame shape", cm.validate_cutting_rules(rows, {"FR"}, set(), set(), set())[1][0]["message"])
+
 	def test_template_level_checks(self):
 		clean, errs = self.run_it("T3,Aluminium,Product,P,FR,W,1,0,0,,\nT3,Wood,Product,P,FR,W,1,0,0,,\n")
 		self.assertIn("mixes material types", errs[0]["message"])

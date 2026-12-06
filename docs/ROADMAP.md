@@ -41,8 +41,11 @@ Legend: ✅ implemented (code + tests written) · 🟡 partial · ⬜ not starte
 | Revision control: Approve locks the layout, New Revision copies to Draft and marks the old one Obsolete | ✅ unverified on site |
 | Estimate Work ↔ Product Design link (size and classification) | ✅ unverified on site |
 | Quick Layout dialog + live preview in the form | ✅ UI unverified in browser |
-| Drag-and-drop canvas editing (split/merge panels on the drawing) | ⬜ editing is via the Columns/Panels grids |
-| Nested splits (a column split differently inside one panel), arched/shaped frames, combination units | ⬜ model is columns × stacked panels |
+| Drag-and-drop editing on the drawing: drag mullions / transoms (also nested ones), click a panel to change opening, direction, glass, hardware set, handle, lock, split it or remove the split; server does every edit; pure resize/split logic unit-tested | ✅ logic unit-tested; browser behaviour unverified |
+| Nested splits (up to 4 levels, 2-8 parts, vertical or horizontal) through geometry, cutting (ML = mullion length), glass, hardware, drawing | ✅ unit-tested |
+| Arch Top frame (segmental arch up to a semicircle on a springing transom): arch panel, arc lengths (RISE, ARCL, ARCO), glass ordered by bounding area, drawing; cutting rules can be limited to a frame shape | ✅ unit-tested; other shapes (round, triangle, raked) not built |
+| Combination units: finished designs side by side or stacked with a coupler profile; size, drawing, cutting (plus couplers), glass, hardware and costing follow the units | ✅ unit-tested; DB step unverified |
+| Per product: colour (linked to Colour, tints the drawing), default glass type, default handle and lock; per panel: glass, hardware set override, handle (+ position), lock; added to the hardware schedule | ✅ unit-tested |
 | Glass / hardware / colour selection per product, handle & lock configuration | ⬜ glass type per panel only |
 | System-specific glass deductions in the drawing | ⬜ Phase 4 |
 

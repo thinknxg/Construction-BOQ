@@ -4,6 +4,7 @@ from frappe import _
 from frappe.utils import cint, flt
 
 from construction_boq.utils import engineering_core as ec
+from construction_boq.utils import product_combo
 from construction_boq.utils import product_design as pd
 
 
@@ -33,6 +34,8 @@ def _profiles(codes):
 def design_engineering(design):
 	"""Cutting list, glass list, hardware list and profile consumption for ONE unit of a Product Design."""
 	doc = frappe.get_doc("Product Design", design) if isinstance(design, str) else design
+	if pd.is_combo(doc):
+		return combination_engineering(doc)
 	layout = pd.compute_layout(doc)
 	system, params, rules = _system_rules(doc.profile_system)
 	try:
@@ -43,6 +46,23 @@ def design_engineering(design):
 	except ec.EngineeringError as e:
 		frappe.throw(_("{0} ({1})").format(str(e), doc.name))
 	return {"design": doc.name, "design_title": doc.design_title, "cutting": cut, "glass": glass, "hardware": hardware}
+
+
+def combination_engineering(doc):
+	"""Every unit's engineering (times its repeat) plus the coupler pieces. Refs get the unit as a prefix, e.g. U2:C1R1."""
+	arrangement, _layouts = pd.combo_arrangement(doc)
+	cut, glass, hw = [], [], []
+	cache = {}
+	for it in arrangement["items"]:
+		eng = cache.get(it["design"]) or cache.setdefault(it["design"], design_engineering(it["design"]))
+		tag = "U{0}".format(arrangement["items"].index(it) + 1)
+		cut += [dict(r, refs="{0}: {1}".format(tag, r["refs"])) for r in eng["cutting"]]
+		glass += [dict(r, ref="{0}:{1}".format(tag, r["ref"])) for r in eng["glass"]]
+		hw += [dict(r, refs="{0}: {1}".format(tag, r["refs"])) for r in eng["hardware"]]
+	cut += product_combo.coupler_rows(arrangement, doc.coupler_profile)
+	if arrangement["couplers"] and not doc.coupler_profile and flt(doc.coupler_width_mm):
+		frappe.throw(_("Choose the Coupler Profile of {0}").format(doc.name))
+	return {"design": doc.name, "design_title": doc.design_title, "cutting": cut, "glass": glass, "hardware": hw}
 
 
 def estimate_engineering(estimate):

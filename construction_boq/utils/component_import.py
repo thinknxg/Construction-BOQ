@@ -14,6 +14,7 @@ COMPONENT_TYPES = ["Hardware", "Gasket", "Accessory", "Consumable"]
 SCOPES = ["Product", "Mullion", "Transom", "Panel"]
 RULE_COMPONENTS = ["Outer Frame", "Sash", "Mullion", "Transom", "Interlock", "Meeting Stile", "Beading", "Coupler", "Reinforcement", "Threshold", "Track", "Other"]
 JOINTS = ["Mitre", "Butt", "Mechanical", "Welded"]
+SHAPES = ["Rectangle", "Arch Top"]
 
 ITEM = {"required": ["item_code", "item_name", "component_type"], "optional": ["item_group", "stock_uom", "description"],
 	"aliases": {"code": "item_code", "item": "item_code", "name": "item_name", "type": "component_type", "component": "component_type",
@@ -21,7 +22,7 @@ ITEM = {"required": ["item_code", "item_name", "component_type"], "optional": ["
 HARDWARE_SET = {"required": ["set_name", "profile_system", "opening_type", "item_code"], "optional": ["qty_formula"],
 	"aliases": {"set": "set_name", "system": "profile_system", "opening": "opening_type", "item": "item_code", "code": "item_code", "qty": "qty_formula", "quantity": "qty_formula"}}
 CUTTING = {"required": ["template_name", "scope", "piece", "profile", "length_formula"],
-	"optional": ["material_type", "opening_type", "component_type", "qty_formula", "angle_1", "angle_2", "joint_type"],
+	"optional": ["material_type", "opening_type", "component_type", "qty_formula", "angle_1", "angle_2", "joint_type", "frame_shape"],
 	"aliases": {"template": "template_name", "length": "length_formula", "qty": "qty_formula", "quantity": "qty_formula", "joint": "joint_type", "material": "material_type", "opening": "opening_type", "component": "component_type"}}
 SPECS = {"Component Item": ITEM, "Hardware Set": HARDWARE_SET, "Cutting Rules": CUTTING}
 
@@ -228,6 +229,12 @@ def validate_cutting_rules(rows, profiles, opening_types, material_types, existi
 				if joint is None:
 					bad(line, "Unknown joint type '{0}' (use: {1})".format(r["joint_type"], ", ".join(JOINTS)))
 					problems += 1
+			shape = None
+			if r.get("frame_shape"):
+				shape = _match(r["frame_shape"], SHAPES)
+				if shape is None:
+					bad(line, "Unknown frame shape '{0}' (use: {1})".format(r["frame_shape"], ", ".join(SHAPES)))
+					problems += 1
 			opening = r.get("opening_type") or None
 			if opening:
 				canon = _match(opening, opening_types)
@@ -263,7 +270,7 @@ def validate_cutting_rules(rows, profiles, opening_types, material_types, existi
 					problems += 1
 			if problems == n0:
 				rules.append({"scope": scope, "opening_type": opening, "component_type": ctype, "piece": r["piece"], "profile": r["profile"],
-					"qty_formula": r.get("qty_formula") or "1", "length_formula": r["length_formula"], "angle_1": angles[0], "angle_2": angles[1], "joint_type": joint})
+					"qty_formula": r.get("qty_formula") or "1", "length_formula": r["length_formula"], "angle_1": angles[0], "angle_2": angles[1], "joint_type": joint, "frame_shape": shape})
 		if not problems:
 			clean.append({"template_name": name, "material_type": mat, "rules": rules, "_action": action, "_line": first["_line"]})
 	return clean, errs

@@ -95,23 +95,30 @@ def render_svg(layout, symbols=None, title="", code="", revision=1, max_px=520, 
 	s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {:.0f} {:.0f}" width="{:.0f}" height="{:.0f}" font-family="Arial, sans-serif" font-size="11" data-k="{:.5f}" data-ox="{:.1f}" data-oy="{:.1f}">'.format(tw, th, tw, th, k, ox, oy)]
 	s.append('<rect x="0" y="0" width="{:.0f}" height="{:.0f}" fill="#fff"/>'.format(tw, th))
 	ffill = frame_fill or "#c9ced6"
+
+	def draw_frame(x0, y0, w0, h0, arch0, f0):
+		if arch0:
+			ro = arch0["radius"] + f0                                  # outer edge: concentric with the glazing arch
+			rise_o = ro - (ro * ro - (w0 / 2) ** 2) ** 0.5 if ro >= w0 / 2 else w0 / 2
+			return '<path class="frame" d="M {:.1f} {:.1f} {} L {:.1f} {:.1f} L {:.1f} {:.1f} Z" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(
+				X(x0), Y(y0 + rise_o), _arc_path(0, 0, X(x0 + w0), Y(y0 + rise_o), ro * k), X(x0 + w0), Y(y0 + h0), X(x0), Y(y0 + h0), ffill)
+		return '<rect class="frame" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(X(x0), Y(y0), w0 * k, h0 * k, ffill)
+
 	arch = layout.get("arch")
-	if arch:
-		f_out = layout["frame"]
-		ro = arch["radius"] + f_out                                   # outer edge: concentric with the glazing arch
-		rise_o = ro - (ro * ro - (layout["width"] / 2) ** 2) ** 0.5 if ro >= layout["width"] / 2 else layout["width"] / 2
-		s.append('<path class="frame" d="M {:.1f} {:.1f} {} L {:.1f} {:.1f} L {:.1f} {:.1f} Z" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(
-			ox, Y(rise_o), _arc_path(0, 0, ox + pw, Y(rise_o), ro * k), ox + pw, oy + ph, ox, oy + ph, ffill))
+	if layout.get("frames"):
+		for fr in layout["frames"]:
+			s.append(draw_frame(fr["x"], fr["y"], fr["w"], fr["h"], fr.get("arch"), fr["frame"]))
+			s.append('<text x="{:.1f}" y="{:.1f}" font-size="10" fill="#777">{}</text>'.format(X(fr["x"]) + 3, Y(fr["y"]) - 3, escape(fr.get("label", ""))))
 	else:
-		s.append('<rect class="frame" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(ox, oy, pw, ph, ffill))
+		s.append(draw_frame(0, 0, layout["width"], layout["height"], arch, layout["frame"]))
 	for mi, m in enumerate(layout["mullions"]):
 		s.append('<rect class="mullion divider" {} x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(_div_attrs(m, "v"), X(m["x"]), Y(m["y"]), m["w"] * k, m["h"] * k))
 	for t in layout["transoms"]:
 		s.append('<rect class="transom divider" {} x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(_div_attrs(t, "h"), X(t["x"]), Y(t["y"]), t["w"] * k, t["h"] * k))
 	for p in layout["panels"]:
 		x, y, w, h = X(p["x"]), Y(p["y"]), p["width"] * k, p["height"] * k
-		if p.get("ref") == "ARCH" and arch:
-			s.append('<path class="panel" data-ref="ARCH" d="M {:.1f} {:.1f} {} Z" fill="#dff1fb" stroke="#222"/>'.format(x, y + h, _arc_path(0, 0, x + w, y + h, arch["radius"] * k)))
+		if p.get("shape") == "Arch" and p.get("radius"):
+			s.append('<path class="panel" data-ref="{}" d="M {:.1f} {:.1f} {} Z" fill="#dff1fb" stroke="#222"/>'.format(p.get("ref") or "", x, y + h, _arc_path(0, 0, x + w, y + h, p["radius"] * k)))
 		else:
 			s.append('<rect class="panel" data-ref="{}" data-col="{}" data-row="{}" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#dff1fb" stroke="#222"/>'.format(
 				p.get("ref") or "", p["column_no"], p["row_no"], x, y, w, h))

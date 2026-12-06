@@ -145,7 +145,7 @@ def build_layout(width, height, frame, mullion, columns, transom=None, shape=Non
 		p = _node_attrs(shape)
 		p.pop("type", None); p.pop("rise", None)
 		p.update({"column_no": 0, "row_no": 0, "x": _r(frame), "y": _r(frame), "width": _r(iw), "height": _r(shape["rise"]), "path": "", "ref": "ARCH", "shape": "Arch",
-			"net_area_cm2": round(arch["area"], 2)})
+			"net_area_cm2": round(arch["area"], 2), "radius": round(arch["radius"], 3)})
 		out["panels"].append(p)
 		out["transoms"].append({"x": _r(frame), "y": _r(frame + float(shape["rise"])), "w": _r(iw), "h": _r(transom), "column_no": 0, "springing": True})
 	x = frame

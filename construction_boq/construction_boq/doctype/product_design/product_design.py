@@ -9,6 +9,8 @@ from construction_boq.utils import product_edit
 
 class ProductDesign(Document):
 	def validate(self):
+		if svc.is_combo(self):
+			svc.resolve_combo(self)
 		if flt(self.width) <= 0 or flt(self.height) <= 0:
 			frappe.throw(_("Width and Height must be greater than zero"))
 		mat = frappe.db.get_value("Profile System", self.profile_system, "material_type")

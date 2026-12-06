@@ -5,11 +5,16 @@ frappe.ui.form.on("Product Design", {
 			filters: Object.assign({ disabled: 0 }, frm.doc.material_type ? { material_type: frm.doc.material_type } : {}),
 		}));
 		frm.set_query("opening_type", "cells", () => ({ filters: { disabled: 0 } }));
+		frm.set_query("opening_type", "subpanels", () => ({ filters: { disabled: 0 } }));
+		frm.set_query("part_design", "parts", () => ({ filters: { status: "Approved", design_kind: "Single" } }));
+		frm.set_query("coupler_profile", () => ({ filters: Object.assign({ disabled: 0 }, frm.doc.material_type ? { material_type: frm.doc.material_type } : {}) }));
 	},
 
 	refresh: function (frm) {
 		const editable = frm.doc.status !== "Approved" && frm.doc.status !== "Obsolete";
-		frm.toggle_enable(["width", "height", "material_type", "profile_system", "columns", "cells", "subpanels"], editable);
+		const combo = frm.doc.design_kind === "Combination";
+		frm.toggle_enable(["width", "height"], editable && !combo);
+		frm.toggle_enable(["material_type", "profile_system", "columns", "cells", "subpanels", "parts", "design_kind", "combination_direction", "coupler_profile", "coupler_width_mm"], editable);
 		frm.set_intro("");
 		if (frm.doc.status === "Approved") {
 			frm.set_intro(__("Approved: the layout is locked. Use Create New Revision to change it."), "blue");
@@ -17,9 +22,9 @@ frappe.ui.form.on("Product Design", {
 			frm.set_intro(__("Obsolete: superseded by a newer revision."), "orange");
 		}
 
-		if (editable) {
+		if (editable && !combo) {
 			frm.add_custom_button(__("Quick Layout"), () => quick_layout(frm));
-			if (!frm.is_new()) frm.set_intro(__("Drag a mullion or transom to resize the panels next to it. Click a panel to change its opening, glass, handle and lock, or to split it."), "blue");
+			if (!frm.is_new() && !combo) frm.set_intro(__("Drag a mullion or transom to resize the panels next to it. Click a panel to change its opening, glass, handle and lock, or to split it."), "blue");
 		}
 		frm.add_custom_button(__("Refresh Drawing"), () => draw(frm));
 		if (!frm.is_new() && frm.doc.status === "Draft" && !frm.is_dirty()) {
@@ -40,7 +45,8 @@ frappe.ui.form.on("Product Design", {
 			});
 			frm.add_custom_button(__("New Cost Sheet"), () => frappe.new_doc("Product Costing", { product_design: frm.doc.name }), __("Engineering"));
 		}
-		if (frm.doc.cells && frm.doc.cells.length && frm.doc.width && frm.doc.height) draw(frm);
+		if (combo && (frm.doc.parts || []).length) draw(frm);
+		else if (frm.doc.cells && frm.doc.cells.length && frm.doc.width && frm.doc.height) draw(frm);
 		else render_hint(frm);
 	},
 });
@@ -71,7 +77,8 @@ function render_hint(frm) {
 function draw(frm, silent) {
 	const w = frm.fields_dict.drawing_html && frm.fields_dict.drawing_html.$wrapper;
 	if (!w) return;
-	if (!frm.doc.width || !frm.doc.height || !(frm.doc.cells || []).length) return render_hint(frm);
+	const combo = frm.doc.design_kind === "Combination";
+	if (combo ? !(frm.doc.parts || []).length : (!frm.doc.width || !frm.doc.height || !(frm.doc.cells || []).length)) return render_hint(frm);
 	frm.call({ doc: frm.doc, method: "preview", freeze: false, silent: !!silent })
 		.then((r) => {
 			if (!r || !r.message) return;
@@ -116,4 +123,13 @@ frappe.ui.form.on("Product Design Subpanel", {
 });
 ["frame_shape", "arch_rise", "colour"].forEach((f) => {
 	frappe.ui.form.on("Product Design", { [f]: (frm) => redraw_soon(frm) });
+});
+
+frappe.ui.form.on("Product Design Part", {
+	part_design: (frm) => redraw_soon(frm),
+	repeat: (frm) => redraw_soon(frm),
+	parts_remove: (frm) => redraw_soon(frm),
+});
+["design_kind", "combination_direction", "coupler_width_mm"].forEach((f) => {
+	frappe.ui.form.on("Product Design", { [f]: (frm) => { frm.refresh(); redraw_soon(frm); } });
 });

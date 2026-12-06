@@ -3,7 +3,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from construction_boq.utils import product_drawing, product_edit, product_geometry, product_tree
+from construction_boq.utils import product_combo, product_drawing, product_edit, product_geometry, product_tree
 
 DEFAULT_PROFILE_MM = 50.0
 
@@ -76,7 +76,60 @@ def shape_for(doc):
 	return {"type": "Arch Top", "rise": flt(doc.get("arch_rise")), "opening_type": doc.get("arch_opening_type") or "Fixed", "glass_type": doc.get("arch_glass_type") or None}
 
 
+def is_combo(doc):
+	return doc.get("design_kind") == "Combination"
+
+
+def combo_arrangement(doc):
+	"""(arrangement, {design: layout}) of a Combination design; checks every unit."""
+	if not doc.get("parts"):
+		frappe.throw(_("Add the units of this combination"))
+	layouts, parts = {}, []
+	for row in doc.parts:
+		if row.part_design == doc.name:
+			frappe.throw(_("Units row {0}: a combination cannot contain itself").format(row.idx))
+		unit = frappe.get_doc("Product Design", row.part_design)
+		if is_combo(unit):
+			frappe.throw(_("Units row {0}: {1} is itself a combination. Use single designs.").format(row.idx, unit.name))
+		if unit.status != "Approved":
+			frappe.throw(_("Units row {0}: {1} must be Approved first").format(row.idx, unit.name))
+		if doc.material_type and unit.material_type != doc.material_type:
+			frappe.throw(_("Units row {0}: {1} is a {2} design, this combination is {3}").format(row.idx, unit.name, unit.material_type, doc.material_type))
+		layouts[unit.name] = compute_layout(unit)
+		parts.append({"design": unit.name, "width": flt(unit.width), "height": flt(unit.height), "repeat": row.repeat or 1})
+		row.part_width, row.part_height = unit.width, unit.height
+	try:
+		arrangement = product_combo.arrange(parts, doc.combination_direction or "Horizontal", flt(doc.coupler_width_mm) / 10.0)
+	except product_combo.ComboError as e:
+		frappe.throw(str(e))
+	return arrangement, layouts
+
+
+def resolve_combo(doc):
+	"""Size and classification of a combination come from its units."""
+	arrangement, layouts = combo_arrangement(doc)
+	first = frappe.get_doc("Product Design", doc.parts[0].part_design)
+	doc.width, doc.height = arrangement["width"], arrangement["height"]
+	for f in ("material_type", "profile_system", "product_category"):
+		if not doc.get(f):
+			doc.set(f, first.get(f))
+	return product_combo.merge_layouts(arrangement, layouts)
+
+
+def panel_openings(doc):
+	"""Opening type of every panel of ONE unit of the design (units of a combination included)."""
+	if is_combo(doc):
+		out = []
+		for row in doc.parts:
+			unit = frappe.get_doc("Product Design", row.part_design)
+			out += panel_openings(unit) * (row.repeat or 1)
+		return out
+	return [p.get("opening_type") for p in compute_layout(doc)["panels"]]
+
+
 def compute_layout(doc):
+	if is_combo(doc):
+		return resolve_combo(doc)
 	normalise(doc)
 	frame, mullion = profile_widths_cm(doc.profile_system)
 	cols, errs = product_tree.build_columns([{"column_no": c.column_no, "width": c.width} for c in doc.columns],
@@ -94,6 +147,8 @@ def compute_layout(doc):
 def resolve(doc):
 	"""Compute the layout and write the resolved panel sizes back to the read-only fields."""
 	layout = compute_layout(doc)
+	if is_combo(doc):
+		return layout
 	for col, lc in zip(doc.columns, layout["columns"]):
 		col.panel_width = lc["width"]
 	by_ref = {p["ref"]: p for p in layout["panels"]}
@@ -139,7 +194,9 @@ def geometry_signature(doc):
 		tuple((r.cell_column, r.cell_row, r.path, flt(r.size), r.get("split") or "", r.opening_type or "", r.direction or "", r.glass_type or "", r.get("hardware_set") or "",
 			r.get("handle_item") or "", r.get("handle_position") or "", r.get("lock_item") or "") for r in doc.get("subpanels") or []),
 		doc.get("colour") or "", doc.get("default_glass_type") or "", doc.get("default_handle_item") or "", doc.get("default_lock_item") or "",
-		doc.get("frame_shape") or "Rectangle", flt(doc.get("arch_rise")), doc.get("arch_opening_type") or "", doc.get("arch_glass_type") or "")
+		doc.get("frame_shape") or "Rectangle", flt(doc.get("arch_rise")), doc.get("arch_opening_type") or "", doc.get("arch_glass_type") or "",
+		doc.get("design_kind") or "Single", doc.get("combination_direction") or "", doc.get("coupler_profile") or "", flt(doc.get("coupler_width_mm")),
+		tuple((r.part_design, r.repeat) for r in doc.get("parts") or []))
 
 
 @frappe.whitelist()
@@ -152,6 +209,8 @@ def drawing_svg(design):
 def opening_problems(doc):
 	"""Opening Type rules (size limits, required direction, category) checked against the resolved panels."""
 	from construction_boq.utils import opening_rules
+	if is_combo(doc):
+		return []                          # every unit was checked when it was approved
 	layout = compute_layout(doc)
 	names = {p["opening_type"] for p in layout["panels"] if p.get("opening_type")}
 	if not names:

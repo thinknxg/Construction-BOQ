@@ -7,6 +7,7 @@
   "design_title",
   "status",
   "revision",
+  "design_kind",
   "previous_revision",
   "cb0",
   "product_category",
@@ -28,6 +29,11 @@
   "columns",
   "cells",
   "subpanels",
+  "combo_section",
+  "combination_direction",
+  "coupler_profile",
+  "coupler_width_mm",
+  "parts",
   "drawing_section",
   "drawing_html"
  ],
@@ -59,6 +65,14 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "design_kind",
+   "fieldtype": "Select",
+   "options": "Single\nCombination",
+   "default": "Single",
+   "label": "Design Type",
+   "description": "A Combination joins finished designs side by side or stacked."
+  },
+  {
    "fieldname": "previous_revision",
    "fieldtype": "Link",
    "options": "Product Design",
@@ -82,15 +96,17 @@
    "fieldtype": "Link",
    "options": "Material Type",
    "label": "Material Type",
-   "reqd": 1,
-   "in_standard_filter": 1
+   "reqd": 0,
+   "in_standard_filter": 1,
+   "mandatory_depends_on": "eval:doc.design_kind!='Combination'"
   },
   {
    "fieldname": "profile_system",
    "fieldtype": "Link",
    "options": "Profile System",
    "label": "Profile System",
-   "reqd": 1
+   "reqd": 0,
+   "mandatory_depends_on": "eval:doc.design_kind!='Combination'"
   },
   {
    "fieldname": "colour",
@@ -161,38 +177,75 @@
    "fieldname": "width",
    "fieldtype": "Float",
    "label": "Width (cm)",
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 0,
+   "in_list_view": 1,
+   "mandatory_depends_on": "eval:doc.design_kind!='Combination'"
   },
   {
    "fieldname": "height",
    "fieldtype": "Float",
    "label": "Height (cm)",
-   "reqd": 1,
-   "in_list_view": 1
+   "reqd": 0,
+   "in_list_view": 1,
+   "mandatory_depends_on": "eval:doc.design_kind!='Combination'"
   },
   {
    "fieldname": "layout_section",
    "fieldtype": "Section Break",
-   "label": "Panel Layout"
+   "label": "Panel Layout",
+   "depends_on": "eval:doc.design_kind!='Combination'"
   },
   {
    "fieldname": "columns",
    "fieldtype": "Table",
    "options": "Product Design Column",
-   "label": "Columns (separated by mullions)"
+   "label": "Columns (separated by mullions)",
+   "depends_on": "eval:doc.design_kind!='Combination'"
   },
   {
    "fieldname": "cells",
    "fieldtype": "Table",
    "options": "Product Design Cell",
-   "label": "Panels (separated by transoms within a column)"
+   "label": "Panels (separated by transoms within a column)",
+   "depends_on": "eval:doc.design_kind!='Combination'"
   },
   {
    "fieldname": "subpanels",
    "fieldtype": "Table",
    "options": "Product Design Subpanel",
-   "label": "Sub Panels (nested splits)"
+   "label": "Sub Panels (nested splits)",
+   "depends_on": "eval:doc.design_kind!='Combination'"
+  },
+  {
+   "fieldname": "combo_section",
+   "fieldtype": "Section Break",
+   "label": "Combination Unit",
+   "depends_on": "eval:doc.design_kind=='Combination'"
+  },
+  {
+   "fieldname": "combination_direction",
+   "fieldtype": "Select",
+   "options": "Horizontal\nVertical",
+   "default": "Horizontal",
+   "label": "Arrangement"
+  },
+  {
+   "fieldname": "coupler_profile",
+   "fieldtype": "Link",
+   "options": "Profile",
+   "label": "Coupler Profile"
+  },
+  {
+   "fieldname": "coupler_width_mm",
+   "fieldtype": "Float",
+   "label": "Coupler Width (mm)",
+   "description": "Gap between the units; 0 = they touch."
+  },
+  {
+   "fieldname": "parts",
+   "fieldtype": "Table",
+   "options": "Product Design Part",
+   "label": "Units"
   },
   {
    "fieldname": "drawing_section",
@@ -206,7 +259,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-06 14:00:00.000000",
+ "modified": "2026-12-06 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Product Design",
