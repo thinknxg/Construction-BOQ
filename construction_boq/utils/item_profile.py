@@ -17,7 +17,7 @@ FIELD_MAP = (
 	("pf_waste_percent", "waste_factor_percent"), ("pf_colour", "colour"), ("pf_surface_treatment", "surface_treatment"),
 	("pf_cross_section_image", "cross_section_image"),
 )
-REQUIRED = ("pf_material_type", "pf_system", "pf_stock_length")
+REQUIRED = ("pf_material_type", "pf_system")          # plus the Item Code, which is the Profile Code
 
 
 def profile_values(item):
@@ -39,7 +39,7 @@ def item_values(profile):
 
 def missing_fields(item):
 	g = item.get if hasattr(item, "get") else (lambda k: getattr(item, k, None))
-	return [f for f in REQUIRED if not g(f) or (f == "pf_stock_length" and flt(g(f)) <= 0)]
+	return [f for f in REQUIRED if not g(f)]
 
 
 def custom_field_defs():
@@ -48,7 +48,7 @@ def custom_field_defs():
 	spec = [
 		("pf_material_type", "Material Type", "Link", "Material Type", 1), ("pf_system", "Profile System", "Link", "Profile System", 1),
 		("pf_category", "Profile Category", "Select", "\nOuter Frame\nSash\nMullion\nTransom\nInterlock\nMeeting Stile\nBeading\nCoupler\nReinforcement\nThreshold\nTrack\nOther", 0),
-		("pf_stock_length", "Standard Stock Length (mm)", "Float", "", 1), ("pf_weight_per_metre", "Weight per Metre (kg)", "Float", "", 0),
+		("pf_stock_length", "Standard Stock Length (mm)", "Float", "", 0), ("pf_weight_per_metre", "Weight per Metre (kg)", "Float", "", 0),
 		("pf_cost_per_metre", "Cost per Metre", "Currency", "", 0), ("pf_selling_rate", "Selling Rate per Metre", "Currency", "", 0),
 		("pf_cutting_allowance_mm", "Cutting Allowance (mm)", "Float", "", 0), ("pf_saw_kerf_mm", "Saw Kerf (mm)", "Float", "", 0),
 		("pf_waste_percent", "Waste Factor %", "Percent", "", 0), ("pf_colour", "Colour", "Link", "Colour", 0),

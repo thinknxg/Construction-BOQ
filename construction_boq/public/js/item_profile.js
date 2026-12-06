@@ -10,7 +10,6 @@ frappe.ui.form.on("Item", {
 		}
 	},
 	is_profile(frm) {
-		if (frm.doc.is_profile && !flt(frm.doc.pf_stock_length)) frm.set_value("pf_stock_length", 6000);
 		frm.toggle_display("pf_section", !!frm.doc.is_profile);
 		if (frm.doc.is_profile && frm.doc.profile && frm.doc.profile !== frm.doc.item_code) {
 			frappe.show_alert({ message: __("This Item is linked to Profile {0}. Clear the Profile field before making it a Profile Item.", [frm.doc.profile]), indicator: "orange" });

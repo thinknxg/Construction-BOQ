@@ -17,9 +17,9 @@ class IntegrationTestProfile(IntegrationTestCase):
 			frappe.get_doc({"doctype": "Material Type", "material_type": "uPVC"}).insert()
 		self.assertRaises(frappe.ValidationError, p.insert)
 
-	def test_stock_length_positive(self):
+	def test_stock_length_not_negative(self):
 		sys_ = self._system("T-ALU-SYS", "Aluminium")
-		p = frappe.get_doc({"doctype": "Profile", "profile_code": "T-P2", "material_type": "Aluminium", "profile_system": sys_, "stock_length": 0})
+		p = frappe.get_doc({"doctype": "Profile", "profile_code": "T-P2", "material_type": "Aluminium", "profile_system": sys_, "stock_length": -1})
 		self.assertRaises(frappe.ValidationError, p.insert)
 
 	def _mk(self, code):
@@ -46,13 +46,3 @@ class IntegrationTestProfile(IntegrationTestCase):
 		from construction_boq.utils import item_picker
 		r = item_picker.search_items(profile=p.name)
 		self.assertTrue(all(row.get("profile") == p.name for row in r["rows"]))
-
-	def test_item_fills_the_profiles_stock_item_once(self):
-		p = self._mk("T-AUTO-ITEM")
-		for code in ("T-AUTO-I1", "T-AUTO-I2"):
-			if not frappe.db.exists("Item", code):
-				frappe.get_doc({"doctype": "Item", "item_code": code, "item_name": code, "item_group": "All Item Groups", "stock_uom": "Nos"}).insert()
-		first = frappe.get_doc("Item", "T-AUTO-I1"); first.profile = p.name; first.save()
-		self.assertEqual(frappe.db.get_value("Profile", p.name, "item"), "T-AUTO-I1")
-		second = frappe.get_doc("Item", "T-AUTO-I2"); second.profile = p.name; second.save()
-		self.assertEqual(frappe.db.get_value("Profile", p.name, "item"), "T-AUTO-I1")

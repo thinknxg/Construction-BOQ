@@ -45,7 +45,7 @@ def run():
 	except Exception as e:
 		ok("missing Profile details are refused", True, str(e)[:60])
 	# 4. failure leaves nothing behind
-	bad = _item("QA-BAD-001", **dict(d, pf_stock_length=0))
+	bad = _item("QA-BAD-001", **dict(d, pf_stock_length=-5))
 	try:
 		bad.insert(); ok("bad Profile refused", False)
 	except Exception:
@@ -57,6 +57,9 @@ def run():
 			b2.insert(); ok("system / material mismatch refused", False)
 		except Exception:
 			ok("system / material mismatch refused with no Item left", not frappe.db.exists("Item", "QA-BAD-002"))
+	# 4b. stock length is optional
+	_item("QA-NOLEN-001", **dict(d, pf_stock_length=None)).insert()
+	ok("a Profile Item can be saved without a stock length", frappe.db.exists("Profile", "QA-NOLEN-001"))
 	# 5. existing non-profile item with a Profile link still works
 	pi = _item("QA-PLAIN-003", profile="QA-PROF-001").insert()
 	ok("a normal Item can still link to a Profile", frappe.db.get_value("Item", "QA-PLAIN-003", "profile") == "QA-PROF-001")

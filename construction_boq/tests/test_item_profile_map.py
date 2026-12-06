@@ -22,7 +22,7 @@ class TestItemProfileMap(unittest.TestCase):
 	def test_required_fields(self):
 		self.assertEqual(ip.missing_fields({}), list(ip.REQUIRED))
 		self.assertEqual(ip.missing_fields(self.ITEM), [])
-		self.assertEqual(ip.missing_fields(dict(self.ITEM, pf_stock_length=0)), ["pf_stock_length"])
+		self.assertEqual(ip.missing_fields(dict(self.ITEM, pf_stock_length=None)), [])          # stock length is optional
 
 	def test_every_mapped_field_has_a_custom_field(self):
 		names = {d["fieldname"] for d in ip.custom_field_defs()}
