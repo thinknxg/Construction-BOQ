@@ -7,17 +7,20 @@ Formula variables
 	every scope : W, H (overall mm), F (frame face mm), M (mullion face), T (transom face), IW, IH (inner area mm),
 	              NC (columns), NP (panels), plus the Profile System parameters (by name)
 	              RISE, ARCL, ARCO (arch rise, inner arc length, outer frame arc length in mm; 0 without an arch)
+	              RISE, SLOPE, SLOPEO, SANG (gable / raked top: rise, inner and outer length of ONE sloping edge in mm, slope angle
+	              in degrees: cut the sloping frame pieces at SANG-based mitres; a gable has two sloping edges)
+	              ELLO, ELLI (round / oval window: outer and inner perimeter in mm)
 	Mullion     : ML (length of this mullion mm; nested mullions are shorter than IH)
 	Transom     : CW (length of this transom mm: column width, or the width of the nested panel it splits)
 	Panel       : PW, PH (clear panel size mm), CW, CI (column no), RI (row no); the arch panel is "ARCH" (CI = RI = 0)
-A rule may name a Frame Shape (Rectangle / Arch Top); it then only applies to designs of that shape.
+A rule may name a Frame Shape (Rectangle / Arch Top / Gable Top / Raked Top / Round); it then only applies to designs of that shape.
 Rule scopes: Product (once), Mullion (per mullion), Transom (per transom), Panel (per panel, optional opening filter).
 """
 import math
 
 from construction_boq.utils import formula
 
-BASE_VARS = ("W", "H", "F", "M", "T", "IW", "IH", "NC", "NP", "RISE", "ARCL", "ARCO")
+BASE_VARS = ("W", "H", "F", "M", "T", "IW", "IH", "NC", "NP", "RISE", "ARCL", "ARCO", "SLOPE", "SLOPEO", "SANG", "ELLO", "ELLI")
 SCOPE_VARS = {"Product": (), "Mullion": ("ML",), "Transom": ("CW",), "Panel": ("PW", "PH", "CW", "CI", "RI")}
 
 
@@ -33,9 +36,14 @@ def base_env(layout, params):
 	env = {"W": layout["width"] * 10, "H": layout["height"] * 10, "F": layout["frame"] * 10,
 		"M": layout.get("mullion_w", 0) * 10, "T": layout.get("transom_w", 0) * 10,
 		"IW": layout["inner"]["w"] * 10, "IH": layout["inner"]["h"] * 10,
-		"NC": len(layout["columns"]), "NP": len(layout["panels"]), "RISE": 0.0, "ARCL": 0.0, "ARCO": 0.0}
+		"NC": len(layout["columns"]), "NP": len(layout["panels"]), "RISE": 0.0, "ARCL": 0.0, "ARCO": 0.0, "SLOPE": 0.0, "SLOPEO": 0.0, "SANG": 0.0, "ELLO": 0.0, "ELLI": 0.0}
 	if layout.get("arch"):
 		env.update({"RISE": layout["arch"]["rise"] * 10, "ARCL": layout["arch"]["arc"] * 10, "ARCO": layout["arch"]["arc_outer"] * 10})
+	if layout.get("slope"):
+		sl = layout["slope"]
+		env.update({"RISE": sl["rise"] * 10, "SLOPE": sl["length"] * 10, "SLOPEO": sl["length_outer"] * 10, "SANG": sl["angle_deg"]})
+	if layout.get("ellipse"):
+		env.update({"ELLO": layout["ellipse"]["outer"] * 10, "ELLI": layout["ellipse"]["inner"] * 10})
 	env.update({k: float(v) for k, v in (params or {}).items()})
 	return env
 

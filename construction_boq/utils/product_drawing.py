@@ -96,7 +96,13 @@ def render_svg(layout, symbols=None, title="", code="", revision=1, max_px=520, 
 	s.append('<rect x="0" y="0" width="{:.0f}" height="{:.0f}" fill="#fff"/>'.format(tw, th))
 	ffill = frame_fill or "#c9ced6"
 
-	def draw_frame(x0, y0, w0, h0, arch0, f0):
+	def draw_frame(x0, y0, w0, h0, arch0, f0, outline0=None):
+		if outline0 and outline0.get("type") == "polygon":
+			pts = " ".join("{:.1f},{:.1f}".format(X(x0 + a), Y(y0 + b)) for a, b in outline0["points"])
+			return '<polygon class="frame" points="{}" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(pts, ffill)
+		if outline0 and outline0.get("type") == "ellipse":
+			return '<ellipse class="frame" cx="{:.1f}" cy="{:.1f}" rx="{:.1f}" ry="{:.1f}" fill="{}" stroke="#222" stroke-width="1.6"/>'.format(
+				X(x0 + w0 / 2), Y(y0 + h0 / 2), w0 / 2 * k, h0 / 2 * k, ffill)
 		if arch0:
 			ro = arch0["radius"] + f0                                  # outer edge: concentric with the glazing arch
 			rise_o = ro - (ro * ro - (w0 / 2) ** 2) ** 0.5 if ro >= w0 / 2 else w0 / 2
@@ -107,17 +113,22 @@ def render_svg(layout, symbols=None, title="", code="", revision=1, max_px=520, 
 	arch = layout.get("arch")
 	if layout.get("frames"):
 		for fr in layout["frames"]:
-			s.append(draw_frame(fr["x"], fr["y"], fr["w"], fr["h"], fr.get("arch"), fr["frame"]))
+			s.append(draw_frame(fr["x"], fr["y"], fr["w"], fr["h"], fr.get("arch"), fr["frame"], fr.get("outline")))
 			s.append('<text x="{:.1f}" y="{:.1f}" font-size="10" fill="#777">{}</text>'.format(X(fr["x"]) + 3, Y(fr["y"]) - 3, escape(fr.get("label", ""))))
 	else:
-		s.append(draw_frame(0, 0, layout["width"], layout["height"], arch, layout["frame"]))
+		s.append(draw_frame(0, 0, layout["width"], layout["height"], arch, layout["frame"], layout.get("outline")))
 	for mi, m in enumerate(layout["mullions"]):
 		s.append('<rect class="mullion divider" {} x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(_div_attrs(m, "v"), X(m["x"]), Y(m["y"]), m["w"] * k, m["h"] * k))
 	for t in layout["transoms"]:
 		s.append('<rect class="transom divider" {} x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#b3b9c3" stroke="#222"/>'.format(_div_attrs(t, "h"), X(t["x"]), Y(t["y"]), t["w"] * k, t["h"] * k))
 	for p in layout["panels"]:
 		x, y, w, h = X(p["x"]), Y(p["y"]), p["width"] * k, p["height"] * k
-		if p.get("shape") == "Arch" and p.get("radius"):
+		if p.get("shape") == "Slope" and p.get("polygon"):
+			pts = " ".join("{:.1f},{:.1f}".format(X(a), Y(b)) for a, b in p["polygon"])
+			s.append('<polygon class="panel" data-ref="{}" points="{}" fill="#dff1fb" stroke="#222"/>'.format(p.get("ref") or "", pts))
+		elif p.get("shape") == "Ellipse":
+			s.append('<ellipse class="panel" data-ref="{}" cx="{:.1f}" cy="{:.1f}" rx="{:.1f}" ry="{:.1f}" fill="#dff1fb" stroke="#222"/>'.format(p.get("ref") or "", x + w / 2, y + h / 2, w / 2, h / 2))
+		elif p.get("shape") == "Arch" and p.get("radius"):
 			s.append('<path class="panel" data-ref="{}" d="M {:.1f} {:.1f} {} Z" fill="#dff1fb" stroke="#222"/>'.format(p.get("ref") or "", x, y + h, _arc_path(0, 0, x + w, y + h, p["radius"] * k)))
 		else:
 			s.append('<rect class="panel" data-ref="{}" data-col="{}" data-row="{}" x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="#dff1fb" stroke="#222"/>'.format(

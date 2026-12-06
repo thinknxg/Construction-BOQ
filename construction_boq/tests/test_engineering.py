@@ -199,3 +199,31 @@ class TestNestedAndShaped(unittest.TestCase):
 		L3["panels"][0]["hardware_set"] = "NOPE"
 		with self.assertRaises(ec.EngineeringError):
 			ec.hardware_list(L3, sets, PARAMS)
+
+
+class TestSlopeAndRound(unittest.TestCase):
+	COLS = [{"width": None, "cells": [{"height": None, "opening_type": "Fixed", "glass_type": "G6"}]}]
+
+	def test_slope_variables_and_shape_rules(self):
+		L = g.build_layout(100, 160, 5, 5, self.COLS, shape={"type": "Gable Top", "rise": 30, "opening_type": "Fixed", "glass_type": "G6"})
+		rules = [{"scope": "Product", "piece": "Eave", "profile": "FR-1", "qty_formula": "2", "length_formula": "SLOPEO", "angle_1": 45, "frame_shape": "Gable Top"},
+			{"scope": "Product", "piece": "Top", "profile": "FR-1", "qty_formula": "1", "length_formula": "W", "frame_shape": "Rectangle"},
+			{"scope": "Product", "piece": "Pitch", "profile": "FR-1", "qty_formula": "1", "length_formula": "SANG * 10"}]
+		cut = {r["piece"]: r for r in ec.cutting_list(L, rules, PARAMS)}
+		self.assertEqual(set(cut), {"Eave", "Pitch"})
+		self.assertAlmostEqual(cut["Eave"]["length_mm"], 600.9, 1)
+		self.assertEqual(cut["Eave"]["qty"], 2)
+		self.assertAlmostEqual(cut["Pitch"]["length_mm"], 336.9, 1)
+		glass = {r["ref"]: r for r in ec.glass_list(L, "PW", "PH", PARAMS)}
+		self.assertEqual((glass["GABLE"]["width_mm"], glass["GABLE"]["height_mm"], glass["GABLE"]["area_m2"]), (900.0, 300.0, 0.27))
+		self.assertAlmostEqual(glass["GABLE"]["net_area_m2"], 0.135, 4)             # half of the bounding rectangle
+
+	def test_round_variables_and_glass(self):
+		L = g.build_layout(100, 100, 5, 5, [], shape={"type": "Round", "opening_type": "Fixed", "glass_type": "G6"})
+		rules = [{"scope": "Product", "piece": "Ring", "profile": "FR-1", "qty_formula": "1", "length_formula": "ELLO", "frame_shape": "Round"}]
+		self.assertAlmostEqual(ec.cutting_list(L, rules, PARAMS)[0]["length_mm"], 3141.6, 1)
+		glass = ec.glass_list(L, "PW", "PH", PARAMS)
+		self.assertEqual(len(glass), 1)
+		self.assertAlmostEqual(glass[0]["net_area_m2"], 0.6362, 3)
+		self.assertEqual(ec.hardware_list(L, [], PARAMS), [])
+		self.assertTrue({"SLOPE", "SLOPEO", "SANG", "ELLO", "ELLI"} <= ec.allowed_names("Product", {}))

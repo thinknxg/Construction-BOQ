@@ -60,7 +60,8 @@ def _fill_defaults(layout, doc, movable):
 	"""Panels without their own glass / handle / lock take the design defaults (handle and lock only on movable openings)."""
 	for p in layout["panels"]:
 		if not p.get("glass_type"):
-			p["glass_type"] = (doc.arch_glass_type if p.get("ref") == "ARCH" and doc.get("arch_glass_type") else None) or doc.get("default_glass_type") or None
+			shaped = p.get("shape") in ("Arch", "Slope", "Ellipse")
+			p["glass_type"] = (doc.arch_glass_type if shaped and doc.get("arch_glass_type") else None) or doc.get("default_glass_type") or None
 		if p.get("opening_type") in movable:
 			if not p.get("handle_item") and doc.get("default_handle_item"):
 				p["handle_item"] = doc.default_handle_item
@@ -71,9 +72,11 @@ def _fill_defaults(layout, doc, movable):
 
 
 def shape_for(doc):
-	if (doc.get("frame_shape") or "Rectangle") != "Arch Top":
+	shape = doc.get("frame_shape") or "Rectangle"
+	if shape == "Rectangle":
 		return None
-	return {"type": "Arch Top", "rise": flt(doc.get("arch_rise")), "opening_type": doc.get("arch_opening_type") or "Fixed", "glass_type": doc.get("arch_glass_type") or None}
+	return {"type": shape, "rise": flt(doc.get("arch_rise")), "side": doc.get("rake_side") or "Left",
+		"opening_type": doc.get("arch_opening_type") or "Fixed", "glass_type": doc.get("arch_glass_type") or None}
 
 
 def is_combo(doc):
@@ -116,6 +119,13 @@ def resolve_combo(doc):
 	return product_combo.merge_layouts(arrangement, layouts)
 
 
+def area_cm2(doc):
+	"""Real outline area of ONE unit in cm2 (shaped frames are smaller than their bounding box); combinations add their units."""
+	if is_combo(doc):
+		return sum(area_cm2(frappe.get_doc("Product Design", r.part_design)) * (r.repeat or 1) for r in doc.parts)
+	return flt(compute_layout(doc).get("outline_area_cm2")) or flt(doc.width) * flt(doc.height)
+
+
 def panel_openings(doc):
 	"""Opening type of every panel of ONE unit of the design (units of a combination included)."""
 	if is_combo(doc):
@@ -130,8 +140,15 @@ def panel_openings(doc):
 def compute_layout(doc):
 	if is_combo(doc):
 		return resolve_combo(doc)
-	normalise(doc)
 	frame, mullion = profile_widths_cm(doc.profile_system)
+	if doc.get("frame_shape") == "Round":              # one panel in a ring frame: the column / panel tables are not used
+		try:
+			layout = product_geometry.build_layout(doc.width, doc.height, frame, mullion, [], shape=shape_for(doc))
+		except product_geometry.LayoutError as e:
+			frappe.throw(_("Layout error: {0}").format(str(e)))
+		_fill_defaults(layout, doc, _movable())
+		return layout
+	normalise(doc)
 	cols, errs = product_tree.build_columns([{"column_no": c.column_no, "width": c.width} for c in doc.columns],
 		[_row(c, CELL_KEYS) for c in doc.cells], [_row(r, SUB_KEYS) for r in doc.get("subpanels") or []])
 	if errs:

@@ -59,9 +59,11 @@ def merge_layouts(arrangement, layouts):
 		lay = layouts[it["design"]]
 		ox, oy = it["x"], it["y"]
 		prefix = "U{0}".format(len(out["frames"]) + 1)
-		out["frames"].append({"x": ox, "y": oy, "w": lay["width"], "h": lay["height"], "frame": lay["frame"], "arch": lay.get("arch"), "label": prefix})
+		out["frames"].append({"x": ox, "y": oy, "w": lay["width"], "h": lay["height"], "frame": lay["frame"], "arch": lay.get("arch"), "outline": lay.get("outline"), "label": prefix})
 		for p in lay["panels"]:
 			q = dict(p, x=round(p["x"] + ox, 2), y=round(p["y"] + oy, 2), ref="{0}:{1}".format(prefix, p["ref"]))
+			if p.get("polygon"):
+				q["polygon"] = [[round(a + ox, 2), round(b + oy, 2)] for a, b in p["polygon"]]
 			out["panels"].append(q)
 		for m in lay["mullions"]:
 			out["mullions"].append({"x": round(m["x"] + ox, 2), "y": round(m["y"] + oy, 2), "w": m["w"], "h": m["h"]})

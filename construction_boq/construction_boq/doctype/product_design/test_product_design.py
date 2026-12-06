@@ -81,3 +81,15 @@ class IntegrationTestProductDesignPhase3b(IntegrationTestCase):
 		combo.insert()
 		self.assertEqual((combo.width, combo.height), (306.0, 150.0))                        # 200 + 6 + 100
 		self.assertEqual(combo.material_type, "Aluminium")
+
+
+class IntegrationTestProductDesignShapes(IntegrationTestCase):
+	def test_gable_raked_and_round(self):
+		from construction_boq.utils import product_design as svc
+		for shape, kw, ref in (("Gable Top", {"arch_rise": 30}, "GABLE"), ("Raked Top", {"arch_rise": 30, "rake_side": "Right"}, "RAKED")):
+			d = make_design(frame_shape=shape, **kw)
+			self.assertIn(ref, [p["ref"] for p in svc.compute_layout(d)["panels"]])
+			self.assertIn("<polygon", d.preview())
+		d = make_design(frame_shape="Round", width=100, height=100)
+		self.assertEqual([p["ref"] for p in svc.compute_layout(d)["panels"]], ["ROUND"])
+		self.assertLess(svc.area_cm2(d), 100 * 100)                                   # the circle is smaller than its box

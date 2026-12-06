@@ -14,7 +14,7 @@ COMPONENT_TYPES = ["Hardware", "Gasket", "Accessory", "Consumable"]
 SCOPES = ["Product", "Mullion", "Transom", "Panel"]
 RULE_COMPONENTS = ["Outer Frame", "Sash", "Mullion", "Transom", "Interlock", "Meeting Stile", "Beading", "Coupler", "Reinforcement", "Threshold", "Track", "Other"]
 JOINTS = ["Mitre", "Butt", "Mechanical", "Welded"]
-SHAPES = ["Rectangle", "Arch Top"]
+SHAPES = ["Rectangle", "Arch Top", "Gable Top", "Raked Top", "Round"]
 
 ITEM = {"required": ["item_code", "item_name", "component_type"], "optional": ["item_group", "stock_uom", "description"],
 	"aliases": {"code": "item_code", "item": "item_code", "name": "item_name", "type": "component_type", "component": "component_type",

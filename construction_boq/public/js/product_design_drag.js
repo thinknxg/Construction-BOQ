@@ -78,8 +78,8 @@ frappe.provide("construction_boq.designer");
 	};
 
 	D.panel_dialog = function (frm, $w, ref) {
-		if (ref === "ARCH") {
-			frappe.msgprint(__("The arch panel is set in the Frame Shape section (Arch Opening Type and Arch Glass Type)."));
+		if (["ARCH", "GABLE", "RAKED", "ROUND"].includes(ref)) {
+			frappe.msgprint(__("This shaped panel is set in the Frame Shape section (Shape Panel Opening Type and Glass Type)."));
 			return;
 		}
 		const row = D.row(frm, ref) || {};

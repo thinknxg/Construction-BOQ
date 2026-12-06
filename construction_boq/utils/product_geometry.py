@@ -47,7 +47,8 @@ def distribute(total, sizes):
 		raise LayoutError("Dimensions add up to {0:g} but {1:g} is available".format(fixed, total))
 	return [_r(s) for s in manual]
 
-SHAPES = ("Rectangle", "Arch Top")
+SHAPES = ("Rectangle", "Arch Top", "Gable Top", "Raked Top", "Round")
+WEDGE_REF = {"Arch Top": "ARCH", "Gable Top": "GABLE", "Raked Top": "RAKED"}
 SPLITS = ("Vertical", "Horizontal")
 
 
@@ -65,6 +66,38 @@ def arch_metrics(chord, rise, frame=0.0):
 		theta = 2 * math.pi - theta
 	area = r * r * (theta - math.sin(theta)) / 2
 	return {"radius": r, "angle": theta, "arc": r * theta, "arc_outer": (r + float(frame)) * theta, "area": area}
+
+
+def ellipse_perimeter(a, b):
+	"""Perimeter of an ellipse with semi-axes a and b (Ramanujan's second approximation; exact for a circle)."""
+	a, b = float(a), float(b)
+	h = ((a - b) / (a + b)) ** 2
+	return math.pi * (a + b) * (1 + 3 * h / (10 + math.sqrt(4 - 3 * h)))
+
+
+def slope_metrics(shape, width, height, frame, iw, rise, side="Left"):
+	"""Gable (apex in the middle) or raked (one sloping side) top. All lengths in cm.
+	tan(angle) = rise / half the inner width (gable) or / the inner width (raked). The frame's outer sloping edge runs
+	through the top of the overall box, the inner one lies a frame width (measured square to the slope) below it."""
+	rise = float(rise)
+	if rise <= 0:
+		raise LayoutError("The rise of a gable / raked top must be greater than zero")
+	run = iw / 2 if shape == "Gable Top" else iw
+	tan = rise / run
+	cos = 1 / math.sqrt(1 + tan * tan)
+	if shape == "Gable Top":
+		y_apex = frame / cos
+		outer = [(0, height), (0, (width / 2) * tan), (width / 2, 0), (width, (width / 2) * tan), (width, height)]
+		inner_len, outer_len = math.hypot(iw / 2, rise), (width / 2) / cos
+		poly = [(frame, y_apex + rise), (width / 2, y_apex), (width - frame, y_apex + rise)]
+	else:
+		high_left = (side or "Left") != "Right"
+		y_apex = frame * (tan + 1 / cos)
+		outer = [(0, height), (0, 0), (width, width * tan), (width, height)] if high_left else [(0, height), (0, width * tan), (width, 0), (width, height)]
+		inner_len, outer_len = math.hypot(iw, rise), width / cos
+		poly = [(frame, y_apex), (frame, y_apex + rise), (width - frame, y_apex + rise)] if high_left else [(frame, y_apex + rise), (width - frame, y_apex), (width - frame, y_apex + rise)]
+	return {"rise": rise, "angle_deg": math.degrees(math.atan(tan)), "length": inner_len, "length_outer": outer_len, "y_apex": y_apex,
+		"base": y_apex + rise, "outline": outer, "polygon": poly, "area": iw * rise / 2}
 
 
 def _node_attrs(node):
@@ -116,38 +149,63 @@ def build_layout(width, height, frame, mullion, columns, transom=None, shape=Non
 	transom = mullion if transom is None else float(transom or 0)
 	if width <= 0 or height <= 0:
 		raise LayoutError("Overall width and height must be greater than zero")
-	if not columns:
-		raise LayoutError("At least one column is required")
-	iw, ih = width - 2 * frame, height - 2 * frame
-	if iw <= 0 or ih <= 0:
-		raise LayoutError("The frame is wider than the product")
 	shape = dict(shape or {})
 	stype = shape.get("type") or "Rectangle"
 	if stype not in SHAPES:
 		raise LayoutError("Unknown frame shape {0}".format(stype))
-	arch, top = None, frame
+	if stype != "Round" and not columns:
+		raise LayoutError("At least one column is required")
+	iw, ih = width - 2 * frame, height - 2 * frame
+	if iw <= 0 or ih <= 0:
+		raise LayoutError("The frame is wider than the product")
+	if stype == "Round":
+		return _round_layout(width, height, frame, mullion, transom, iw, ih, shape)
+	arch, slope, top = None, None, frame
+	rise = float(shape.get("rise") or 0)
 	if stype == "Arch Top":
-		arch = arch_metrics(iw, shape.get("rise") or 0, frame)
-		top = frame + float(shape["rise"]) + transom          # grid starts below the springing transom
+		arch = arch_metrics(iw, rise, frame)
+		top = frame + rise + transom          # grid starts below the springing transom
+	elif stype in ("Gable Top", "Raked Top"):
+		slope = slope_metrics(stype, width, height, frame, iw, rise, shape.get("side"))
+		top = slope["base"] + transom
 	gh = height - frame - top                                   # grid height
 	if gh <= 0:
-		raise LayoutError("The arch leaves no room for the panels below it")
+		raise LayoutError("The {0} leaves no room for the panels below it".format(stype.lower()))
 
 	n = len(columns)
 	widths = distribute(iw - (n - 1) * mullion, [c.get("width") for c in columns])
 	out = {"width": _r(width), "height": _r(height), "frame": _r(frame), "inner": {"x": _r(frame), "y": _r(frame), "w": _r(iw), "h": _r(ih)},
 		"mullion_w": _r(mullion), "transom_w": _r(transom), "mullions": [], "transoms": [], "columns": [], "panels": [],
 		"shape": stype, "grid": {"x": _r(frame), "y": _r(top), "w": _r(iw), "h": _r(gh)}}
+	area = width * height
 	if arch:
 		a = {k: round(v, 3) for k, v in arch.items()}
-		a["rise"] = _r(shape["rise"])
+		a["rise"] = _r(rise)
 		out["arch"] = a
 		p = _node_attrs(shape)
-		p.pop("type", None); p.pop("rise", None)
-		p.update({"column_no": 0, "row_no": 0, "x": _r(frame), "y": _r(frame), "width": _r(iw), "height": _r(shape["rise"]), "path": "", "ref": "ARCH", "shape": "Arch",
+		for k in ("type", "rise", "side"):
+			p.pop(k, None)
+		p.update({"column_no": 0, "row_no": 0, "x": _r(frame), "y": _r(frame), "width": _r(iw), "height": _r(rise), "path": "", "ref": "ARCH", "shape": "Arch",
 			"net_area_cm2": round(arch["area"], 2), "radius": round(arch["radius"], 3)})
 		out["panels"].append(p)
-		out["transoms"].append({"x": _r(frame), "y": _r(frame + float(shape["rise"])), "w": _r(iw), "h": _r(transom), "column_no": 0, "springing": True})
+		out["transoms"].append({"x": _r(frame), "y": _r(frame + rise), "w": _r(iw), "h": _r(transom), "column_no": 0, "springing": True})
+		ro = arch["radius"] + frame
+		rise_o = ro - math.sqrt(max(ro * ro - (width / 2) ** 2, 0)) if ro >= width / 2 else width / 2
+		area = width * (height - rise_o) + _segment_area(ro, width)
+	if slope:
+		out["slope"] = {"rise": _r(rise), "angle_deg": round(slope["angle_deg"], 3), "length": round(slope["length"], 3), "length_outer": round(slope["length_outer"], 3)}
+		pts = slope["outline"]
+		out["outline"] = {"type": "polygon", "points": [[_r(x), _r(y)] for x, y in pts]}
+		p = _node_attrs(shape)
+		for k in ("type", "rise", "side"):
+			p.pop(k, None)
+		xs, ys = [q[0] for q in slope["polygon"]], [q[1] for q in slope["polygon"]]
+		p.update({"column_no": 0, "row_no": 0, "x": _r(min(xs)), "y": _r(min(ys)), "width": _r(max(xs) - min(xs)), "height": _r(max(ys) - min(ys)), "path": "",
+			"ref": WEDGE_REF[stype], "shape": "Slope", "net_area_cm2": round(slope["area"], 2), "polygon": [[_r(x), _r(y)] for x, y in slope["polygon"]]})
+		out["panels"].append(p)
+		out["transoms"].append({"x": _r(frame), "y": _r(slope["base"]), "w": _r(iw), "h": _r(transom), "column_no": 0, "springing": True})
+		area = _polygon_area(pts)
+	out["outline_area_cm2"] = round(area, 2)
 	x = frame
 	for ci, col in enumerate(columns):
 		cells = col.get("cells") or []
@@ -168,6 +226,32 @@ def build_layout(width, height, frame, mullion, columns, transom=None, shape=Non
 			out["mullions"].append({"x": _r(x), "y": _r(top), "w": _r(mullion), "h": _r(gh), "kind": "col", "index": ci + 1})
 			x += mullion
 	return out
+
+
+def _segment_area(radius, chord):
+	if radius <= 0 or chord <= 0 or chord / 2 > radius:
+		return 0.0
+	theta = 2 * math.asin(chord / (2 * radius))
+	return radius * radius * (theta - math.sin(theta)) / 2
+
+
+def _polygon_area(pts):
+	return abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))) / 2
+
+
+def _round_layout(width, height, frame, mullion, transom, iw, ih, shape):
+	"""A round / oval window is one panel inside a ring frame (no grid)."""
+	p = _node_attrs(shape)
+	for k in ("type", "rise", "side"):
+		p.pop(k, None)
+	area = math.pi / 4 * iw * ih
+	p.update({"column_no": 0, "row_no": 0, "x": _r(frame), "y": _r(frame), "width": _r(iw), "height": _r(ih), "path": "", "ref": "ROUND", "shape": "Ellipse",
+		"net_area_cm2": round(area, 2)})
+	return {"width": _r(width), "height": _r(height), "frame": _r(frame), "inner": {"x": _r(frame), "y": _r(frame), "w": _r(iw), "h": _r(ih)},
+		"mullion_w": _r(mullion), "transom_w": _r(transom if transom is not None else mullion), "mullions": [], "transoms": [], "columns": [], "panels": [p],
+		"shape": "Round", "grid": {"x": _r(frame), "y": _r(frame), "w": _r(iw), "h": _r(ih)}, "outline": {"type": "ellipse"},
+		"ellipse": {"outer": round(ellipse_perimeter(width / 2, height / 2), 3), "inner": round(ellipse_perimeter(iw / 2, ih / 2), 3)},
+		"outline_area_cm2": round(math.pi / 4 * width * height, 2)}
 
 
 def move_divider(sizes, index, delta, minimum=0.0):

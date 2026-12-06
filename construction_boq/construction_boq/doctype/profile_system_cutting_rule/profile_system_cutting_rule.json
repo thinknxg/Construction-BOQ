@@ -29,7 +29,7 @@
   {
    "fieldname": "frame_shape",
    "fieldtype": "Select",
-   "options": "\nRectangle\nArch Top",
+   "options": "\nRectangle\nArch Top\nGable Top\nRaked Top\nRound",
    "label": "Frame Shape",
    "description": "Empty = every shape"
   },

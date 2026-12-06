@@ -179,3 +179,64 @@ class TestShapedDrawingAndDrag(unittest.TestCase):
 		self.assertEqual(u["columns"][2], 5.0)
 		with self.assertRaises(g.LayoutError):
 			g.plan_move(L, {"kind": "springing"}, 3)
+
+
+class TestMoreShapes(unittest.TestCase):
+	COLS = [{"width": None, "cells": [{"height": None, "opening_type": "Fixed"}]}]
+
+	def test_gable_top(self):
+		L = g.build_layout(100, 160, 5, 5, self.COLS, shape={"type": "Gable Top", "rise": 30})
+		self.assertEqual([p["ref"] for p in L["panels"]], ["GABLE", "C1R1"])
+		sl = L["slope"]
+		self.assertAlmostEqual(sl["angle_deg"], 33.69, 2)                       # atan(30 / 45)
+		self.assertAlmostEqual(sl["length"], 54.083, 2)                         # hypot(45, 30): one sloping inner edge
+		self.assertAlmostEqual(sl["length_outer"], 60.093, 2)                   # 50 / cos(angle)
+		self.assertEqual(L["outline"]["points"][2], [50.0, 0.0])                # apex touches the top of the box
+		self.assertAlmostEqual(L["outline_area_cm2"], 100 * 160 - 2 * 0.5 * 50 * 50 * 30 / 45, 1)
+		wedge = L["panels"][0]
+		self.assertEqual(wedge["net_area_cm2"], 1350.0)                         # 90 x 30 / 2
+		self.assertEqual(len(wedge["polygon"]), 3)
+		grid = L["panels"][1]
+		self.assertAlmostEqual(grid["y"], 5 / (45 / 54.083) + 30 + 5, 1)         # apex offset + rise + springing transom
+		self.assertEqual(round(grid["y"] + grid["height"], 2), 155.0)
+
+	def test_raked_top_both_sides(self):
+		left = g.build_layout(100, 160, 5, 5, self.COLS, shape={"type": "Raked Top", "rise": 30, "side": "Left"})
+		right = g.build_layout(100, 160, 5, 5, self.COLS, shape={"type": "Raked Top", "rise": 30, "side": "Right"})
+		self.assertAlmostEqual(left["slope"]["length"], 94.868, 2)              # hypot(90, 30)
+		self.assertAlmostEqual(left["slope"]["angle_deg"], 18.435, 2)
+		self.assertEqual(left["outline"]["points"][1], [0.0, 0.0])              # high side at the left
+		self.assertEqual(right["outline"]["points"][2], [100.0, 0.0])
+		xs = sorted(p[0] for p in left["panels"][0]["polygon"])
+		self.assertEqual(xs[0], 5.0)
+		self.assertAlmostEqual(left["outline_area_cm2"], 100 * 160 - 100 * (100 * 30 / 90) / 2, 1)
+		self.assertEqual(left["outline_area_cm2"], right["outline_area_cm2"])
+
+	def test_round_is_one_panel_in_a_ring(self):
+		L = g.build_layout(100, 100, 5, 5, [], shape={"type": "Round", "opening_type": "Fixed"})
+		self.assertEqual([p["ref"] for p in L["panels"]], ["ROUND"])
+		self.assertEqual((L["mullions"], L["transoms"], L["columns"]), ([], [], []))
+		self.assertAlmostEqual(L["ellipse"]["outer"], 314.159, 2)               # pi * 100
+		self.assertAlmostEqual(L["ellipse"]["inner"], 282.743, 2)               # pi * 90
+		self.assertAlmostEqual(L["panels"][0]["net_area_cm2"], 6361.73, 1)
+		oval = g.build_layout(100, 160, 5, 5, [], shape={"type": "Round"})
+		self.assertAlmostEqual(oval["ellipse"]["outer"], g.ellipse_perimeter(50, 80), 3)
+		self.assertGreater(oval["ellipse"]["outer"], 2 * (100 + 160) * 0.78)
+
+	def test_errors(self):
+		with self.assertRaises(g.LayoutError):
+			g.build_layout(100, 160, 5, 5, self.COLS, shape={"type": "Gable Top", "rise": 0})
+		with self.assertRaises(g.LayoutError):
+			g.build_layout(100, 60, 5, 5, self.COLS, shape={"type": "Raked Top", "rise": 50})   # no room for the grid
+		with self.assertRaises(g.LayoutError):
+			g.build_layout(100, 160, 5, 5, self.COLS, shape={"type": "Hexagon"})
+		with self.assertRaises(g.LayoutError):
+			g.build_layout(100, 160, 5, 5, [], shape={"type": "Gable Top", "rise": 20})        # still needs a grid below the gable
+
+	def test_drawing_of_every_shape_is_valid_svg(self):
+		for shape in ({"type": "Gable Top", "rise": 30}, {"type": "Raked Top", "rise": 30, "side": "Right"}, {"type": "Round"}, {"type": "Arch Top", "rise": 25}):
+			cols = [] if shape["type"] == "Round" else self.COLS
+			svg = d.render_svg(g.build_layout(100, 160, 5, 5, cols, shape=dict(shape, opening_type="Fixed")), {"Fixed": "Fixed"}, frame_fill="#445566")
+			doc = minidom.parseString(svg)
+			tags = {t for t in ("polygon", "ellipse", "path") if doc.getElementsByTagName(t)}
+			self.assertTrue(tags, shape)

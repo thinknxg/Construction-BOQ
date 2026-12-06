@@ -20,6 +20,7 @@
   "shape_section",
   "frame_shape",
   "arch_rise",
+  "rake_side",
   "arch_opening_type",
   "arch_glass_type",
   "size_section",
@@ -142,31 +143,39 @@
   {
    "fieldname": "frame_shape",
    "fieldtype": "Select",
-   "options": "Rectangle\nArch Top",
+   "options": "Rectangle\nArch Top\nGable Top\nRaked Top\nRound",
    "default": "Rectangle",
    "label": "Frame Shape"
   },
   {
    "fieldname": "arch_rise",
    "fieldtype": "Float",
-   "label": "Arch Rise (cm)",
-   "depends_on": "eval:doc.frame_shape=='Arch Top'",
-   "mandatory_depends_on": "eval:doc.frame_shape=='Arch Top'",
-   "description": "Height of the arch above the springing line; at most half the inner width."
+   "label": "Rise (cm)",
+   "depends_on": "eval:['Arch Top','Gable Top','Raked Top'].includes(doc.frame_shape)",
+   "mandatory_depends_on": "eval:['Arch Top','Gable Top','Raked Top'].includes(doc.frame_shape)",
+   "description": "Arch: height above the springing line (at most half the inner width). Gable / raked: height of the sloping part."
+  },
+  {
+   "fieldname": "rake_side",
+   "fieldtype": "Select",
+   "options": "Left\nRight",
+   "default": "Left",
+   "label": "Higher Side",
+   "depends_on": "eval:doc.frame_shape=='Raked Top'"
   },
   {
    "fieldname": "arch_opening_type",
    "fieldtype": "Link",
    "options": "Opening Type",
-   "label": "Arch Opening Type",
-   "depends_on": "eval:doc.frame_shape=='Arch Top'"
+   "label": "Shape Panel Opening Type",
+   "depends_on": "eval:doc.frame_shape && doc.frame_shape!='Rectangle'"
   },
   {
    "fieldname": "arch_glass_type",
    "fieldtype": "Link",
    "options": "Glass Type",
-   "label": "Arch Glass Type",
-   "depends_on": "eval:doc.frame_shape=='Arch Top'"
+   "label": "Shape Panel Glass Type",
+   "depends_on": "eval:doc.frame_shape && doc.frame_shape!='Rectangle'"
   },
   {
    "fieldname": "size_section",
@@ -259,7 +268,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-06 15:00:00.000000",
+ "modified": "2026-12-06 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Construction BOQ",
  "name": "Product Design",
