@@ -86,7 +86,10 @@ def calculate(doc):
 		frappe.throw(_("No rate in Price List {0} (or Profile cost) for: {1}").format(doc.price_list, ", ".join(missing)), title=_("Prices missing"))
 	if not doc.colour and design.get("colour"):
 		doc.colour = design.colour                      # the design's own colour / finish is the default for its cost sheet
-	surcharge = flt(frappe.db.get_value("Colour", doc.colour, "surcharge_percent")) if doc.colour else 0
+	if not doc.get("surface_treatment") and design.get("surface_treatment"):
+		doc.surface_treatment = design.surface_treatment
+	surcharge = (flt(frappe.db.get_value("Colour", doc.colour, "surcharge_percent")) if doc.colour else 0) \
+		+ (flt(frappe.db.get_value("Surface Treatment", doc.surface_treatment, "surcharge_percent")) if doc.get("surface_treatment") else 0)   # colour + treatment, on profile rows
 	ops = _route_operations(design)
 	if not ops:
 		frappe.msgprint(_("No Fabrication Route for {0}: labour is 0.").format(design.material_type), indicator="orange", alert=True)

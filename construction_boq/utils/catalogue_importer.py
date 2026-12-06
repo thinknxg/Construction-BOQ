@@ -59,6 +59,7 @@ def _prepare(kind, text, on_duplicate):
 		clean, errs = ci.validate(rows, mats, systems, existing, on_duplicate)
 		clean = _check_links(clean, rows, "item", "Item", errs)
 		clean = _check_links(clean, rows, "colour", "Colour", errs)
+		clean = _check_links(clean, rows, "surface_treatment", "Surface Treatment", errs)
 		return rows, clean, errs, "profile_code"
 	rows, errors = gi.parse(text)
 	if errors:

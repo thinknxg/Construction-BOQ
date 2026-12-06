@@ -89,8 +89,9 @@
   },
   {
    "fieldname": "surface_treatment",
-   "fieldtype": "Data",
-   "label": "Surface Treatment"
+   "fieldtype": "Link",
+   "label": "Surface Treatment",
+   "options": "Surface Treatment"
   },
   {
    "fieldname": "cb1",

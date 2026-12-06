@@ -8,6 +8,7 @@
   "design_revision",
   "price_list",
   "colour",
+  "surface_treatment",
   "cb",
   "qty",
   "overhead_percent",
@@ -75,6 +76,12 @@
    "fieldtype": "Link",
    "options": "Colour",
    "label": "Colour / Finish"
+  },
+  {
+   "fieldname": "surface_treatment",
+   "fieldtype": "Link",
+   "label": "Surface Treatment",
+   "options": "Surface Treatment"
   },
   {
    "fieldname": "cb",

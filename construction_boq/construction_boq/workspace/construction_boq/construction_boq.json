@@ -340,7 +340,7 @@
   {
    "type": "Card Break",
    "label": "Windows & Doors Masters",
-   "link_count": 14,
+   "link_count": 16,
    "hidden": 0,
    "onboard": 0,
    "is_query_report": 0,
@@ -385,6 +385,24 @@
    "hidden": 0,
    "onboard": 0,
    "link_count": 0
+  },
+  {
+   "type": "Link",
+   "label": "Colour",
+   "link_type": "DocType",
+   "link_to": "Colour",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0
+  },
+  {
+   "type": "Link",
+   "label": "Surface Treatment",
+   "link_type": "DocType",
+   "link_to": "Surface Treatment",
+   "is_query_report": 0,
+   "hidden": 0,
+   "onboard": 0
   },
   {
    "type": "Link",

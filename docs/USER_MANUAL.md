@@ -53,6 +53,9 @@ Approved Product Designs are locked for everyone. Shop-floor roles are not prede
 * **Bar-Unit Profiles Costed By**: for profile Items whose stock UOM is a bar or Nos type. *Whole bars* (default) rounds up and is conservative. *Length used* costs only the fraction of a bar the job needs, for shops that return offcuts to stock. Metre-UOM profiles are unaffected.
 * Optional: tick *Require Passed Fabrication Inspection Before Dispatch* to enable the dispatch gate (section 4.11).
 
+### 3.1a Colour / Finish and Surface Treatment
+Both are masters in the *Windows & Doors Masters* card. Each has a **Profile Surcharge %**. Set them on a Profile, a Product Design and a Product Costing sheet (the sheet takes the design's values by default). On the cost sheet the two surcharges are added together and applied to profile rows only. Estimate Components can also carry a colour and treatment. Existing free-text surface treatments on Profiles are converted to Surface Treatment records by the migration.
+
 ### 3.2 Material Types and Product Categories
 *Material Type* (Aluminium, uPVC, Wood…) and *Product Category* (window, door, partition…) are seeded; add your own.
 

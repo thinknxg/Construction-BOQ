@@ -16,6 +16,8 @@
   "uom",
   "rate",
   "variant",
+  "colour",
+  "surface_treatment",
   "variant_amount",
   "amount",
   "work_title",
@@ -76,6 +78,18 @@
    "label": "Variant",
    "options": "Estimate Variant",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "colour",
+   "fieldtype": "Link",
+   "label": "Colour / Finish",
+   "options": "Colour"
+  },
+  {
+   "fieldname": "surface_treatment",
+   "fieldtype": "Link",
+   "label": "Surface Treatment",
+   "options": "Surface Treatment"
   },
   {
    "fieldname": "variant_amount",
