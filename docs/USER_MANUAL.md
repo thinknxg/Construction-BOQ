@@ -1,7 +1,7 @@
 # thinkNXG Estimate – Windows & Doors Working Manual
 
 For estimators, designers, production planners, QC inspectors and site teams using the Construction-BOQ app
-(module **Construction BOQ**) on Frappe / ERPNext v16.
+(module **Construction BOQ**) on thinkNXG / thinkNXG ERP v16.
 
 > **Status note.** The logic behind these screens is unit-tested, but the app has not yet been run on a live site by its
 > author. Treat the first week as an acceptance test (see `docs/DEPLOYMENT.md`, section 4) and report anything that
@@ -25,7 +25,7 @@ Cutting Plan (optimised bars, remnants) ─┘      Fabrication Inspection (QC)
                                                         │
                                   Delivery Note (QC gate) ──► Installation Note (checklist + sign-off)
 ```
-Everything after the Product Design uses standard ERPNext documents (Quotation, Sales Order, BOM, Work Order, Job Card,
+Everything after the Product Design uses standard thinkNXG ERP documents (Quotation, Sales Order, BOM, Work Order, Job Card,
 Material Request, Delivery Note, Installation Note). The app adds fields, buttons, checks and a few extra doctypes.
 
 Open **Construction BOQ** from the desk. The workspace has a *Production Dashboard* (number cards and charts) and cards
@@ -67,7 +67,7 @@ One Profile System per manufacturer series. Open **Profile System** and fill:
 | **Cutting Rules** | One row per piece to cut (section 5) |
 
 ### 3.4 Profiles
-Each aluminium/uPVC/wood section is a **Profile**: code, material type, profile system, **Stock Item** (an ERPNext Item),
+Each aluminium/uPVC/wood section is a **Profile**: code, material type, profile system, **Stock Item** (a thinkNXG ERP Item),
 **stock length (m)**, saw kerf (mm), cutting allowance (mm), waste factor %, optional cost per metre.
 
 Bulk load: **Profile list ▸ menu ▸ Download Catalogue Template**, fill the CSV, then **Import Catalogue (CSV)**.
@@ -87,7 +87,7 @@ A Hardware Set belongs to a Profile System and an Opening Type; each row is an I
 glass and hardware. Valuation Rate is never used.
 
 ### 3.8 Production masters
-* **Workstation** (standard ERPNext; give it an hour rate, used for labour cost) and **Operation** (the 16 fabrication stages are seeded).
+* **Workstation** (standard thinkNXG ERP; give it an hour rate, used for labour cost) and **Operation** (the 16 fabrication stages are seeded).
 * **Manufacturing Settings**: default WIP and Finished Goods warehouses (needed to create Work Orders).
 * **Fabrication Route**: for a Material Type (and optionally a Product Category) list the Operations, Workstation and minutes per unit. A category-specific route wins over a general one.
 * **QC Checklist Template**: a standard one is seeded; **review its tolerances** (they are starting values, not a standard).
@@ -150,7 +150,7 @@ On the Estimate or Sales Order: **Production ▸ Material Shortage** shows requi
 
 ### 4.9 Work Orders and Job Cards
 1. Sales Order (submitted) ▸ **Production ▸ Create Work Orders**: one per design-linked line, needing a submitted BOM and the Manufacturing Settings warehouses. Lines it cannot process are listed with the reason.
-2. Submit the Work Order and create Job Cards the standard ERPNext way.
+2. Submit the Work Order and create Job Cards the standard thinkNXG ERP way.
 3. A Job Card for *Profile Cutting* shows the **cutting list**, *Hardware Installation* the **hardware list**, *Glass Installation / Glazing* the **glass list**, scaled to the card quantity (field *Fabrication Instructions*).
 
 ### 4.10 Quality inspection
@@ -202,7 +202,7 @@ Invalid formulas are rejected when you save the Profile System, with the name of
 
 | Message | What to do |
 |---|---|
-| "Cannot create the BOM… Profile X has no Stock Item" | Link the Profile to an ERPNext Item; check the Item's stock UOM |
+| "Cannot create the BOM… Profile X has no Stock Item" | Link the Profile to a thinkNXG ERP Item; check the Item's stock UOM |
 | "unsupported UOM" | Use metre or bar/Nos for profiles, m²/Nos for glass, Nos for hardware |
 | "Product Design … must be Approved before production" | Approve it (or create a revision) |
 | "Set a Stock Length on Profile…" | Fill *stock length (m)* on the Profile |
