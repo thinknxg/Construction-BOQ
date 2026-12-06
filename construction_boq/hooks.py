@@ -338,3 +338,7 @@ standard_portal_menu_items = list(globals().get("standard_portal_menu_items") or
 
 # --- Shared bulk item picker (Estimate and Works Profile Template) ---
 app_include_js = list(globals().get("app_include_js") or []) + ["/assets/construction_boq/js/item_picker.js"]
+
+# --- Catalogue import (Profile, Glass Type; CSV or Excel) ---
+app_include_js = list(globals().get("app_include_js") or []) + ["/assets/construction_boq/js/catalogue_ui.js"]
+doctype_list_js = dict(globals().get("doctype_list_js") or {}, **{"Glass Type": "public/js/glass_type_list.js"})

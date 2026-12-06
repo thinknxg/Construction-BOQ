@@ -1,6 +1,5 @@
 """Profile catalogue import: parse and validate CSV rows (pure). The DB step lives in catalogue_import_db / the whitelisted importer."""
-import csv
-import io
+from construction_boq.utils import catalogue_core as core
 
 REQUIRED = ["profile_code", "material_type", "profile_system", "stock_length"]
 OPTIONAL = ["description", "item", "profile_category", "colour", "surface_treatment", "weight_per_metre", "cost_per_metre", "selling_rate_per_metre",
@@ -10,34 +9,16 @@ ALIASES = {"code": "profile_code", "profile": "profile_code", "material": "mater
 	"stock_length_m": "stock_length", "cost": "cost_per_metre", "kerf": "saw_kerf_mm", "waste": "waste_factor_percent", "waste_percent": "waste_factor_percent"}
 
 
-def _key(h):
-	k = (h or "").strip().lower().replace(" ", "_").replace("/", "_")
-	return ALIASES.get(k, k)
-
-
 def parse(text):
-	"""CSV text -> (rows with canonical keys, errors). Unknown columns are reported, not ignored silently."""
-	rdr = csv.reader(io.StringIO(text.lstrip("﻿")))
-	try:
-		header = next(rdr)
-	except StopIteration:
-		return [], ["The file is empty"]
-	keys = [_key(h) for h in header]
-	errors = ["Unknown column '{0}'".format(h) for h, k in zip(header, keys) if k and k not in REQUIRED + OPTIONAL]
-	errors += ["Missing required column '{0}'".format(r) for r in REQUIRED if r not in keys]
-	if errors:
-		return [], errors
-	rows = []
-	for n, rec in enumerate(rdr, start=2):
-		if not any((c or "").strip() for c in rec):
-			continue
-		rows.append(dict({k: (v or "").strip() for k, v in zip(keys, rec)}, _line=n))
-	return rows, []
+	"""Profile CSV text -> (rows with canonical keys, errors)."""
+	return core.parse_text(text, REQUIRED, OPTIONAL, ALIASES)
 
 
-def validate(rows, material_types, systems_by_name, existing_codes=()):
-	"""Returns (clean_rows, errors[{line, message}]). Duplicates inside the file are rejected."""
-	errs, clean, seen = [], [], set()
+def validate(rows, material_types, systems_by_name, existing_codes=(), on_duplicate="update"):
+	"""Returns (clean_rows, errors[{line, message}]). Repeats inside the file and near-duplicates of existing codes are
+	rejected; a code that already exists follows on_duplicate (update / skip / error)."""
+	errs, clean, seen = [], [], core.Seen()
+	existing_codes = set(existing_codes)
 
 	def bad(r, m):
 		errs.append({"line": r["_line"], "message": m})
@@ -47,10 +28,14 @@ def validate(rows, material_types, systems_by_name, existing_codes=()):
 		if not code:
 			bad(r, "Profile code is empty")
 			continue
-		if code in seen:
-			bad(r, "Profile code {0} appears more than once in the file".format(code))
+		dup = seen.check(code, r["_line"])
+		if dup:
+			bad(r, "Profile code " + dup)
 			continue
-		seen.add(code)
+		action, msg = core.classify(code, existing_codes, on_duplicate)
+		if action == "error":
+			bad(r, "Profile code " + msg)
+			continue
 		problems = 0
 		if r["material_type"] not in material_types:
 			bad(r, "Unknown Material Type '{0}'".format(r["material_type"]))
@@ -77,6 +62,6 @@ def validate(rows, material_types, systems_by_name, existing_codes=()):
 				bad(r, "{0} must be {1}".format(k, "greater than zero" if k == "stock_length" else "zero or more"))
 				problems += 1
 		if not problems:
-			out["_action"] = "update" if code in existing_codes else "create"
+			out["_action"] = action
 			clean.append(out)
 	return clean, errs
